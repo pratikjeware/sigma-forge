@@ -1,0 +1,135 @@
+[project]
+name = "sigma-forge"
+version = "0.1.0"
+description = "An evaluated LLM pipeline from threat intel to tested, multi-SIEM Sigma detections."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "Sigma Forge contributors" }]
+keywords = ["sigma", "detection-engineering", "llm", "security", "siem"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
+dependencies = [
+    "httpx>=0.28,<1",
+    "pydantic>=2.10,<3",
+    "pydantic-settings>=2.7,<3",
+    "pysigma>=2.3,<3",
+    "pysigma-backend-splunk>=3.0,<4",
+    "typer>=0.15,<1",
+]
+
+[project.scripts]
+forge = "forge.cli:app"
+
+[project.urls]
+Repository = "https://github.com/pratikjeware/sigma-forge"
+
+[dependency-groups]
+dev = [
+    "bandit>=1.8",
+    "deptry>=0.23",
+    "mypy>=1.15",
+    "pip-audit>=2.8",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "respx>=0.22",
+    "ruff>=0.11",
+    "yamllint>=1.35",
+]
+docs = [
+    "mkdocs>=1.6",
+    "mkdocs-material>=9.6",
+]
+toolchain = [
+    "pysigma-backend-elasticsearch>=2.2,<3",
+    "pysigma-backend-sqlite>=2.3,<3",
+    "sigma-cli>=4.1,<5",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["forge"]
+
+[tool.uv]
+default-groups = ["dev", "docs", "toolchain"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["."]
+# The plan and docs are prose; their Python snippets are illustrative sketches, not code to reformat.
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "N", "UP", "B", "A", "C4", "C90", "S", "SIM", "PTH",
+    "RUF", "D", "ANN", "BLE", "TRY", "PL", "PT", "RET", "ERA", "T20", "LOG", "G",
+]
+ignore = [
+    # D203/D213 conflict with D211/D212 (Google style uses D212); pydocstyle requires choosing one.
+    "D203", "D213",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use bare asserts by design (pytest rewrites them), and test functions are
+# self-describing via their names, so docstrings and magic-number checks add noise there.
+"tests/**" = ["S101", "D100", "D103", "D104", "PLR2004", "ANN401"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+files = ["forge", "tests"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config --doctest-modules"
+testpaths = ["tests", "forge"]
+markers = [
+    "integration: exercises real third-party tooling (pySigma backends, sigma-cli); no network.",
+]
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["forge"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 85
+exclude_also = ["if TYPE_CHECKING:"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]
+
+[tool.deptry]
+known_first_party = ["forge"]
+
+[tool.deptry.per_rule_ignores]
+# Plugins/CLIs used through the toolchain group (sigma-cli entry point, pySigma plugin discovery),
+# never imported directly by package code.
+DEP002 = ["pysigma-backend-elasticsearch", "pysigma-backend-sqlite"]
