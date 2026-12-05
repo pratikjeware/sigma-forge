@@ -1,0 +1,182 @@
+import json
+from collections.abc import Iterator
+
+import httpx
+import pytest
+import respx
+from pydantic import BaseModel
+
+from forge.llm.cache import CachedResponse
+from forge.llm.client import (
+    ChatMessage,
+    GenerationOptions,
+    LLMConnectionError,
+    LLMResponseError,
+    LLMSchemaError,
+    OllamaClient,
+    StructuredResult,
+)
+
+BASE = "http://ollama.test"
+MESSAGES = [ChatMessage(role="user", content="hi")]
+
+
+class Answer(BaseModel):
+    """Schema used as the structured-output target in these tests."""
+
+    name: str
+    score: int
+
+
+class MemoryCache:
+    """In-memory ResponseCache test double."""
+
+    def __init__(self) -> None:
+        """Start empty."""
+        self.store: dict[str, CachedResponse] = {}
+
+    def get(self, key: str) -> CachedResponse | None:
+        """Return the stored entry, if any."""
+        return self.store.get(key)
+
+    def put(self, key: str, value: CachedResponse) -> None:
+        """Store an entry."""
+        self.store[key] = value
+
+
+def chat_reply(
+    content: str, eval_count: int = 50, eval_duration: int = 2_000_000_000
+) -> dict[str, object]:
+    return {
+        "model": "m",
+        "message": {"role": "assistant", "content": content},
+        "done": True,
+        "eval_count": eval_count,
+        "eval_duration": eval_duration,
+    }
+
+
+@pytest.fixture
+def mock() -> Iterator[respx.MockRouter]:
+    with respx.mock(base_url=BASE, assert_all_called=False) as router:
+        yield router
+
+
+@pytest.fixture
+def http() -> Iterator[httpx.Client]:
+    with httpx.Client(base_url=BASE, timeout=5) as client:
+        yield client
+
+
+def test_list_models(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.get("/api/tags").respond(json={"models": [{"name": "a:1"}, {"name": "b:2"}]})
+    assert OllamaClient(http).list_models() == ["a:1", "b:2"]
+
+
+def test_list_models_malformed(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.get("/api/tags").respond(json={"unexpected": True})
+    with pytest.raises(LLMResponseError, match="/api/tags"):
+        OllamaClient(http).list_models()
+
+
+def test_chat_structured_sends_schema_and_options(
+    mock: respx.MockRouter, http: httpx.Client
+) -> None:
+    route = mock.post("/api/chat").respond(json=chat_reply('{"name": "x", "score": 3}'))
+    result = OllamaClient(http).chat_structured(
+        "m", MESSAGES, Answer, GenerationOptions(temperature=0.0, seed=9)
+    )
+    assert result.value == Answer(name="x", score=3)
+    assert result.tokens_per_second == pytest.approx(25.0)
+    assert result.cached is False
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["format"] == Answer.model_json_schema()
+    assert sent["options"] == {"temperature": 0.0, "seed": 9}
+    assert sent["stream"] is False
+    assert sent["messages"] == [{"role": "user", "content": "hi"}]
+
+
+def test_schema_mismatch_raises(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/chat").respond(json=chat_reply('{"name": "x"}'))
+    with pytest.raises(LLMSchemaError, match="Answer"):
+        OllamaClient(http).chat_structured("m", MESSAGES, Answer)
+
+
+def test_non_json_answer_raises(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/chat").respond(json=chat_reply("sure! here is your json"))
+    with pytest.raises(LLMSchemaError, match="sure! here"):
+        OllamaClient(http).chat_structured("m", MESSAGES, Answer)
+
+
+def test_malformed_chat_reply(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/chat").respond(json={"model": "m"})
+    with pytest.raises(LLMResponseError, match="/api/chat"):
+        OllamaClient(http).chat_structured("m", MESSAGES, Answer)
+
+
+def test_http_error_status(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/chat").respond(404, json={"error": "model 'm' not found"})
+    with pytest.raises(LLMResponseError, match=r"HTTP 404.*not found"):
+        OllamaClient(http).chat_structured("m", MESSAGES, Answer)
+
+
+def test_connection_refused(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.get("/api/tags").mock(side_effect=httpx.ConnectError("refused"))
+    with pytest.raises(LLMConnectionError, match="ollama serve"):
+        OllamaClient(http).list_models()
+
+
+def test_timeout(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/chat").mock(side_effect=httpx.ReadTimeout("slow"))
+    with pytest.raises(LLMConnectionError, match="timed out"):
+        OllamaClient(http).chat_structured("m", MESSAGES, Answer)
+
+
+def test_oversized_response_is_rejected(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.get("/api/tags").respond(content=b"x" * 2048)
+    with pytest.raises(LLMResponseError, match="exceeded 1024 bytes"):
+        OllamaClient(http, max_response_bytes=1024).list_models()
+
+
+def test_deterministic_calls_are_cached(mock: respx.MockRouter, http: httpx.Client) -> None:
+    route = mock.post("/api/chat").respond(json=chat_reply('{"name": "x", "score": 1}'))
+    client = OllamaClient(http, cache=MemoryCache())
+    first = client.chat_structured("m", MESSAGES, Answer)
+    second = client.chat_structured("m", MESSAGES, Answer)
+    assert route.call_count == 1
+    assert (first.cached, second.cached) == (False, True)
+    assert second.value == first.value
+
+
+def test_sampled_calls_bypass_cache(mock: respx.MockRouter, http: httpx.Client) -> None:
+    route = mock.post("/api/chat").respond(json=chat_reply('{"name": "x", "score": 1}'))
+    cache = MemoryCache()
+    client = OllamaClient(http, cache=cache)
+    for _ in range(2):
+        client.chat_structured("m", MESSAGES, Answer, GenerationOptions(temperature=0.7))
+    assert route.call_count == 2
+    assert cache.store == {}
+
+
+def test_failed_schema_answer_is_still_cached_for_reproducibility(
+    mock: respx.MockRouter, http: httpx.Client
+) -> None:
+    # The cache records what the model said, not whether it was valid, so a cached
+    # benchmark rerun reproduces the same failure instead of silently re-querying.
+    mock.post("/api/chat").respond(json=chat_reply('{"bad": 1}'))
+    cache = MemoryCache()
+    with pytest.raises(LLMSchemaError):
+        OllamaClient(http, cache=cache).chat_structured("m", MESSAGES, Answer)
+    assert len(cache.store) == 1
+
+
+@pytest.mark.parametrize("duration", [0, -1])
+def test_tokens_per_second_unknown_without_duration(duration: int) -> None:
+    result = StructuredResult(
+        value=Answer(name="n", score=0),
+        model="m",
+        eval_count=5,
+        eval_duration_ns=duration,
+        cached=False,
+    )
+    assert result.tokens_per_second is None

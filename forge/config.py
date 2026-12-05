@@ -1,0 +1,103 @@
+"""Typed runtime settings for Sigma Forge.
+
+Settings are read from environment variables prefixed with ``FORGE_`` and, optionally,
+from a git-ignored ``.env`` file in the working directory. Defaults are deliberately
+safe: the LLM endpoint is the local loopback Ollama server, timeouts and response sizes
+are bounded, and evaluation calls run at temperature 0.
+
+Example:
+    >>> from forge.config import Settings
+    >>> Settings(ollama_url="http://127.0.0.1:11434").model
+    'qwen2.5:7b-instruct'
+"""
+
+from enum import StrEnum
+from pathlib import Path
+from typing import Annotated
+
+from pydantic import Field, HttpUrl, ValidationError
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from forge.errors import ForgeError
+
+
+class ConfigError(ForgeError):
+    """Raised when settings cannot be loaded or fail validation."""
+
+
+class LogFormat(StrEnum):
+    """Supported log output formats."""
+
+    TEXT = "text"
+    JSON = "json"
+
+
+class LogLevel(StrEnum):
+    """Supported log levels (names accepted by :mod:`logging`)."""
+
+    DEBUG = "DEBUG"
+    INFO = "INFO"
+    WARNING = "WARNING"
+    ERROR = "ERROR"
+
+
+_ONE_MIB = 1024 * 1024
+
+
+class Settings(BaseSettings):
+    """All tunable settings, with their safe defaults.
+
+    Attributes:
+        ollama_url: Base URL of the Ollama HTTP API.
+        model: Default generation model tag.
+        embed_model: Embedding model tag used for retrieval indexes (from M2 onwards);
+            ``forge doctor`` checks it is installed.
+        temperature: Sampling temperature; 0 makes evaluation runs deterministic and cacheable.
+        seed: Seed passed to the model and to any other randomness.
+        llm_timeout_s: Per-request timeout for LLM calls, in seconds.
+        llm_max_response_bytes: Hard cap on the size of one LLM HTTP response body.
+        cache_dir: Directory for cached LLM responses.
+        log_level: Minimum log level.
+        log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
+    """
+
+    model_config = SettingsConfigDict(
+        env_prefix="FORGE_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+        # A project .env may hold variables for other tools, so unknown keys are ignored.
+        extra="ignore",
+        frozen=True,
+    )
+
+    ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
+    model: Annotated[str, Field(min_length=1, max_length=200)] = "qwen2.5:7b-instruct"
+    embed_model: Annotated[str, Field(min_length=1, max_length=200)] = "nomic-embed-text"
+    temperature: Annotated[float, Field(ge=0.0, le=2.0)] = 0.0
+    seed: int = 42
+    llm_timeout_s: Annotated[float, Field(gt=0.0, le=3600.0)] = 300.0
+    llm_max_response_bytes: Annotated[int, Field(gt=0, le=64 * _ONE_MIB)] = 4 * _ONE_MIB
+    cache_dir: Path = Path(".forge-cache/llm")
+    log_level: LogLevel = LogLevel.INFO
+    log_format: LogFormat = LogFormat.TEXT
+
+
+def load_settings() -> Settings:
+    """Load settings from the environment and ``.env``.
+
+    Returns:
+        The validated settings.
+
+    Raises:
+        ConfigError: If any value is missing, malformed or out of range. The message
+            lists every offending field so the user can fix them in one pass.
+    """
+    try:
+        return Settings()
+    except ValidationError as exc:
+        problems = "; ".join(
+            f"FORGE_{'_'.join(str(p) for p in err['loc']).upper()}: {err['msg']}"
+            for err in exc.errors()
+        )
+        msg = f"Invalid configuration: {problems}"
+        raise ConfigError(msg) from exc

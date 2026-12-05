@@ -1,0 +1,27 @@
+title: Certutil Used To Download A File (Sigma Forge Fixture)
+id: 2b6c4f8e-3d7a-4c1b-9e52-8a0f6d4c7b13
+status: test
+description: >
+    Test fixture authored for Sigma Forge. Detects certutil.exe invoked with
+    -urlcache and -f, a common living-off-the-land download pattern.
+references:
+    - https://attack.mitre.org/techniques/T1105/
+author: Sigma Forge contributors
+date: 2026-12-05
+tags:
+    - attack.command-and-control
+    - attack.t1105
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        Image|endswith: '\certutil.exe'
+    selection_cli:
+        CommandLine|contains|all:
+            - 'urlcache'
+            - ' -f '
+    condition: all of selection_*
+falsepositives:
+    - Administrators fetching certificate revocation lists manually
+level: medium
