@@ -8,6 +8,9 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 
 - [ ] Record tokens/sec for the 2–3 candidate models on the maintainer's Mac with
       `forge llm check` and add the table to the [M0 report](milestones/M0.md).
+- [ ] Enable GitHub Pages (source: GitHub Actions) and set the repository variable
+      `DEPLOY_DOCS=true` so `.github/workflows/docs.yml` publishes the site.
+- [ ] Enable private vulnerability reporting (Settings > Code security), which `SECURITY.md` points to.
 - [ ] Enable branch protection on `main` (PR + passing CI checks required), per AGENTS.md A.4.
 - [ ] Re-add `pysigma-backend-kusto` once a release supports pySigma 2.x
       ([ADR 0004](decisions/0004-pysigma-2-defer-kusto-backend.md)); needed by M5.

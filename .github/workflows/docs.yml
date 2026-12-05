@@ -1,4 +1,7 @@
 # Publish the MkDocs site to GitHub Pages on every push to main.
+# One-time setup: Settings > Pages > Source "GitHub Actions", then set the repository
+# variable DEPLOY_DOCS=true (Settings > Secrets and variables > Actions > Variables).
+# Until then both jobs are skipped instead of failing; CI still builds the docs strictly.
 name: Docs
 
 on:
@@ -15,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    if: vars.DEPLOY_DOCS == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
