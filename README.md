@@ -5,6 +5,32 @@
 > **Cost:** $0 (local LLMs via Ollama, public attack datasets, open-source SIEM)
 > **Estimated effort:** 8–10 weeks part-time
 
+[![CI](https://github.com/pratikjeware/sigma-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/pratikjeware/sigma-forge/actions/workflows/ci.yml)
+[![Docs](https://github.com/pratikjeware/sigma-forge/actions/workflows/docs.yml/badge.svg)](https://pratikjeware.github.io/sigma-forge/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+## Status and quickstart
+
+**Milestone M0 (Foundations) is in place**: `uv` project, quality gates in pre-commit and
+CI, documentation site, a typed Ollama client with JSON-schema structured output, and a
+verified Sigma conversion toolchain. See [`docs/milestones/M0.md`](docs/milestones/M0.md)
+for the evidence and the remaining gap, and [`docs/backlog.md`](docs/backlog.md) for what
+comes next. No benchmark results exist yet.
+
+```bash
+git clone https://github.com/pratikjeware/sigma-forge.git && cd sigma-forge
+uv sync                                   # Python 3.12 env from uv.lock
+uv run forge doctor                       # pySigma conversion + Ollama model check
+uv run forge llm check --runs 3           # JSON-schema output + tokens/sec (needs Ollama)
+uv run sigma convert -t splunk -p splunk_windows path/to/rule.yml
+```
+
+Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
+[configuration](docs/configuration.md), [development](docs/development.md),
+[architecture](docs/architecture.md), [threat model](docs/threat-model.md),
+[decisions](docs/decisions/index.md). Licence: [MIT](LICENSE). Contributions: see
+[CONTRIBUTING.md](CONTRIBUTING.md); security reports: [SECURITY.md](SECURITY.md).
+
 ---
 
 ## 1. Problem Statement
@@ -97,7 +123,7 @@ Edges: `extract → generate → validate → (errors? → repair → validate) 
 | Embeddings / RAG | `nomic-embed-text` (Ollama) or `sentence-transformers` + **Chroma** | Index SigmaHQ rules + ATT&CK techniques |
 | Ingestion | `trafilatura` (HTML), `pymupdf` (PDF) | |
 | ATT&CK data | `mitreattack-python`, STIX bundle from `mitre-attack/attack-stix-data` | Technique validation & data sources |
-| Sigma tooling | **pySigma**, `sigma-cli`, backends: `pySigma-backend-splunk`, `-elasticsearch`, `-kusto`, `-sqlite` | Conversion & local execution |
+| Sigma tooling | **pySigma** 2.x, `sigma-cli`, backends: `pySigma-backend-splunk`, `-elasticsearch`, `-kusto`, `-sqlite` | Conversion & local execution. Kusto deferred until it supports pySigma 2.x ([ADR 0004](docs/decisions/0004-pysigma-2-defer-kusto-backend.md)) |
 | Local execution alt | **Zircolite** (Sigma over SQLite, JSON/EVTX) | Cross-check executor |
 | Attack datasets | **splunk/attack_data**, **OTRF Security-Datasets (Mordor)**, **EVTX-ATTACK-SAMPLES**, public CloudTrail datasets (e.g. flaws.cloud logs) | Labelled malicious telemetry, free |
 | Generate your own data | **Atomic Red Team** in a free Windows eval VM + **Sysmon**; Linux VM + auditd | For gaps in public datasets |
@@ -271,10 +297,10 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ## 9. Milestone-Based Implementation Plan
 
 ### M0 — Foundations (Week 1)
-- [ ] Repo, `uv` project, pre-commit (ruff, black, yamllint), CI skeleton.
-- [ ] Install Ollama; pull 2–3 candidate models + `nomic-embed-text`; record tokens/sec on your Mac.
-- [ ] Clone SigmaHQ rules; install `sigma-cli` and backends; convert a few rules to confirm the toolchain.
-- [ ] Write `docs/design.md` (this document condensed) and an issues backlog.
+- [x] Repo, `uv` project, pre-commit (ruff lint + format, yamllint; `ruff format` replaces black per [ADR 0002](docs/decisions/0002-ruff-format-instead-of-black.md)), CI skeleton.
+- [ ] Install Ollama; pull 2–3 candidate models + `nomic-embed-text`; record tokens/sec on your Mac. *(Tooling done: `forge doctor`, `forge llm check`; the on-Mac measurement is pending.)*
+- [x] Clone SigmaHQ rules; install `sigma-cli` and backends; convert a few rules to confirm the toolchain.
+- [x] Write `docs/design.md` (this document condensed) and an issues backlog.
 
 **Acceptance:** `sigma convert -t splunk` works on a SigmaHQ rule; Ollama returns JSON-schema output.
 

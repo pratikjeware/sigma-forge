@@ -1,0 +1,14 @@
+# Architecture decision records
+
+Each non-trivial choice is recorded as a short ADR (context, decision, consequences).
+ADRs are immutable once accepted; a later ADR supersedes an earlier one instead of
+editing it.
+
+| ADR | Title | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-ruff-format-instead-of-black.md) | Use `ruff format` instead of black | Accepted |
+| [0003](0003-ollama-http-client.md) | Talk to Ollama with an injected httpx client | Accepted |
+| [0004](0004-pysigma-2-defer-kusto-backend.md) | Target pySigma 2.x and defer the Kusto backend | Accepted |
+| [0005](0005-deterministic-llm-response-cache.md) | Deterministic LLM response cache | Accepted |
+| [0006](0006-mit-licence.md) | License the code under MIT | Proposed |

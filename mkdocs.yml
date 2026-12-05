@@ -1,0 +1,71 @@
+site_name: Sigma Forge
+site_description: An evaluated LLM pipeline from threat intel to tested, multi-SIEM Sigma detections.
+site_url: https://pratikjeware.github.io/sigma-forge/
+repo_url: https://github.com/pratikjeware/sigma-forge
+repo_name: pratikjeware/sigma-forge
+edit_uri: edit/main/docs/
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Design: design.md
+  - Architecture: architecture.md
+  - Threat model: threat-model.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Configuration: configuration.md
+  - Development: development.md
+  - Evaluation: evaluation.md
+  - Backlog: backlog.md
+  - Decisions:
+      - decisions/index.md
+      - decisions/0001-record-architecture-decisions.md
+      - decisions/0002-ruff-format-instead-of-black.md
+      - decisions/0003-ollama-http-client.md
+      - decisions/0004-pysigma-2-defer-kusto-backend.md
+      - decisions/0005-deterministic-llm-response-cache.md
+      - decisions/0006-mit-licence.md
+  - Milestones:
+      - milestones/M0.md
