@@ -1,0 +1,26 @@
+# The 20 (dataset, reference rule) pairs scripts/zircolite_crosscheck.py runs through both the
+# Sigma Forge executor and Zircolite. Each dataset's reference_rule comes from manifest.yaml.
+# Chosen to cover every loaded log source and the main Sigma modifiers (endswith, contains,
+# startswith, lists, |all, numeric event IDs, nested JSON fields).
+---
+datasets:
+  - t1003_001_atomic_red_team_createdump_windows_sysmon
+  - t1046_advanced_ip_port_scanner_advanced_ip_port_scanner
+  - t1055_001_rasautou_windows_sysmon
+  - t1059_001_soaphound_sysmon_soaphound
+  - t1068_drivers_sc_kernel
+  - t1090_003_windows_tor_client_execution_windows_sysmon
+  - t1112_atomic_red_team_safemode_windows_sysmon
+  - t1185_headlessbrowser_headless_mockbin
+  - t1490_atomic_red_team_windows_sysmon
+  - t1546_003_atomic_red_team_mofcomp
+  - t1553_003_sip_sip_windows_sysmon
+  - t1562_001_atomic_red_team_windows_sysmon_dism
+  - t1003_006_impacket_windows_security_xml
+  - t1071_004_kerberos_coercion_windows_xml
+  - t1098_dsrm_account_windows_security_xml
+  - t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind
+  - t1078_aws_createaccesskey_aws_cloudtrail_events
+  - t1537_aws_snapshot_exfil_aws_cloudtrail_events
+  - t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled
+  - t1078_004_okta_threatinsight_threat_detected_okta_threatinsi

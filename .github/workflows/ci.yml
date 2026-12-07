@@ -106,3 +106,36 @@ jobs:
           enable-cache: true
       - run: uv sync
       - run: scripts/toolchain_smoke.sh
+
+  executor-crosscheck:
+    name: Datasets, reference rules and Zircolite cross-check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ZIRCOLITE_COMMIT: c392a005c786950f7b1d4b2dffa396820c5df4c1  # wagga40/Zircolite v4.10.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+      - run: uv sync
+      - name: Pinned SigmaHQ checkout (vendor/sigma)
+        run: scripts/toolchain_smoke.sh
+      - name: Download, checksum and load the datasets
+        run: |
+          uv run forge datasets download
+          uv run forge datasets load
+      - name: Score each dataset's reference rule (M1 acceptance)
+        run: uv run forge datasets verify
+      - name: Pinned Zircolite checkout (vendor/zircolite)
+        run: |
+          mkdir -p vendor/zircolite
+          git -C vendor/zircolite init -q
+          git -C vendor/zircolite fetch -q --depth 1 https://github.com/wagga40/Zircolite.git "$ZIRCOLITE_COMMIT"
+          git -C vendor/zircolite checkout -q FETCH_HEAD
+          uv sync --project vendor/zircolite
+      - name: pySigma SQLite executor and Zircolite agree on the reference rules
+        run: uv run python scripts/zircolite_crosscheck.py
