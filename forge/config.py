@@ -57,6 +57,11 @@ class Settings(BaseSettings):
         llm_timeout_s: Per-request timeout for LLM calls, in seconds.
         llm_max_response_bytes: Hard cap on the size of one LLM HTTP response body.
         cache_dir: Directory for cached LLM responses.
+        datasets_manifest: The dataset catalogue (``datasets/manifest.yaml``).
+        datasets_dir: Where downloaded dataset files are stored (never committed).
+        events_db: SQLite event store the loader writes and the executor reads.
+        sigma_rules_dir: A SigmaHQ ``rules/`` checkout, used to resolve ``reference_rule``.
+        dataset_timeout_s: Per-request timeout for dataset downloads, in seconds.
         log_level: Minimum log level.
         log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
     """
@@ -78,6 +83,11 @@ class Settings(BaseSettings):
     llm_timeout_s: Annotated[float, Field(gt=0.0, le=3600.0)] = 300.0
     llm_max_response_bytes: Annotated[int, Field(gt=0, le=64 * _ONE_MIB)] = 4 * _ONE_MIB
     cache_dir: Path = Path(".forge-cache/llm")
+    datasets_manifest: Path = Path("datasets/manifest.yaml")
+    datasets_dir: Path = Path("datasets/data")
+    events_db: Path = Path(".forge-cache/events.sqlite")
+    sigma_rules_dir: Path = Path("vendor/sigma/rules")
+    dataset_timeout_s: Annotated[float, Field(gt=0.0, le=3600.0)] = 120.0
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT
 

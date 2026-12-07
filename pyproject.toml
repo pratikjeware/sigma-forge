@@ -1,6 +1,6 @@
 [project]
 name = "sigma-forge"
-version = "0.1.0"
+version = "0.2.0"
 description = "An evaluated LLM pipeline from threat intel to tested, multi-SIEM Sigma detections."
 readme = "README.md"
 license = "MIT"
@@ -15,11 +15,15 @@ classifiers = [
     "Typing :: Typed",
 ]
 dependencies = [
+    "defusedxml>=0.7.1,<1",
     "httpx>=0.28,<1",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "pysigma>=2.3,<3",
     "pysigma-backend-splunk>=3.0,<4",
+    "pysigma-backend-sqlite>=2.3,<3",
+    "pysigma-pipeline-sysmon>=3,<4",
+    "pyyaml>=6.0.2,<7",
     "typer>=0.15,<1",
 ]
 
@@ -40,6 +44,8 @@ dev = [
     "pytest-cov>=6.0",
     "respx>=0.22",
     "ruff>=0.11",
+    "types-defusedxml>=0.7.0.20260504",
+    "types-pyyaml>=6.0.12.20261122",
     "yamllint>=1.35",
 ]
 docs = [
@@ -48,7 +54,6 @@ docs = [
 ]
 toolchain = [
     "pysigma-backend-elasticsearch>=2.2,<3",
-    "pysigma-backend-sqlite>=2.3,<3",
     "sigma-cli>=4.1,<5",
 ]
 
@@ -89,6 +94,10 @@ max-complexity = 10
 # Tests use bare asserts by design (pytest rewrites them), and test functions are
 # self-describing via their names, so docstrings and magic-number checks add noise there.
 "tests/**" = ["S101", "D100", "D103", "D104", "PLR2004", "ANN401"]
+# SQLite cannot bind identifiers: these files interpolate only quote_identifier() output,
+# placeholder lists and pySigma-generated SELECTs; all values are bound. See issue #9.
+"forge/execute/loader.py" = ["S608"]
+"forge/execute/sqlite_exec.py" = ["S608"]
 
 [tool.ruff.format]
 docstring-code-format = true
@@ -99,6 +108,14 @@ strict = true
 warn_unreachable = true
 plugins = ["pydantic.mypy"]
 files = ["forge", "tests"]
+# pySigma-backend-sqlite ships no type hints (no py.typed); calls into it are allowed
+# untyped instead of wrapping every call in casts. Its results are validated at use.
+untyped_calls_exclude = ["sigma.backends.sqlite"]
+
+[[tool.mypy.overrides]]
+# Same package: read its source for signatures rather than treating it as Any.
+module = ["sigma.backends.sqlite.*", "sigma.pipelines.sysmon.*"]
+follow_untyped_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true
@@ -132,4 +149,4 @@ known_first_party = ["forge"]
 [tool.deptry.per_rule_ignores]
 # Plugins/CLIs used through the toolchain group (sigma-cli entry point, pySigma plugin discovery),
 # never imported directly by package code.
-DEP002 = ["pysigma-backend-elasticsearch", "pysigma-backend-sqlite"]
+DEP002 = ["pysigma-backend-elasticsearch"]

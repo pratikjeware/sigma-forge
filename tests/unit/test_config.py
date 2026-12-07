@@ -23,6 +23,22 @@ def test_env_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.llm_timeout_s == 12.5
 
 
+def test_dataset_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    defaults = load_settings()
+    assert defaults.datasets_manifest == Path("datasets/manifest.yaml")
+    assert defaults.events_db == Path(".forge-cache/events.sqlite")
+    monkeypatch.setenv("FORGE_DATASETS_DIR", "/data/attack")
+    monkeypatch.setenv("FORGE_SIGMA_RULES_DIR", "/src/sigma/rules")
+    monkeypatch.setenv("FORGE_DATASET_TIMEOUT_S", "30")
+    settings = load_settings()
+    assert settings.datasets_dir == Path("/data/attack")
+    assert settings.sigma_rules_dir == Path("/src/sigma/rules")
+    assert settings.dataset_timeout_s == 30.0
+    monkeypatch.setenv("FORGE_DATASET_TIMEOUT_S", "3601")
+    with pytest.raises(ConfigError, match="FORGE_DATASET_TIMEOUT_S"):
+        load_settings()
+
+
 def test_dotenv_file_is_read(tmp_path: Path) -> None:
     (tmp_path / ".env").write_text("FORGE_SEED=7\n", encoding="utf-8")
     assert load_settings().seed == 7

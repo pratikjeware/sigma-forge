@@ -1,0 +1,890 @@
+# Labelled attack datasets for Sigma Forge (M1). Data files are NOT committed; fetch them with
+#   uv run forge datasets download
+# Each file is fetched at the pinned source commit and checked against its SHA-256 (taken from the
+# upstream Git LFS pointer). malicious_filter marks the events that carry out the technique; every
+# other event in the file is benign background. Labels were written by inspecting each file; see
+# docs/evaluation.md for the method. reference_rule is a SigmaHQ rule (relative to rules/ at the
+# commit pinned in scripts/toolchain_smoke.sh) that `forge datasets verify` scores against the labels.
+---
+version: 1
+sources:
+  splunk/attack_data:
+    base_url: https://media.githubusercontent.com/media/splunk/attack_data
+    commit: 282ddc739c551822584515f10fc7849d1f736bba
+datasets:
+  - id: t1003_001_atomic_red_team_createdump_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1003.001 (upstream file
+      T1003.001/atomic_red_team/createdump_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1003.001/atomic_red_team/createdump_windows-sysmon.log
+    sha256: b898327b2b446ba63c13934d50c899eb4b2ee2c722a7c6c4a1dae6c515720001
+    size_bytes: 10636
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1003.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_createdump_lolbin_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\createdump.exe']}
+  - id: t1033_whoami_priv_whoami_priv_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1033 (upstream file
+      T1033/whoami_priv/whoami-priv-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1033/whoami_priv/whoami-priv-sysmon.log
+    sha256: 80dfb133854d6d3a390632871f9f7d72c40afc7fedf314a13a927d527ed29a74
+    size_bytes: 3954
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1033]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\whoami.exe']}
+            - {field: CommandLine, op: contains, values: ['/priv']}
+  - id: t1046_advanced_ip_port_scanner_advanced_ip_port_scanner
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1046 (upstream file
+      T1046/advanced_ip_port_scanner/advanced_ip_port_scanner.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1046/advanced_ip_port_scanner/advanced_ip_port_scanner.log
+    sha256: 3a4fb67d7aa2e86c0ecedb60c9d02c9b4a178a7a8fdf228c0535a965ce7dad6c
+    size_bytes: 59641
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1046]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_pua_advanced_port_scanner.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - field: Image
+              op: endswith
+              values:
+                - '\advanced_port_scanner.exe'
+                - '\advanced_port_scanner_console.exe'
+  - id: t1055_001_rasautou_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1055.001 (upstream file
+      T1055.001/rasautou/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1055.001/rasautou/windows-sysmon.log
+    sha256: 14017e4054137da4ab9a94f17ba71b5ac4a2750dfd0d56f24f269801747580e6
+    size_bytes: 118807
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1055.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_lolbin_rasautou_dll_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\rasautou.exe']}
+            - {field: CommandLine, op: contains, values: ['-d ', '–d ']}
+  - id: t1059_001_soaphound_sysmon_soaphound
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1059.001 (upstream file
+      T1059.001/soaphound/sysmon_soaphound.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1059.001/soaphound/sysmon_soaphound.log
+    sha256: 99d01ead83b5a6d435c25fc101a1886a698ca0880c8da769d6914bbd23a475cc
+    size_bytes: 118213
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1059.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_hktl_soaphound_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\SOAPHound.exe']}
+            - {field: CommandLine, op: contains, values: ['--user']}
+  - id: t1059_007_node_execute_js_script_node_execute_js_script
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1059.007 (upstream file
+      T1059.007/node_execute_js_script/node_execute_js_script.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1059.007/node_execute_js_script/node_execute_js_script.log
+    sha256: 0003b303288f2949682a95125871c21bf7ea1e8205987125ee55f546152b47d6
+    size_bytes: 14285
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1059.007]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_security_susp_node_js_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\node.exe']}
+            - {field: CommandLine, op: contains, values: ['.js']}
+  - id: t1068_drivers_sc_kernel
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1068 (upstream file
+      T1068/drivers/sc_kernel.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1068/drivers/sc_kernel.log
+    sha256: 0cee03d7cb87d913abba84c916afd8d8f5fa2afb641dd0b140f98b233aed5a22
+    size_bytes: 29295
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1068]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_sc_new_kernel_driver.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\sc.exe']}
+            - {field: CommandLine, op: contains, values: ['type= kernel']}
+  - id: t1069_002_ad_discovery_ldifde_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1069.002 (upstream file
+      T1069.002/AD_discovery/ldifde_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1069.002/AD_discovery/ldifde_windows-sysmon.log
+    sha256: e981c71001b4059687d5cf8e5a72387d9e05262ce2adc3a230b88e5f58464fa6
+    size_bytes: 11865
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1069.002]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_ldifde_export.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\ldifde.exe']}
+            - {field: CommandLine, op: contains, values: ['-f ']}
+  - id: t1070_001_windows_pwh_log_cleared_wevtutil_clear_log
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1070.001 (upstream file
+      T1070.001/windows_pwh_log_cleared/wevtutil_clear_log.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1070.001/windows_pwh_log_cleared/wevtutil_clear_log.log
+    sha256: f84a71b701ac5474554b961a28161f0d0a744a1665800f587a081cdfa702dbcb
+    size_bytes: 29947
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1070.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_susp_eventlog_clear.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\wevtutil.exe']}
+            - {field: CommandLine, op: contains, values: [' cl ']}
+  - id: t1071_finger_remote_host_finger_remote_host
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1071 (upstream file
+      T1071/finger_remote_host/finger_remote_host.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1071/finger_remote_host/finger_remote_host.log
+    sha256: 87748425b33f587badd8c1e10305ca32ad843b9e59063beb18037c6ef3bec4f3
+    size_bytes: 33895
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1071]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_finger_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\finger.exe']}
+            - {field: CommandLine, op: contains, values: ['@']}
+  - id: t1090_003_windows_tor_client_execution_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1090.003 (upstream file
+      T1090.003/windows_tor_client_execution/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1090.003/windows_tor_client_execution/windows-sysmon.log
+    sha256: 714e898e11d48bd15038e49e1fdac54081ffab6447c19807a5126ac555c4f1b7
+    size_bytes: 1219840
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1090.003]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_browsers_tor_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: contains, values: ['\Tor Browser\', '\tor-browser-windows']}
+  - id: t1112_atomic_red_team_safemode_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1112 (upstream file
+      T1112/atomic_red_team/safemode_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1112/atomic_red_team/safemode_windows-sysmon.log
+    sha256: 57a8a6765acd975012d2bd379ced973a9d007eb7cf94151ca2c6f892db0f6f07
+    size_bytes: 45549
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1112]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_reg_add_safeboot.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\reg.exe']}
+            - {field: CommandLine, op: contains, values: ['\SafeBoot\']}
+            - {field: CommandLine, op: contains, values: [' ADD ']}
+  - id: t1140_atomic_red_team_expand_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1140 (upstream file
+      T1140/atomic_red_team/expand_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1140/atomic_red_team/expand_windows-sysmon.log
+    sha256: 183204efd8001f652380ba1ae77789782e5934b1e5ffc7c079bb346bbb049342
+    size_bytes: 31869
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1140]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_expand_cabinet_files.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\expand.exe']}
+            - {field: CommandLine, op: contains, values: ['.cab']}
+  - id: t1185_headlessbrowser_headless_mockbin
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1185 (upstream file
+      T1185/headlessbrowser/headless_mockbin.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1185/headlessbrowser/headless_mockbin.log
+    sha256: 18f45a09b41cd0e1c66b3c33a26f10aef3ab4ed4abe0e4886a3a95647227b4a8
+    size_bytes: 644435
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1185]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_browsers_chromium_mockbin_abuse.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: CommandLine, op: contains, values: ['--headless']}
+            - {field: CommandLine, op: contains, values: ['mockbin']}
+  - id: t1218_013_atomic_red_team_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1218.013 (upstream file
+      T1218.013/atomic_red_team/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1218.013/atomic_red_team/windows-sysmon.log
+    sha256: 9233f7aa77cd5cdd1488838260bc2b3ea260d5747b04f285dbe686fe34241cd0
+    size_bytes: 8370
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1218.013]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_lolbin_mavinject_process_injection.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\mavinject.exe']}
+            - {field: CommandLine, op: contains, values: ['/INJECTRUNNING', '/HMODULE']}
+  - id: t1218_bitlockertogo_bitlockertogo_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1218 (upstream file
+      T1218/bitlockertogo/bitlockertogo_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1218/bitlockertogo/bitlockertogo_windows-sysmon.log
+    sha256: 8dd3604082c6e14318e8b8e3440c7912acd4112b47e616582d0ae1c34aa04674
+    size_bytes: 50383
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1218]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_bitlockertogo_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\BitLockerToGo.exe']}
+  - id: t1218_vip_aspnet_process_vip_aspnet_process
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1218 (upstream file
+      T1218/vip_aspnet_process/vip_aspnet_process.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1218/vip_aspnet_process/vip_aspnet_process.log
+    sha256: 9294f3a6b31ca36ad954bd65bf2ca2bbced303f79e1e68e3dfbdb8895eb1c990
+    size_bytes: 42550
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1218]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_aspnet_compiler_exectuion.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\aspnet_compiler.exe']}
+  - id: t1490_atomic_red_team_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1490 (upstream file
+      T1490/atomic_red_team/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1490/atomic_red_team/windows-sysmon.log
+    sha256: b2d2d3e6a15185fa73e7ace39dd57a3d499f65a462f7101b215161e1ccbb8e96
+    size_bytes: 510708
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1490]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\bcdedit.exe']}
+            - {field: CommandLine, op: contains, values: ['/set']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\vssadmin.exe']}
+            - {field: CommandLine, op: contains, values: ['delete shadows']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\wbadmin.exe']}
+            - {field: CommandLine, op: contains, values: ['delete']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\wmic.exe']}
+            - {field: CommandLine, op: contains, values: ['shadowcopy delete']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\powershell.exe']}
+            - {field: CommandLine, op: contains, values: ['Win32_Shadowcopy']}
+  - id: t1505_001_simulation_sqlservr_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1505.001 (upstream file
+      T1505.001/simulation/sqlservr-windows_sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1505.001/simulation/sqlservr-windows_sysmon.log
+    sha256: da8b823f01ce0207777a8dc0e801539fc5f2d5dc425bce333b26f72547c1077d
+    size_bytes: 25114
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1505.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_mssql_susp_child_process.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: ParentImage, op: endswith, values: ['\sqlservr.exe']}
+  - id: t1546_003_atomic_red_team_mofcomp
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1546.003 (upstream file
+      T1546.003/atomic_red_team/mofcomp.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1546.003/atomic_red_team/mofcomp.log
+    sha256: 29ca39a4f1980c43f819440ed8084f74de090682784bdcf43ebcf85a911f0081
+    size_bytes: 939382
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1546.003]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_mofcomp_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\mofcomp.exe']}
+            - {field: CommandLine, op: contains, values: ['.mof', 'https://']}
+  - id: t1553_003_sip_sip_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1553.003 (upstream file
+      T1553.003/sip/sip_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1553.003/sip/sip_windows-sysmon.log
+    sha256: a88511e9104f57a9ad5b9ee9e962c14cd8b6442ea2df12a7a8e61c0726e9f5e8
+    size_bytes: 24960
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1553.003]
+    license: Apache-2.0
+    reference_rule: windows/registry/registry_set/registry_set_sip_persistence.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['13']}
+            - field: TargetObject
+              op: contains
+              values:
+                - '\Cryptography\OID\EncodingType 0\CryptSIP'
+  - id: t1556_disable_lsa_protection_new_lsa_reg_deletion_modificati
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1556 (upstream file
+      T1556/disable_lsa_protection_new/lsa_reg_deletion_modification.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1556/disable_lsa_protection_new/lsa_reg_deletion_modification.log
+    sha256: 2837f645d3270b5c2c362f633e0c25f2232b9df8099eed695576cbc754a9f59a
+    size_bytes: 51908
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1556]
+    license: Apache-2.0
+    reference_rule: windows/registry/registry_set/registry_set_credential_guard_disabled.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['13']}
+            - {field: TargetObject, op: contains, values: ['\LsaCfgFlags', '\RunAsPPL']}
+            - {field: Details, op: contains, values: ['0x00000000']}
+  - id: t1558_003_atomic_red_team_windows_sysmon_setspn
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1558.003 (upstream file
+      T1558.003/atomic_red_team/windows-sysmon_setspn.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1558.003/atomic_red_team/windows-sysmon_setspn.log
+    sha256: bfb8c159969b27160534564e99642c737dcf9839bd4e303c37edbc7ff8a102bd
+    size_bytes: 1435463
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1558.003]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_setspn_spn_enumeration.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\setspn.exe']}
+            - {field: CommandLine, op: contains, values: ['-Q']}
+  - id: t1562_001_atomic_red_team_hvci_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1562.001 (upstream file
+      T1562.001/atomic_red_team/hvci_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.001/atomic_red_team/hvci_windows-sysmon.log
+    sha256: c7f4485d1cc21f919d6aa985ccdbc36d8553b20c9cf34c4a19e9dba46395ee1c
+    size_bytes: 19322
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1562.001]
+    license: Apache-2.0
+    reference_rule: windows/registry/registry_set/registry_set_deviceguard_hypervisorenforcedcodeintegrity_disabled.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['13']}
+            - field: TargetObject
+              op: contains
+              values:
+                - '\HypervisorEnforcedCodeIntegrity\Enabled'
+            - {field: Details, op: contains, values: ['0x00000000']}
+  - id: t1562_001_atomic_red_team_windows_sysmon_dism
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1562.001 (upstream file
+      T1562.001/atomic_red_team/windows-sysmon_dism.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.001/atomic_red_team/windows-sysmon_dism.log
+    sha256: c4c136f7115500f6303f1ed7ef2b7dd9170f523f7e84cde91c70d4f804ecddb0
+    size_bytes: 996035
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1562.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_dism_remove.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\Dism.exe']}
+            - {field: CommandLine, op: contains, values: ['/Disable-Feature']}
+  - id: t1562_001_mpcmdrun_remove_mpcmdrun_remove
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1562.001 (upstream file
+      T1562.001/mpcmdrun_remove/mpcmdrun_remove.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.001/mpcmdrun_remove/mpcmdrun_remove.log
+    sha256: 0f531ac45216cb4e996f2359f64050edd3bd67f4fc58b9b65d8efd9b8645fc33
+    size_bytes: 5439
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1562.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_mpcmdrun_remove_windows_defender_definition.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\MpCmdRun.exe']}
+            - {field: CommandLine, op: contains, values: ['-RemoveDefinitions']}
+  - id: t1562_001_unload_sysmon_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1562.001 (upstream file
+      T1562.001/unload_sysmon/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.001/unload_sysmon/windows-sysmon.log
+    sha256: 99ebf6dab3ce8d632929c39b92758c97c279003dada3600769f6bfb2700ed64e
+    size_bytes: 4685
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1562.001]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_fltmc_unload_driver_sysmon.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\fltMC.exe']}
+            - {field: CommandLine, op: contains, values: ['unload']}
+  - id: t1562_002_auditpol_tampering_auditpol_tampering_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1562.002 (upstream file
+      T1562.002/auditpol_tampering/auditpol_tampering_sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.002/auditpol_tampering/auditpol_tampering_sysmon.log
+    sha256: a417ec3d8d48c9cdcf4d5bcfc834fe100ba8a03105bcf08305f5af40a830b363
+    size_bytes: 33756
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1562.002]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_auditpol_susp_execution.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\auditpol.exe']}
+  - id: t1563_002_rdphijack_tscon_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1563.002 (upstream file
+      T1563.002/rdphijack/tscon_windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1563.002/rdphijack/tscon_windows-sysmon.log
+    sha256: 8378b41d38011d79df39f53ccf08cd251471d55d35029f97bf8a8037b49c4c3d
+    size_bytes: 10512
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1563.002]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_tscon_rdp_redirect.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\sc.exe']}
+            - {field: CommandLine, op: contains, values: ['tscon']}
+  - id: t1566_002_atomic_red_team_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1566.002 (upstream file
+      T1566.002/atomic_red_team/windows-sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1566.002/atomic_red_team/windows-sysmon.log
+    sha256: 5653eeecf818aa1143060b7eb30d0f08db78e57fba6b3e8ac6473d4762fe78ff
+    size_bytes: 25752
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1566.002]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_office_susp_child_processes.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: ParentImage, op: endswith, values: ['\WINWORD.EXE']}
+  - id: t1572_ngrok_windows_sysmon
+    description: >-
+      windows/sysmon telemetry recorded while exercising T1572 (upstream file T1572/ngrok/windows-
+      sysmon.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1572/ngrok/windows-sysmon.log
+    sha256: 8e53cdfacaae106a1012799db25b07d7b1945f325f5ca5e30a8e1421aa76b974
+    size_bytes: 71654
+    format: xml_wineventlog
+    logsource: {product: windows, service: sysmon}
+    technique_ids: [T1572]
+    license: Apache-2.0
+    reference_rule: windows/process_creation/proc_creation_win_pua_ngrok.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['1']}
+            - {field: Image, op: endswith, values: ['\ngrok.exe']}
+            - {field: CommandLine, op: contains, values: [' http ', ' tcp ']}
+  - id: t1003_006_impacket_windows_security_xml
+    description: >-
+      windows/security telemetry recorded while exercising T1003.006 (upstream file
+      T1003.006/impacket/windows-security-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1003.006/impacket/windows-security-xml.log
+    sha256: 7bf9e6a750c86f2baeb9e49cfc3f1f8172864abb90f6be5ba68525890689b7a8
+    size_bytes: 10491
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1003.006]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_ad_replication_machine_account.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['4662']}
+            - field: Properties
+              op: contains
+              values:
+                - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+                - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+                - '89e95b76-444d-4c62-991a-0facbeda640c'
+  - id: t1071_004_kerberos_coercion_windows_xml
+    description: >-
+      windows/security telemetry recorded while exercising T1071.004 (upstream file
+      T1071.004/kerberos_coercion/windows-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1071.004/kerberos_coercion/windows-xml.log
+    sha256: 4f49d19ac0f319dfd8570d61eae774c3930c155f0b191498499cda1a9b2d7c4c
+    size_bytes: 14755
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1071.004]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_kerberos_coercion_via_dns_object.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['5136', '5137']}
+            - {field: ObjectClass, op: equals, values: ['dnsNode']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['4662']}
+            - {field: Properties, op: contains, values: ['e0fa1e8c-9b45-11d0-afdd-00c04fd930c9']}
+  - id: t1098_dsrm_account_windows_security_xml
+    description: >-
+      windows/security telemetry recorded while exercising T1098 (upstream file
+      T1098/dsrm_account/windows-security-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1098/dsrm_account/windows-security-xml.log
+    sha256: f36e860cf37a665368d08d70a5d5b6875a6945a882e32d01754b088765fd598a
+    size_bytes: 2185
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1098]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_susp_dsrm_password_change.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['4794']}
+        - all_of:
+            - {field: EventID, op: equals, values: ['4657']}
+            - {field: ObjectValueName, op: equals, values: ['DSRMAdminLogonBehavior']}
+  - id: t1187_petitpotam_windows_xml_1
+    description: >-
+      windows/security telemetry recorded while exercising T1187 (upstream file
+      T1187/petitpotam/windows-xml-1.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1187/petitpotam/windows-xml-1.log
+    sha256: d4a6406499d7921ae8b6abab5d82cd1542f7ff3bd9e494d64c6be9b8b88cbb6d
+    size_bytes: 1166
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1187]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_petitpotam_susp_tgt_request.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['4768']}
+            - {field: TargetUserName, op: endswith, values: ['$']}
+  - id: t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind
+    description: >-
+      windows/security telemetry recorded while exercising T1558.003 (upstream file
+      T1558.003/kerberoasting_spn_request_with_rc4_encryption/windows-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1558.003/kerberoasting_spn_request_with_rc4_encryption/windows-xml.log
+    sha256: fd4d9e35bd90964710a2f67bd90476ac69301310256bb319b16662aa04821d79
+    size_bytes: 1127
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1558.003]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_susp_rc4_kerberos.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['4769']}
+            - {field: TicketEncryptionType, op: equals, values: ['0x17']}
+  - id: t1562_001_disable_gpo_windows_security_xml
+    description: >-
+      windows/security telemetry recorded while exercising T1562.001 (upstream file
+      T1562.001/disable_gpo/windows-security-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1562.001/disable_gpo/windows-security-xml.log
+    sha256: 920ab550d523392a45f675b35e9a8745c2390eab517e46a886d5dbabacf7c4ed
+    size_bytes: 1036
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1562.001]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_disable_event_auditing_critical.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['4719']}
+  - id: t1685_edr_silencer_windows_security_xml
+    description: >-
+      windows/security telemetry recorded while exercising T1685 (upstream file
+      T1685/edr_silencer/windows-security-xml.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1685/edr_silencer/windows-security-xml.log
+    sha256: e8bb642e285e88378fee955afd4136dda049f8b4c07f7042357a71de571e62cd
+    size_bytes: 2536
+    format: xml_wineventlog
+    logsource: {product: windows, service: security}
+    technique_ids: [T1685]
+    license: Apache-2.0
+    reference_rule: windows/builtin/security/win_security_hktl_edr_silencer.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: EventID, op: equals, values: ['5447']}
+  - id: t1078_aws_createaccesskey_aws_cloudtrail_events
+    description: >-
+      aws/cloudtrail telemetry recorded while exercising T1078 (upstream file
+      T1078/aws_createaccesskey/aws_cloudtrail_events.json).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1078/aws_createaccesskey/aws_cloudtrail_events.json
+    sha256: 88c3aadd3cd9afc4db25fecd488b7eced3b1e0160f1f20592c043b327e853a8e
+    size_bytes: 89943
+    format: json_lines
+    logsource: {product: aws, service: cloudtrail}
+    technique_ids: [T1078]
+    license: Apache-2.0
+    reference_rule: cloud/aws/cloudtrail/aws_iam_backdoor_users_keys.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventName, op: equals, values: ['CreateAccessKey']}
+  - id: t1078_aws_updateloginprofile_aws_cloudtrail_events
+    description: >-
+      aws/cloudtrail telemetry recorded while exercising T1078 (upstream file
+      T1078/aws_updateloginprofile/aws_cloudtrail_events.json).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1078/aws_updateloginprofile/aws_cloudtrail_events.json
+    sha256: 8103aa638715ea463e633dc616076d7c6ff1838d796d712647cbd9a7f630278b
+    size_bytes: 1687
+    format: json_lines
+    logsource: {product: aws, service: cloudtrail}
+    technique_ids: [T1078]
+    license: Apache-2.0
+    reference_rule: cloud/aws/cloudtrail/aws_update_login_profile.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventName, op: equals, values: ['UpdateLoginProfile']}
+  - id: t1110_002_aws_rds_password_reset_aws_cloudtrail_events
+    description: >-
+      aws/cloudtrail telemetry recorded while exercising T1110.002 (upstream file
+      T1110.002/aws_rds_password_reset/aws_cloudtrail_events.json).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1110.002/aws_rds_password_reset/aws_cloudtrail_events.json
+    sha256: 7015688e41e2afca485d25fcf1fc2e655402fc036e372ca0ad6d2fefc9430c1f
+    size_bytes: 8635
+    format: json_lines
+    logsource: {product: aws, service: cloudtrail}
+    technique_ids: [T1110.002]
+    license: Apache-2.0
+    reference_rule: cloud/aws/cloudtrail/aws_rds_change_master_password.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventName, op: equals, values: ['ModifyDBInstance']}
+  - id: t1537_aws_snapshot_exfil_aws_cloudtrail_events
+    description: >-
+      aws/cloudtrail telemetry recorded while exercising T1537 (upstream file
+      T1537/aws_snapshot_exfil/aws_cloudtrail_events.json).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1537/aws_snapshot_exfil/aws_cloudtrail_events.json
+    sha256: ac343623bd299b4cbd29b1d718e91b51f00da71fee4fe3de26dca83205676cca
+    size_bytes: 11268
+    format: json_lines
+    logsource: {product: aws, service: cloudtrail}
+    technique_ids: [T1537]
+    license: Apache-2.0
+    reference_rule: cloud/aws/cloudtrail/aws_snapshot_backup_exfiltration.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventName, op: equals, values: ['ModifySnapshotAttribute']}
+  - id: t1078_004_okta_threatinsight_threat_detected_okta_threatinsi
+    description: >-
+      okta/okta telemetry recorded while exercising T1078.004 (upstream file
+      T1078.004/okta_threatinsight_threat_detected/okta_threatinsight_threat_detected.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1078.004/okta_threatinsight_threat_detected/okta_threatinsight_threat_detected.log
+    sha256: b2bbe7f52709d78cc8a3c4c4a5d8b71564538d49292533dd2aa4f1c3194bdaed
+    size_bytes: 10483
+    format: json_lines
+    logsource: {product: okta, service: okta}
+    technique_ids: [T1078.004]
+    license: Apache-2.0
+    reference_rule: identity/okta/okta_security_threat_detected.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventType, op: equals, values: ['security.threat.detected']}
+  - id: t1098_001_okta_new_api_token_created_okta_new_api_token_crea
+    description: >-
+      okta/okta telemetry recorded while exercising T1098.001 (upstream file
+      T1098.001/okta_new_api_token_created/okta_new_api_token_created.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1098.001/okta_new_api_token_created/okta_new_api_token_created.log
+    sha256: b52ec9b3b7c971523856959f16ac5da677ae7272410ac287d6d2ef250290625c
+    size_bytes: 2047
+    format: json_lines
+    logsource: {product: okta, service: okta}
+    technique_ids: [T1098.001]
+    license: Apache-2.0
+    reference_rule: identity/okta/okta_api_token_created.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventType, op: equals, values: ['system.api_token.create']}
+  - id: t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled
+    description: >-
+      okta/okta telemetry recorded while exercising T1556.006 (upstream file
+      T1556.006/okta_mfa_method_disabled/okta_mfa_method_disabled.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1556.006/okta_mfa_method_disabled/okta_mfa_method_disabled.log
+    sha256: 2b95547e87b9d8511310889986848732a892a8188a013effe304f8e37db7ab55
+    size_bytes: 6363
+    format: json_lines
+    logsource: {product: okta, service: okta}
+    technique_ids: [T1556.006]
+    license: Apache-2.0
+    reference_rule: identity/okta/okta_mfa_reset_or_deactivated.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventType, op: equals, values: ['user.mfa.factor.deactivate']}
+  - id: t1556_okta_idp_okta
+    description: >-
+      okta/okta telemetry recorded while exercising T1556 (upstream file T1556/okta_idp/okta.log).
+    source: splunk/attack_data
+    path: datasets/attack_techniques/T1556/okta_idp/okta.log
+    sha256: 68ad23906ec5fdf8a9fa46e259550f5a3662a419011de9bcf5792ee33ee43a6f
+    size_bytes: 10349
+    format: json_lines
+    logsource: {product: okta, service: okta}
+    technique_ids: [T1556]
+    license: Apache-2.0
+    reference_rule: identity/okta/okta_identity_provider_created.yml
+    malicious_filter:
+      any_of:
+        - all_of:
+            - {field: eventType, op: equals, values: ['system.idp.lifecycle.create']}

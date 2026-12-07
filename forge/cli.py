@@ -6,7 +6,7 @@ message and a non-zero exit code.
 
 Exit codes:
     0: success.
-    1: a check failed (toolchain, Ollama or schema validation).
+    1: a check failed (toolchain, Ollama, schema validation, download, load or execution).
     2: invalid usage or configuration.
 """
 
@@ -16,16 +16,14 @@ import httpx
 import typer
 
 from forge import __version__
-from forge.config import ConfigError, Settings, load_settings
+from forge.cli_datasets import datasets_app, execute
+from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
+from forge.config import Settings
 from forge.errors import ForgeError
 from forge.llm.cache import FileResponseCache
 from forge.llm.client import GenerationOptions, OllamaClient
 from forge.llm.smoke import run_smoke_check
-from forge.logging_config import configure_logging
 from forge.toolchain import check_splunk_conversion
-
-EXIT_CHECK_FAILED = 1
-EXIT_USAGE = 2
 
 app = typer.Typer(
     name="forge",
@@ -35,16 +33,8 @@ app = typer.Typer(
 )
 llm_app = typer.Typer(help="Inspect and benchmark the local LLM runtime (Ollama).")
 app.add_typer(llm_app, name="llm")
-
-
-def _settings() -> Settings:
-    try:
-        settings = load_settings()
-    except ConfigError as exc:
-        typer.echo(f"error: {exc}", err=True)
-        raise typer.Exit(EXIT_USAGE) from exc
-    configure_logging(settings.log_level, settings.log_format)
-    return settings
+app.add_typer(datasets_app, name="datasets")
+app.command()(execute)
 
 
 def _http(settings: Settings) -> httpx.Client:
@@ -54,11 +44,6 @@ def _http(settings: Settings) -> httpx.Client:
 def _client(settings: Settings, http: httpx.Client, *, use_cache: bool) -> OllamaClient:
     cache = FileResponseCache(settings.cache_dir) if use_cache else None
     return OllamaClient(http, cache=cache, max_response_bytes=settings.llm_max_response_bytes)
-
-
-def _fail(exc: ForgeError) -> typer.Exit:
-    typer.echo(f"error: {exc}", err=True)
-    return typer.Exit(EXIT_CHECK_FAILED)
 
 
 @app.command()
@@ -80,14 +65,14 @@ def doctor() -> None:
 
     Example: forge doctor
     """
-    settings = _settings()
+    settings = load_cli_settings()
     try:
         spl = check_splunk_conversion()
         typer.echo(f"[ok] pySigma Splunk conversion: {spl}")
         with _http(settings) as http:
             models = _client(settings, http, use_cache=False).list_models()
     except ForgeError as exc:
-        raise _fail(exc) from exc
+        raise fail(exc) from exc
     typer.echo(f"[ok] Ollama at {settings.ollama_url}: {len(models)} model(s) installed")
     missing = False
     for role, tag, env in (
@@ -134,14 +119,14 @@ def llm_check(
         forge llm check
         forge llm check --model llama3.1:8b --runs 5
     """
-    settings = _settings()
+    settings = load_cli_settings()
     tag = model or settings.model
     options = GenerationOptions(temperature=settings.temperature, seed=settings.seed)
     try:
         with _http(settings) as http:
             report = run_smoke_check(_client(settings, http, use_cache=cached), tag, runs, options)
     except ForgeError as exc:
-        raise _fail(exc) from exc
+        raise fail(exc) from exc
     answer = report.results[0].value
     typer.echo(
         f"[ok] {tag} returned schema-valid JSON in {runs} run(s): {answer.model_dump_json()}"
