@@ -131,6 +131,10 @@ jobs:
       - name: Score each dataset's reference rule (M1 acceptance)
         run: uv run forge datasets verify
       - name: Pinned Zircolite checkout (vendor/zircolite)
+        env:
+          # Zircolite ships no uv.lock (ADR 0009), so this one sync resolves and writes it;
+          # the cross-check step then runs frozen against that lock.
+          UV_FROZEN: "0"
         run: |
           mkdir -p vendor/zircolite
           git -C vendor/zircolite init -q
