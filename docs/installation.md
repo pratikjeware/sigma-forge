@@ -58,6 +58,20 @@ for m in qwen2.5:7b-instruct llama3.1:8b qwen2.5-coder:7b; do
 done
 ```
 
+## Fetch the datasets (M1)
+
+The labelled attack datasets are downloaded, never committed. About 6.6 MB in total:
+
+```bash
+scripts/toolchain_smoke.sh          # pinned SigmaHQ checkout in vendor/sigma (reference rules)
+uv run forge datasets download      # 46 files into datasets/data, SHA-256 checked
+uv run forge datasets load          # SQLite event store at .forge-cache/events.sqlite
+uv run forge datasets verify        # score each reference rule
+```
+
+Downloads go to `media.githubusercontent.com` (splunk/attack_data at a pinned commit).
+Behind a proxy, set `HTTPS_PROXY` as usual; `httpx` honours it.
+
 !!! warning "Keep Ollama on loopback"
     The default `FORGE_OLLAMA_URL` is `http://127.0.0.1:11434`. Do not set
     `OLLAMA_HOST=0.0.0.0` on a shared network: the Ollama API has no authentication.
@@ -72,4 +86,8 @@ done
 | `does not match schema SmokeAnswer` | The model ignored the schema; try another model and record it in the M0 notes |
 | `Invalid configuration: FORGE_…` | Fix the named variable in your environment or `.env` |
 | `sigma: command not found` | Run commands through `uv run`, or activate `.venv` |
+| `checksum mismatch` from `forge datasets download` | The file changed or the download was corrupted; nothing is kept. Re-run; if it persists, the manifest entry needs review |
+| `Cannot load dataset ...: No such file or directory` | Run `forge datasets download` (for that `--only` id) before `load` |
+| `Dataset '...' is not loaded` | Run `forge datasets load` before `verify` or `execute --dataset` |
+| `Cannot read rule file vendor/sigma/rules/...` | Run `scripts/toolchain_smoke.sh` or point `FORGE_SIGMA_RULES_DIR` at a SigmaHQ `rules/` checkout |
 | `sigma check` fails fetching MITRE D3FEND data | `sigma check` downloads reference data; it needs internet access to `github.com` |

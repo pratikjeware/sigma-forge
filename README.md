@@ -11,18 +11,26 @@
 
 ## Status and quickstart
 
-**Milestone M0 (Foundations) is in place**: `uv` project, quality gates in pre-commit and
-CI, documentation site, a typed Ollama client with JSON-schema structured output, and a
-verified Sigma conversion toolchain. See [`docs/milestones/M0.md`](docs/milestones/M0.md)
-for the evidence and the remaining gap, and [`docs/backlog.md`](docs/backlog.md) for what
-comes next. No benchmark results exist yet.
+**Milestones M0 (Foundations) and M1 (Datasets and execution engine) are done.** M0
+gives the `uv` project, quality gates in pre-commit and CI, the documentation site, a
+typed Ollama client with JSON-schema structured output and a verified Sigma toolchain.
+M1 adds 46 labelled attack datasets, a SQLite event store and a pySigma-based Sigma
+executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9 on their dataset with zero
+matches on unrelated benign events, and the executor agrees with Zircolite on 20/20
+rules. Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
+[`docs/milestones/M1.md`](docs/milestones/M1.md); next steps:
+[`docs/backlog.md`](docs/backlog.md). No benchmark (Sigma-Bench) results exist yet.
 
 ```bash
 git clone https://github.com/pratikjeware/sigma-forge.git && cd sigma-forge
 uv sync                                   # Python 3.12 env from uv.lock
 uv run forge doctor                       # pySigma conversion + Ollama model check
 uv run forge llm check --runs 3           # JSON-schema output + tokens/sec (needs Ollama)
-uv run sigma convert -t splunk -p splunk_windows path/to/rule.yml
+scripts/toolchain_smoke.sh                # pinned SigmaHQ rules in vendor/sigma
+uv run forge datasets download            # 46 labelled datasets (~6.6 MB), checksummed
+uv run forge datasets load                # SQLite event store
+uv run forge datasets verify              # score each SigmaHQ reference rule
+uv run forge execute vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
 ```
 
 Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
@@ -298,7 +306,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 
 ### M0 — Foundations (Week 1)
 - [x] Repo, `uv` project, pre-commit (ruff lint + format, yamllint; `ruff format` replaces black per [ADR 0002](docs/decisions/0002-ruff-format-instead-of-black.md)), CI skeleton.
-- [ ] Install Ollama; pull 2–3 candidate models + `nomic-embed-text`; record tokens/sec on your Mac. *(Tooling done: `forge doctor`, `forge llm check`; the on-Mac measurement is pending.)*
+- [x] Install Ollama; pull 2–3 candidate models + `nomic-embed-text`; record tokens/sec on your Mac. *(Recorded in the [M0 report](docs/milestones/M0.md): 26–28 tokens/sec on an Apple M5, 16 GB.)*
 - [x] Clone SigmaHQ rules; install `sigma-cli` and backends; convert a few rules to confirm the toolchain.
 - [x] Write `docs/design.md` (this document condensed) and an issues backlog.
 
@@ -307,15 +315,16 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ### M1 — Datasets & Execution Engine (Weeks 2–3)
-- [ ] `datasets/manifest.yaml`: list ≥ 40 attack datasets with `technique_id`, `logsource`, `path`, `license`, `malicious_filter` (how to label malicious events within the file).
+- [x] `datasets/manifest.yaml`: list ≥ 40 attack datasets with `technique_id`, `logsource`, `path`, `license`, `malicious_filter` (how to label malicious events within the file).
   - Windows Sysmon / Security from splunk/attack_data and Security-Datasets
   - AWS CloudTrail from splunk/attack_data (they include cloud techniques) + public CTF/research CloudTrail logs
   - Azure/Okta/GCP where available
-- [ ] `download.py` (idempotent, checksum, not committed to git).
-- [ ] `loader.py`: flatten JSON → SQLite table per logsource (columns = flattened keys; keep raw JSON column).
-- [ ] `sqlite_exec.py`: convert Sigma via pySigma sqlite backend with a processing pipeline mapping Sigma fields to column names; run; return matched row IDs.
-- [ ] Cross-validate executor with Zircolite on 20 SigmaHQ rules (results should agree).
-- [ ] **Labelled evaluation**: for each dataset, define malicious event IDs (ground truth); benign = everything else + separate benign datasets.
+  - *Delivered: 46 datasets from splunk/attack_data (31 Sysmon, 7 Security, 4 CloudTrail, 4 Okta). Security-Datasets and Azure/GCP are deferred ([ADR 0007](docs/decisions/0007-dataset-manifest-and-labels.md)).*
+- [x] `download.py` (idempotent, checksum, not committed to git).
+- [x] `loader.py`: flatten JSON → SQLite table per logsource (columns = flattened keys; keep raw JSON column).
+- [x] `sqlite_exec.py`: convert Sigma via pySigma sqlite backend with a processing pipeline mapping Sigma fields to column names; run; return matched row IDs. *(Columns already carry the Sigma field names, so the pipeline routes log sources to tables and maps categories to Sysmon event IDs; see [ADR 0008](docs/decisions/0008-sqlite-event-store.md).)*
+- [x] Cross-validate executor with Zircolite on 20 SigmaHQ rules (results should agree). *(20/20 agree; [ADR 0009](docs/decisions/0009-zircolite-cross-check.md).)*
+- [x] **Labelled evaluation**: for each dataset, define malicious event IDs (ground truth); benign = everything else + separate benign datasets. *(Benign = the other events of the file; the unrelated benign set is the benign events of the other datasets in the same table. Dedicated benign corpora come with M4.)*
 
 **Acceptance:** run a known-good SigmaHQ rule against its matching dataset → recall ≥ 0.9; zero matches on unrelated benign set.
 

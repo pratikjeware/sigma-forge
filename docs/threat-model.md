@@ -2,7 +2,7 @@
 
 Sigma Forge processes attacker-written text and attack telemetry and feeds it to an
 LLM. It must not introduce the vulnerabilities it studies. This model covers the
-system as designed; mitigations marked **M0** are implemented now, the rest are
+system as designed; mitigations marked **M0** or **M1** are implemented now, the rest are
 requirements for the milestone that introduces the component.
 
 ## Assets
@@ -30,7 +30,13 @@ requirements for the milestone that introduces the component.
 | Oversized or endless model output exhausts memory | Denial of service | Ollama responses | Hard response size cap and per-request timeout (**M0**, `FORGE_LLM_MAX_RESPONSE_BYTES`, `FORGE_LLM_TIMEOUT_S`) |
 | Malformed model output flows downstream | Tampering | Ollama responses | Schema validation with `LLMSchemaError` (**M0**) |
 | Malicious PDF/HTML exploits a parser | Elevation of privilege | Ingestion | Size and page limits, parse in-process without executing content, no script execution (M2) |
-| Executing attack samples on the host | Elevation of privilege | Datasets | Datasets are parsed as JSON/EVTX data only; Atomic Red Team runs only in a disposable VM (AGENTS.md A.6) |
+| Executing attack samples on the host | Elevation of privilege | Datasets | Datasets are text telemetry parsed as XML/JSON data only, never executed (**M1**); Atomic Red Team runs only in a disposable VM (AGENTS.md A.6) |
+| Tampered or swapped dataset file changes results | Tampering | Dataset download | Pinned source commit, HTTPS to allow-listed hosts only, SHA-256 and size from the upstream LFS pointer verified before the file is moved into place (**M1**) |
+| Malicious XML (entity expansion, external entities) in a dataset | Denial of service / Information disclosure | Event parser | `defusedxml` with DTDs forbidden (**M1**) |
+| Oversized or deeply nested dataset exhausts memory or disk | Denial of service | Download, parser, loader | Download capped at the declared size; 4 MiB per line/event, 32 nesting levels, 256 MiB per record file, 2,000,000 events per file, 1,900 columns per table, 1 MiB manifest and rule files (**M1**) |
+| Event field names inject SQL or overwrite bookkeeping columns | Tampering | Loader | Identifiers quoted by `quote_identifier()` (NUL rejected), all values bound as parameters, `_`-prefixed field names rejected (**M1**, issue #9) |
+| Path traversal via manifest paths or ids | Tampering | Manifest | Ids are slugs, paths reject `.`/`..` segments, files are written as `<id>.log`/`.json` inside `FORGE_DATASETS_DIR` (**M1**) |
+| Third-party cross-check tool runs with project credentials | Elevation of privilege | Zircolite | Out-of-tree checkout pinned by commit, own environment, run without a shell on local files only; never part of the package (**M1**, ADR 0009) |
 | Path traversal via model-chosen filenames | Tampering | Emitter | Slugified names, writes confined to the output directory (M5); cache keys are hex-only and validated (**M0**) |
 | Secrets committed to git | Information disclosure | Contributors | `.env` git-ignored, `.env.example` only, gitleaks in pre-commit and CI (**M0**) |
 | Compromised dependency or CI action | Tampering | Supply chain | `uv.lock` pinning, `pip-audit`, actions pinned by commit SHA, Dependabot (**M0**) |

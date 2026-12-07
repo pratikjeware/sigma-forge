@@ -6,7 +6,7 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 
 ## Carried over from M0
 
-- [ ] Record tokens/sec for the 2–3 candidate models on the maintainer's Mac with
+- [x] Record tokens/sec for the 2–3 candidate models on the maintainer's Mac with
       `forge llm check` and add the table to the [M0 report](milestones/M0.md).
 - [ ] Enable GitHub Pages (source: GitHub Actions) and set the repository variable
       `DEPLOY_DOCS=true` so `.github/workflows/docs.yml` publishes the site.
@@ -19,15 +19,24 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 - [ ] Confirm the code licence ([ADR 0006](decisions/0006-mit-licence.md)).
 - [ ] Evaluate migrating the docs from MkDocs Material (end of life May 2027) to its successor, Zensical.
 
-## M1 — Datasets & execution engine
+## M1 — Datasets & execution engine (done, see the [M1 report](milestones/M1.md))
 
-- [ ] `datasets/manifest.yaml` with ≥ 40 attack datasets (`technique_id`, `logsource`, `path`, `license`, `malicious_filter`).
-- [ ] `datasets/download.py`: idempotent, checksummed, data never committed.
-- [ ] `forge/execute/loader.py`: flatten JSON into one SQLite table per logsource, keep a raw JSON column.
-- [ ] `forge/execute/sqlite_exec.py`: pySigma SQLite backend with a field-mapping pipeline; return matched row IDs.
-- [ ] Cross-validate against Zircolite on 20 SigmaHQ rules.
-- [ ] Ground-truth labels per dataset (malicious event IDs; benign = the rest + benign datasets).
-- Acceptance: known-good SigmaHQ rule recall ≥ 0.9 on its dataset; zero matches on an unrelated benign set.
+- [x] `datasets/manifest.yaml` with ≥ 40 attack datasets (46 delivered).
+- [x] `datasets/download.py` / `forge datasets download`: idempotent, checksummed, data never committed.
+- [x] `forge/execute/loader.py`: one SQLite table per logsource, raw JSON column.
+- [x] `forge/execute/sqlite_exec.py`: pySigma SQLite backend; returns matched row IDs.
+- [x] Cross-validate against Zircolite on 20 SigmaHQ rules (20/20 agree).
+- [x] Ground-truth labels per dataset.
+- Acceptance met: 38/46 reference rules reach recall ≥ 0.9 with zero matches on the unrelated benign set.
+
+### Carried over from M1
+
+- [ ] Add OTRF Security-Datasets (zipped JSON, per-dataset licences) and Azure/GCP logs
+      ([ADR 0007](decisions/0007-dataset-manifest-and-labels.md)).
+- [ ] Dedicated benign corpora for CloudTrail, Okta and Windows Security: today's
+      unrelated benign sets there hold 0 to 9 events per dataset (needed by M4 noise scores).
+- [ ] Typed comparisons (`|gt`, `|lt`, `|gte`, `|lte`) compare text in the event store;
+      store numbers as numbers or cast in the pipeline before a rule needs them.
 
 ## M2 — Ingestion & TTP extraction
 

@@ -67,5 +67,9 @@ nav:
       - decisions/0004-pysigma-2-defer-kusto-backend.md
       - decisions/0005-deterministic-llm-response-cache.md
       - decisions/0006-mit-licence.md
+      - decisions/0007-dataset-manifest-and-labels.md
+      - decisions/0008-sqlite-event-store.md
+      - decisions/0009-zircolite-cross-check.md
   - Milestones:
       - milestones/M0.md
+      - milestones/M1.md

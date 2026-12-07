@@ -30,12 +30,17 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli` | `forge` command line (Typer) | M0 ✔ (grows each milestone) |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute`, shared exit codes | M0 ✔, M1 ✔ (grows each milestone) |
+| `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
+| `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
 | `forge.ingest` | HTML / PDF to clean, chunked text | M2 |
 | `forge.rag` | ATT&CK and SigmaHQ indexes (Chroma) | M2–M3 |
 | `forge.models` | Pydantic models: `TTP`, `RuleDraft`, `TestResults`, `RuleArtifact` | M2–M3 |
 | `forge.validate` | `sigma check`, field dictionary and ATT&CK tag validators | M3 |
-| `forge.execute` | Dataset loader, pySigma SQLite and Zircolite executors | M1 |
+| `forge.execute.parse` | Bounded parsers: Windows XML events (defusedxml), JSON lines, JSON record files; flattening to Sigma field names | M1 ✔ |
+| `forge.execute.loader` | SQLite event store: one table per log source, labels, idempotent loads | M1 ✔ |
+| `forge.execute.sqlite_exec` | pySigma SQLite backend with Sysmon and table-routing pipelines; returns matched row ids | M1 ✔ |
+| `forge.execute.evaluate` | Recall and false-positive counts of a rule against one dataset's labels | M1 ✔ |
 | `forge.score` | Event-level scoring and zero-hit detection | M4 |
 | `forge.convert` | pySigma backends to SPL / Lucene / KQL | M5 |
 | `forge.graph` | LangGraph state machine wiring the stages | M3–M4 |
@@ -85,6 +90,60 @@ sequenceDiagram
     CLI-->>U: schema-valid answer and mean tokens/sec
 ```
 
+## Data flow: datasets and executor (M1)
+
+```mermaid
+flowchart LR
+    M[datasets/manifest.yaml<br/>path · sha256 · logsource · malicious_filter] --> D[download<br/>HTTPS, size cap, SHA-256]
+    D --> F[(datasets/data/<br/>git-ignored)]
+    F --> P[parse<br/>defusedxml · JSON, bounded]
+    P --> L[loader<br/>label each event]
+    M -. malicious_filter .-> L
+    L --> DB[(events.sqlite<br/>one table per log source)]
+    R[Sigma rule] --> C[compile<br/>sysmon pipeline + table routing<br/>pySigma SQLite backend]
+    C --> X[executor<br/>SELECT _row ...]
+    DB --> X
+    X --> E[evaluate<br/>recall · FP in file · benign elsewhere]
+    DB --> E
+```
+
+| Table column | Meaning |
+|---|---|
+| `_row` | Integer primary key; what the executor returns |
+| `_dataset` | Manifest id of the source file |
+| `_malicious` | Ground-truth label (1 or 0) from `malicious_filter` |
+| `_raw` | The flattened event as JSON |
+| any other | One `TEXT COLLATE NOCASE` column per Sigma field name (`CommandLine`, `userIdentity.arn`, ...) |
+
+Design records: [ADR 0007](decisions/0007-dataset-manifest-and-labels.md) (manifest and
+labels), [ADR 0008](decisions/0008-sqlite-event-store.md) (store and executor),
+[ADR 0009](decisions/0009-zircolite-cross-check.md) (cross-check).
+
+## Sequence: `forge execute --dataset` (M1)
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant CLI as forge.cli_datasets
+    participant EV as evaluate_rule
+    participant EX as SigmaExecutor
+    participant PS as pySigma (SQLite backend)
+    participant DB as EventStore (SQLite)
+    U->>CLI: forge execute rule.yml --dataset ID
+    CLI->>CLI: read_rule() (≤ 1 MiB) and EventStore.open()
+    CLI->>EV: evaluate_rule(store, rule, ID)
+    EV->>DB: loaded() → table of ID
+    EV->>EX: run(rule)
+    EX->>PS: convert(rule, sysmon_pipeline + table_pipeline, "zircolite" format)
+    PS-->>EX: SELECT ..., table, required fields
+    EX->>DB: add missing columns as NULL, run SELECT _row FROM (...)
+    DB-->>EX: matched row ids
+    EX-->>EV: RuleMatches
+    EV->>DB: row ids: malicious in ID, benign in ID, benign elsewhere
+    EV-->>CLI: RuleEvaluation (recall, FP counts)
+    CLI-->>U: [ok]/[--] line
+```
+
 ## Trust boundaries
 
 ```mermaid
@@ -102,7 +161,7 @@ flowchart TB
         Sigma[SigmaHQ rules]
     end
     Reports -- text only, size-bounded --> CLI
-    Datasets -- parsed as data, never executed --> CLI
+    Datasets -- HTTPS, checksummed, parsed as data, never executed --> CLI
     Sigma -- YAML parsed by pySigma --> CLI
     CLI -- HTTP, timeout, size cap --> Ollama
     Ollama -- schema-validated JSON --> CLI

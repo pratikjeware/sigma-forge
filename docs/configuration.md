@@ -15,6 +15,11 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | `FORGE_LLM_TIMEOUT_S` | float, > 0 and ≤ 3600 | `300` | Timeout for each LLM HTTP request, in seconds. |
 | `FORGE_LLM_MAX_RESPONSE_BYTES` | int, > 0 and ≤ 64 MiB | `4194304` (4 MiB) | Responses larger than this are rejected without being fully read. |
 | `FORGE_CACHE_DIR` | path | `.forge-cache/llm` | Directory for cached deterministic LLM responses. |
+| `FORGE_DATASETS_MANIFEST` | path | `datasets/manifest.yaml` | Dataset catalogue read by `forge datasets ...` (at most 1 MiB). |
+| `FORGE_DATASETS_DIR` | path | `datasets/data` | Where downloaded dataset files are stored. Git-ignored; never commit it. |
+| `FORGE_EVENTS_DB` | path | `.forge-cache/events.sqlite` | SQLite event store written by `forge datasets load` and read by `forge execute`. |
+| `FORGE_SIGMA_RULES_DIR` | path | `vendor/sigma/rules` | SigmaHQ `rules/` checkout used to resolve each dataset's `reference_rule`; `scripts/toolchain_smoke.sh` creates it at the pinned commit. |
+| `FORGE_DATASET_TIMEOUT_S` | float, > 0 and ≤ 3600 | `120` | Per-request timeout for dataset downloads, in seconds. |
 | `FORGE_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` | Minimum log level. |
 | `FORGE_LOG_FORMAT` | `text` / `json` | `text` | `json` prints one JSON object per log line on stderr. |
 

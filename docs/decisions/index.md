@@ -12,3 +12,6 @@ editing it.
 | [0004](0004-pysigma-2-defer-kusto-backend.md) | Target pySigma 2.x and defer the Kusto backend | Accepted |
 | [0005](0005-deterministic-llm-response-cache.md) | Deterministic LLM response cache | Accepted |
 | [0006](0006-mit-licence.md) | License the code under MIT | Proposed |
+| [0007](0007-dataset-manifest-and-labels.md) | Dataset manifest, pinned sources and the label language | Accepted |
+| [0008](0008-sqlite-event-store.md) | SQLite event store and the pySigma SQLite executor | Accepted |
+| [0009](0009-zircolite-cross-check.md) | Zircolite as an out-of-tree executor cross-check | Accepted |
