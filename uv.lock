@@ -932,14 +932,14 @@ wheels = [
 
 [[package]]
 name = "pysigma-backend-elasticsearch"
-version = "2.2.0"
+version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pysigma" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a1/7b/ac57224aa8909a012e093f1c12d2c713f971eff5ae9dd3e4e1eafbcf2f90/pysigma_backend_elasticsearch-2.2.0.tar.gz", hash = "sha256:faf478dee782ef274810007335a267448f084da5c63a56c8b9e5d1a1a1ab4bc9", size = 51672, upload-time = "2026-12-03T13:40:12.635Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a8/ac/fed0d444cad7e9c55f803d3785fdf916c75aabba60cb2ffe7c20784d0952/pysigma_backend_elasticsearch-2.2.1.tar.gz", hash = "sha256:9b05ca20b3e0abe2458ada2570ccb30b1b8c2f34321b15494c304e1873683679", size = 52997, upload-time = "2026-12-08T22:51:23.134Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/ae/e1/b08e59ff3e796f880be45835be37c8fe1c9c91000b64709f781bb6c38712/pysigma_backend_elasticsearch-2.2.0-py3-none-any.whl", hash = "sha256:5eca3945243333427e38920855d5eb3f6935238fb559c5098818d2d610cf39e5", size = 55522, upload-time = "2026-12-03T13:40:11.548Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/ff/4254e88f609504e4c3057e31cdd2803f71d441a588a7989496417c862bbe/pysigma_backend_elasticsearch-2.2.1-py3-none-any.whl", hash = "sha256:8576422c4abbccb610a78fdc17182235a6bc1e81ec9e0ffaf380741d7bf6742f", size = 56331, upload-time = "2026-12-08T22:51:21.793Z" },
 ]
 
 [[package]]
