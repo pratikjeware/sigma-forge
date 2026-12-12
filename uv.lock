@@ -944,14 +944,14 @@ wheels = [
 
 [[package]]
 name = "pysigma-backend-splunk"
-version = "3.0.1"
+version = "3.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pysigma" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/39/c3/ba13d06eef24583b36a2dc39c4fb642251c8cef456dd69ee1d47931156c9/pysigma_backend_splunk-3.0.1.tar.gz", hash = "sha256:bd920634c43f67124445a207f8a804c13cc71d7cd4fd1d2ddb6313d4f974b613", size = 24172, upload-time = "2026-11-15T13:59:33.525Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/e0/dbd9c0fb330ac994c4efa24fc6b71bf986d4d2d31a2fd619a9ad2029a0cb/pysigma_backend_splunk-3.1.0.tar.gz", hash = "sha256:781734abfb97bab18904b41db92d02d82498a1d388ebdb1b61ee42e1c2f8c773", size = 26331, upload-time = "2026-12-05T21:42:41.869Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6b/1a/fd16b60fa5905ed2d544f005e7c7119b76075d29fe5e9b6b67dd15540089/pysigma_backend_splunk-3.0.1-py3-none-any.whl", hash = "sha256:cb983c86c409227d25b3c39f4420b0508f630db012071fff0920a999cce92a05", size = 25944, upload-time = "2026-11-15T13:59:32.218Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/2e/545f137f4024fc3cfb32d7a92b6c86379775944e2f120ec81211dc0ce4de/pysigma_backend_splunk-3.1.0-py3-none-any.whl", hash = "sha256:bf9937b0b6b9e36398655e862a6f31ce43f3684a0648318c93309ce68ab196c1", size = 27631, upload-time = "2026-12-05T21:42:40.739Z" },
 ]
 
 [[package]]
