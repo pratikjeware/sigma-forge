@@ -72,8 +72,12 @@ class Settings(BaseSettings):
         chunk_tokens: Target chunk size in estimated tokens (4 characters per token).
         chunk_overlap_tokens: Estimated tokens repeated between consecutive chunks.
         candidates_k: Candidate techniques retrieved per extracted behaviour.
+        min_confidence: Technique picks the model rates below this are dropped.
         extract_num_ctx: Context window (tokens) requested for extraction calls; must hold
             the instructions, candidates, one chunk and the answer.
+        think: Turn a reasoning model's thinking on or off for extraction calls; unset
+            keeps the model's default.
+        gold_ttps: Gold set read by ``forge bench extraction``.
         reports_cache_dir: Where fetched gold-set report snapshots are kept.
         log_level: Minimum log level.
         log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
@@ -111,7 +115,10 @@ class Settings(BaseSettings):
     chunk_tokens: Annotated[int, Field(ge=200, le=32_000)] = 600
     chunk_overlap_tokens: Annotated[int, Field(ge=0, le=4000)] = 60
     candidates_k: Annotated[int, Field(ge=1, le=50)] = 10
+    min_confidence: Annotated[float, Field(ge=0.0, le=1.0)] = 0.85
     extract_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
+    think: bool | None = None
+    gold_ttps: Path = Path("bench/gold/ttps.yaml")
     reports_cache_dir: Path = Path(".forge-cache/reports")
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT

@@ -18,6 +18,7 @@ from typing import Annotated, Final
 
 import httpx
 import typer
+from pydantic import ValidationError
 
 from forge.attack.catalog import AttackCatalog
 from forge.attack.download import ENTERPRISE_19_2, ensure_bundle
@@ -29,7 +30,7 @@ from forge.bench.extraction import (
     score_reports,
 )
 from forge.bench.gold import GoldReport, fetch_snapshot, load_gold
-from forge.cli_support import fail, load_cli_settings
+from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
 from forge.config import Settings
 from forge.errors import ForgeError
 from forge.extract.extractor import ExtractionResult, ExtractorConfig, TTPExtractor
@@ -48,7 +49,6 @@ from forge.rag.attack_index import (
 from forge.rag.vector_index import VectorIndex
 
 MAX_BUNDLE_BYTES: Final = 256 * 1024 * 1024
-DEFAULT_GOLD: Final = Path("bench/gold/ttps.yaml")
 DEFAULT_RESULTS_DIR: Final = Path("bench/results")
 
 attack_app = typer.Typer(help="Download and index MITRE ATT&CK Enterprise.")
@@ -91,7 +91,7 @@ def _catalog(settings: Settings) -> AttackCatalog:
 
 
 @contextmanager
-def _pipeline(settings: Settings, model: str) -> Iterator[_Pipeline]:
+def _pipeline(settings: Settings, model: str, *, cache_only: bool = False) -> Iterator[_Pipeline]:
     catalog = _catalog(settings)
     embedding = _embedding(settings)
     index = VectorIndex.load(settings.attack_index, attack_index_meta(catalog, embedding))
@@ -100,14 +100,17 @@ def _pipeline(settings: Settings, model: str) -> Iterator[_Pipeline]:
             http,
             cache=FileResponseCache(settings.cache_dir),
             max_response_bytes=settings.llm_max_response_bytes,
+            cache_only=cache_only,
         )
         config = ExtractorConfig(
             model=model,
             candidates_k=settings.candidates_k,
+            min_confidence=settings.min_confidence,
             options=GenerationOptions(
                 temperature=settings.temperature,
                 seed=settings.seed,
                 num_ctx=settings.extract_num_ctx,
+                think=settings.think,
             ),
         )
         retriever = AttackRetriever(catalog, index, client, embedding)
@@ -168,8 +171,9 @@ def extract(
     """Extract validated ATT&CK TTPs from a threat report (HTML, PDF, Markdown or text).
 
     Indicator listings, defender guidance (detection, mitigations) and boilerplate
-    sections are skipped; each remaining chunk goes through two model calls (list the
-    attacker's behaviours, then map each to retrieved ATT&CK candidates).
+    sections are skipped. For each remaining chunk the model lists the attacker's
+    behaviours, then each behaviour is mapped to its retrieved ATT&CK candidates in a
+    call of its own.
 
     Examples:
         forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-050a
@@ -207,7 +211,8 @@ def _print_extraction(result: ExtractionResult, *, as_json: bool) -> None:
         )
     typer.echo(
         f"{len(result.ttps)} TTPs from {result.behaviours} behaviours in {result.chunks} chunks; "
-        f"{len(result.rejected)} rejected by validation"
+        f"{len(result.rejected)} rejected by validation "
+        f"({result.failed_calls} unusable model answers)"
     )
 
 
@@ -220,27 +225,37 @@ def bench_extraction(
     split: Annotated[
         str | None, typer.Option(help="Evaluate only the 'dev' or 'test' split.")
     ] = None,
-    gold: Annotated[Path, typer.Option(help="Gold file.")] = DEFAULT_GOLD,
     out: Annotated[
         Path | None,
         typer.Option(help="Result file; defaults to bench/results/m2-extraction-<model>.json."),
     ] = None,
+    cached: Annotated[
+        bool,
+        typer.Option(
+            "--cached",
+            help="Answer only from the LLM cache and check the result equals the --out "
+            "file instead of writing it.",
+        ),
+    ] = False,
 ) -> None:
     """Score TTP extraction against the gold set (technique and exact-ID P/R/F1).
 
-    Report snapshots are fetched once from the Internet Archive and verified by SHA-256;
-    model answers are cached, so a re-run with the same settings reproduces the result
-    without calling the model.
+    The gold set is FORGE_GOLD_TTPS. Report snapshots are fetched once from the
+    Internet Archive and verified by SHA-256; model answers are cached, so a re-run
+    with the same settings reproduces the result without calling the model. With
+    --cached a cache miss is an error and the result is compared with the committed
+    file (exit 1 if they differ).
 
     Examples:
         forge bench extraction --model qwen2.5:7b-instruct
         forge bench extraction --split dev --only aa25-050a
+        forge bench extraction --model qwen2.5:7b-instruct --cached
     """
     settings = load_cli_settings()
     tag = model or settings.model
     try:
-        reports = load_gold(gold).select(only or (), split)
-        with _web_http(settings) as web, _pipeline(settings, tag) as pipeline:
+        reports = load_gold(settings.gold_ttps).select(only or (), split)
+        with _web_http(settings) as web, _pipeline(settings, tag, cache_only=cached) as pipeline:
             config = _bench_config(settings, tag)
             scores = []
             for score in score_reports(
@@ -256,10 +271,26 @@ def bench_extraction(
     except ForgeError as exc:
         raise fail(exc) from exc
     target = out or DEFAULT_RESULTS_DIR / f"m2-extraction-{_slug(tag)}.json"
+    _print_summary(result)
+    if cached:
+        _check_reproduced(result, target)
+        return
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
-    _print_summary(result)
     typer.echo(f"results written to {target}")
+
+
+def _check_reproduced(result: BenchResult, target: Path) -> None:
+    """Exit 1 unless ``result`` equals the committed result file ``target``."""
+    try:
+        committed = BenchResult.model_validate_json(target.read_bytes())
+    except (OSError, ValidationError) as exc:
+        typer.echo(f"Cannot read the committed result {target}: {exc}", err=True)
+        raise typer.Exit(EXIT_CHECK_FAILED) from exc
+    if committed != result:
+        typer.echo(f"[--] the cached run does not reproduce {target}", err=True)
+        raise typer.Exit(EXIT_CHECK_FAILED)
+    typer.echo(f"[ok] reproduced {target}")
 
 
 def _gold_text(report: GoldReport, settings: Settings, web: httpx.Client) -> ReportText:
@@ -275,11 +306,13 @@ def _bench_config(settings: Settings, model: str) -> BenchConfig:
         model=model,
         embed_model=settings.embed_model,
         candidates_k=settings.candidates_k,
+        min_confidence=settings.min_confidence,
         chunk_tokens=settings.chunk_tokens,
         chunk_overlap_tokens=settings.chunk_overlap_tokens,
         temperature=settings.temperature,
         seed=settings.seed,
         num_ctx=settings.extract_num_ctx,
+        think=settings.think,
     )
 
 

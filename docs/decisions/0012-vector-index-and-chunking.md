@@ -31,7 +31,11 @@ The README plans Chroma for retrieval over ATT&CK techniques (M2) and SigmaHQ ru
   Embedding calls are cached like temperature-0 chat calls.
 - Chunk size is **estimated** as `ceil(characters / 4)`; chunks pack whole paragraphs
   (Markdown tables and headings stay together), split over-long paragraphs at sentence
-  ends, and repeat up to 150 estimated tokens of trailing paragraphs in the next chunk.
+  ends, and repeat up to 60 estimated tokens of trailing paragraphs in the next chunk.
+  The default size is 600 estimated tokens, not the README's ~1,500: measured on the dev
+  split, smaller chunks make a 7-8B model list far more of the behaviours a passage
+  describes (technique-level F1 0.26 at 1,500 against 0.51 at 600 on one report; see
+  [ADR 0013](0013-two-step-ttp-extraction.md)).
 - Extraction calls set `num_ctx` explicitly (`FORGE_EXTRACT_NUM_CTX`, default 8,192).
 
 ## Consequences
@@ -39,6 +43,6 @@ The README plans Chroma for retrieval over ATT&CK techniques (M2) and SigmaHQ ru
 - Retrieval has no service to run and is exact, so results are deterministic.
 - If a corpus grows past roughly 100,000 items, an approximate index would be worth it;
   the `VectorIndex` interface (`build`, `search`, `save`, `load`) is what would change.
-- nomic-embed-text has a 2,048-token context; a 1,500-estimated-token chunk can exceed
-  it in real tokens and is then truncated for the *retrieval query only* (the chat model
-  still sees the whole chunk). Recorded as a known limitation.
+- Retrieval queries are single behaviours with their evidence quote (ADR 0013), far below
+  nomic-embed-text's 2,048-token context; `truncate: true` is still sent so an unusually
+  long query degrades instead of failing.

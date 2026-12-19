@@ -11,15 +11,27 @@
 
 ## Status and quickstart
 
-**Milestones M0 (Foundations) and M1 (Datasets and execution engine) are done.** M0
-gives the `uv` project, quality gates in pre-commit and CI, the documentation site, a
-typed Ollama client with JSON-schema structured output and a verified Sigma toolchain.
-M1 adds 46 labelled attack datasets, a SQLite event store and a pySigma-based Sigma
-executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9 on their dataset with zero
-matches on unrelated benign events, and the executor agrees with Zircolite on 20/20
-rules. Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
-[`docs/milestones/M1.md`](docs/milestones/M1.md); next steps:
-[`docs/backlog.md`](docs/backlog.md). No benchmark (Sigma-Bench) results exist yet.
+**Milestones M0 (Foundations), M1 (Datasets and execution engine) and M2 (Ingestion and
+TTP extraction) are done.** M0 gives the `uv` project, quality gates in pre-commit and
+CI, the documentation site, a typed Ollama client with JSON-schema structured output and
+a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
+and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
+on their dataset with zero matches on unrelated benign events, and the executor agrees
+with Zircolite on 20/20 rules. M2 turns a threat report (HTML, PDF or text) into
+validated ATT&CK techniques with evidence quotes, using a local model and an ATT&CK
+retrieval index.
+
+| Result (local models on an Apple M5, 16 GB) | Value |
+|---|---|
+| TTP extraction, technique-level F1 on 10 held-out CISA advisories (llama3.1:8b) | **0.632** (P 0.658, R 0.609) |
+| Same, all 15 gold reports | 0.622 |
+| SigmaHQ reference rules with recall ≥ 0.9 and no benign matches (M1) | 38 / 46 |
+
+Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
+[`docs/milestones/M1.md`](docs/milestones/M1.md),
+[`docs/milestones/M2.md`](docs/milestones/M2.md); the extraction numbers are reproduced
+from cached answers with `forge bench extraction --cached` and match
+[`bench/results/`](bench/results/). Next steps: [`docs/backlog.md`](docs/backlog.md).
 
 ```bash
 git clone https://github.com/pratikjeware/sigma-forge.git && cd sigma-forge
@@ -31,6 +43,11 @@ uv run forge datasets download            # 46 labelled datasets (~6.6 MB), chec
 uv run forge datasets load                # SQLite event store
 uv run forge datasets verify              # score each SigmaHQ reference rule
 uv run forge execute vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+ollama pull llama3.1:8b && ollama pull nomic-embed-text
+uv run forge attack download              # ATT&CK Enterprise 19.2 STIX, checksummed
+uv run forge attack index                 # embed 697 techniques (needs Ollama)
+uv run forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --model llama3.1:8b
+FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b   # 15 gold reports, hours
 ```
 
 Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
@@ -128,9 +145,9 @@ Edges: `extract → generate → validate → (errors? → repair → validate) 
 | LLM runtime | **Ollama** | Use a 7–14B instruct/coder model (e.g. Qwen 2.5/3 class, Llama 3.1 8B). Benchmark 2–3 models. |
 | Structured output | Ollama `format` (JSON schema) + **pydantic** | Forces valid JSON for TTPs and rule objects |
 | Orchestration | **LangGraph** | Explicit, testable state machine with the repair loop |
-| Embeddings / RAG | `nomic-embed-text` (Ollama) or `sentence-transformers` + **Chroma** | Index SigmaHQ rules + ATT&CK techniques |
-| Ingestion | `trafilatura` (HTML), `pymupdf` (PDF) | |
-| ATT&CK data | `mitreattack-python`, STIX bundle from `mitre-attack/attack-stix-data` | Technique validation & data sources |
+| Embeddings / RAG | `nomic-embed-text` (Ollama) + an exact **numpy** index (`.npz`) | Index SigmaHQ rules + ATT&CK techniques. Chroma replaced: a few thousand vectors need no vector database ([ADR 0012](docs/decisions/0012-vector-index-and-chunking.md)) |
+| Ingestion | `trafilatura` (HTML), `pypdfium2` (PDF) | PyMuPDF replaced: AGPL-licensed ([ADR 0010](docs/decisions/0010-report-ingestion-libraries.md)) |
+| ATT&CK data | STIX bundle from `mitre-attack/attack-stix-data`, parsed directly | Technique validation, detection analytics & log sources; `mitreattack-python` not needed ([ADR 0011](docs/decisions/0011-attack-stix-data.md)) |
 | Sigma tooling | **pySigma** 2.x, `sigma-cli`, backends: `pySigma-backend-splunk`, `-elasticsearch`, `-kusto`, `-sqlite` | Conversion & local execution. Kusto deferred until it supports pySigma 2.x ([ADR 0004](docs/decisions/0004-pysigma-2-defer-kusto-backend.md)) |
 | Local execution alt | **Zircolite** (Sigma over SQLite, JSON/EVTX) | Cross-check executor |
 | Attack datasets | **splunk/attack_data**, **OTRF Security-Datasets (Mordor)**, **EVTX-ATTACK-SAMPLES**, public CloudTrail datasets (e.g. flaws.cloud logs) | Labelled malicious telemetry, free |
@@ -331,13 +348,13 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ### M2 — Ingestion & TTP Extraction (Week 4)
-- [ ] HTML (trafilatura) and PDF (pymupdf) ingestion; chunk at ~1500 tokens with overlap.
-- [ ] Build ATT&CK RAG index (technique name, description, detection notes, data sources).
-- [ ] TTP extractor node with JSON-schema output; dedupe TTPs across chunks.
-- [ ] **Evaluate extraction**: hand-label TTPs for 15 reports (gold set) → technique-level precision/recall/F1.
-- [ ] Validators: technique ID exists, not deprecated, tactic matches.
+- [x] HTML (trafilatura) and PDF (~~pymupdf~~ pypdfium2) ingestion; chunk at ~~~1500~~ 600 tokens with overlap. *(PyMuPDF is AGPL ([ADR 0010](docs/decisions/0010-report-ingestion-libraries.md)); smaller chunks measured better ([ADR 0012](docs/decisions/0012-vector-index-and-chunking.md)).)*
+- [x] Build ATT&CK RAG index (technique name, description, detection notes, data sources). *(ATT&CK 19.2: detection notes and data sources come from detection strategies and analytics since v18 ([ADR 0011](docs/decisions/0011-attack-stix-data.md)).)*
+- [x] TTP extractor node with JSON-schema output; dedupe TTPs across chunks. *(Two steps: list behaviours with grounded evidence quotes, then map each behaviour to its own retrieved candidates ([ADR 0013](docs/decisions/0013-two-step-ttp-extraction.md)).)*
+- [x] **Evaluate extraction**: hand-label TTPs for 15 reports (gold set) → technique-level precision/recall/F1. *(Labels are the report authors' own ATT&CK tables, approved by the maintainer; 5 dev and 10 held-out test reports.)*
+- [x] Validators: technique ID exists, not deprecated, tactic matches. *(Also: revoked IDs mapped to their replacement, pre-compromise techniques rejected, a wrong tactic of a single-tactic technique corrected.)*
 
-**Acceptance:** extraction F1 ≥ 0.6 on gold set with best model (record baseline honestly; improve later).
+**Acceptance:** extraction F1 ≥ 0.6 on gold set with best model (record baseline honestly; improve later). *(Met: technique-level F1 0.632 on the 10 held-out reports with llama3.1:8b; baseline and evidence in the [M2 report](docs/milestones/M2.md).)*
 
 ---
 

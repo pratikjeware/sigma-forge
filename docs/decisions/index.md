@@ -15,3 +15,7 @@ editing it.
 | [0007](0007-dataset-manifest-and-labels.md) | Dataset manifest, pinned sources and the label language | Accepted |
 | [0008](0008-sqlite-event-store.md) | SQLite event store and the pySigma SQLite executor | Accepted |
 | [0009](0009-zircolite-cross-check.md) | Zircolite as an out-of-tree executor cross-check | Accepted |
+| [0010](0010-report-ingestion-libraries.md) | Report ingestion with trafilatura and pypdfium2 | Accepted |
+| [0011](0011-attack-stix-data.md) | ATT&CK from the pinned STIX bundle, with revocation and tactic aliases | Accepted |
+| [0012](0012-vector-index-and-chunking.md) | A numpy vector index instead of Chroma, and estimated-token chunking | Accepted |
+| [0013](0013-two-step-ttp-extraction.md) | Two-step TTP extraction and the extraction evaluation protocol | Accepted |

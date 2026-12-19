@@ -70,6 +70,11 @@ nav:
       - decisions/0007-dataset-manifest-and-labels.md
       - decisions/0008-sqlite-event-store.md
       - decisions/0009-zircolite-cross-check.md
+      - decisions/0010-report-ingestion-libraries.md
+      - decisions/0011-attack-stix-data.md
+      - decisions/0012-vector-index-and-chunking.md
+      - decisions/0013-two-step-ttp-extraction.md
   - Milestones:
       - milestones/M0.md
       - milestones/M1.md
+      - milestones/M2.md

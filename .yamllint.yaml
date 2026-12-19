@@ -6,6 +6,8 @@ ignore: |
 rules:
   line-length:
     max: 120
+    # `key: <long URL>` cannot be wrapped (bench/gold/ttps.yaml snapshot URLs).
+    allow-non-breakable-inline-mappings: true
   document-start: disable
   truthy:
     # GitHub Actions uses the bare key `on:`.

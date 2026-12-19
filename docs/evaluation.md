@@ -1,7 +1,7 @@
 # Evaluation
 
-No benchmark numbers exist yet: Sigma-Bench arrives in M6. This page defines the
-metrics, describes the labelled datasets (M1) and records how to reproduce every
+Sigma-Bench arrives in M6. This page defines the metrics, describes the labelled
+datasets (M1) and the TTP-extraction gold set (M2), and records how to reproduce every
 number quoted in the README and the milestone reports.
 
 ## Datasets (M1)
@@ -95,11 +95,79 @@ uv sync --project vendor/zircolite
 uv run python scripts/zircolite_crosscheck.py   # 20/20 rules agree
 ```
 
+## TTP extraction (M2)
+
+### Gold set
+
+| | |
+|---|---|
+| File | [`bench/gold/ttps.yaml`](https://github.com/pratikjeware/sigma-forge/blob/main/bench/gold/ttps.yaml) |
+| Reports | 15 CISA joint cybersecurity advisories, 2022–2025 (12 HTML pages, 3 PDFs) |
+| Labels | The technique IDs in each advisory's own ATT&CK tables, transcribed as published (458 in total) |
+| Labelling method | Report authors' mappings, approved as labels by the maintainer on 2026-12-19 instead of new hand labels |
+| Inputs | Internet Archive `id_` snapshots (original bytes), each pinned by SHA-256 and verified on every read |
+| Split | 5 `dev` reports for tuning, 10 `test` reports held out |
+| ATT&CK release | Enterprise 19.2 |
+| Decision record | [ADR 0013](decisions/0013-two-step-ttp-extraction.md) |
+
+The advisories are US government works published for reuse; only their URLs, hashes and
+technique IDs are committed, and the text is fetched at evaluation time.
+
+### Protocol
+
+1. Fetch the snapshot and check its SHA-256; convert it to text (trafilatura or
+   pypdfium2).
+2. **Remove the answer key**: drop indicator, defender-guidance and boilerplate
+   sections (as `forge extract` does), drop the advisory's ATT&CK tables, and redact every
+   remaining technique or tactic ID (inline citations such as `[T1059.001]`).
+3. Chunk (600 estimated tokens, 60 overlap) and run the extractor at temperature 0.
+4. **Normalise the labels** with the same ATT&CK release: revoked IDs become their
+   replacements; non-Enterprise IDs (for example Mobile `T1451`), deprecated techniques
+   and techniques whose only tactics are Reconnaissance or Resource Development are
+   excluded, and the result file lists each exclusion with its reason.
+5. Compare the set of extracted IDs with the set of gold IDs per report:
+   - **technique level** (acceptance metric): sub-techniques compared as their parent;
+   - **exact level**: IDs compared as written.
+6. Report micro-averaged precision, recall and F1 (counts summed over reports) and the
+   macro F1 (mean of per-report F1), for all reports and per split.
+
+Known limitation: authors tabulate what they chose to, so some extracted techniques
+that the text clearly describes count as false positives (for example Mimikatz
+credential dumping and `vssadmin` shadow-copy deletion in `aa23-061a`, absent from its
+table). Precision is a lower bound.
+
+### Results
+
+Model and threshold were chosen on the dev split (llama3.1:8b, confidence ≥ 0.85) before
+the test reports were run. Technique-level micro scores:
+
+| Model | Split | Reports | Precision | Recall | F1 | Macro F1 | Exact-ID F1 |
+|---|---|---|---|---|---|---|---|
+| llama3.1:8b | test | 10 | 0.658 | 0.609 | **0.632** | 0.602 | 0.529 |
+| llama3.1:8b | dev | 5 | 0.598 | 0.584 | 0.591 | 0.577 | 0.457 |
+| llama3.1:8b | all | 15 | 0.643 | 0.603 | 0.622 | 0.594 | 0.512 |
+
+Per-report numbers and the dev-split model comparison are in the
+[M2 report](milestones/M2.md#results).
+
+### Reproducing the M2 numbers
+
+```bash
+uv run forge attack download && uv run forge attack index
+FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b
+# later, from the LLM cache only (no Ollama calls), checked against bench/results/:
+FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b --cached
+```
+
+A full run takes several hours on a 16 GB Apple M5. The settings that shape a result
+(model, threshold, chunking, candidates, seed, `num_ctx`, `think`) are recorded in the
+result file itself.
+
 ## Metrics
 
 | Metric | Definition |
 |---|---|
-| Extraction F1 | Technique-level match of extracted TTPs against gold TTPs, per report |
+| Extraction F1 | Micro-averaged F1 of extracted against gold technique IDs at technique level (sub-techniques as their parent), over the gold set; exact-ID F1 and macro F1 reported alongside (M2) |
 | Static pass rate | Share of rules passing `sigma check`, the field validator and the tag validator |
 | Field hallucination rate | Share of rules (before repair) referencing at least one field not in the logsource's dictionary |
 | Dynamic precision / recall | Event-level, measured on the held-out split only |
@@ -111,8 +179,9 @@ uv run python scripts/zircolite_crosscheck.py   # 20/20 rules agree
 ## Reproducibility rules
 
 - Evaluation LLM calls use temperature 0 and a fixed seed (`FORGE_SEED`).
-- Responses are cached by (model, request hash); `forge bench --cached` (M6) must
-  reproduce the committed `bench/results/` exactly.
+- Responses are cached by (model, request hash); `forge bench extraction --cached` (M2)
+  answers only from the cache and must reproduce the committed `bench/results/` file
+  exactly (the full `forge bench --cached` arrives with M6).
 - The held-out split is never shown to the repair loop, and a test asserts it (M4).
 
 ## M0 measurements

@@ -66,6 +66,8 @@ class ReportScore(BaseModel):
     rejections: dict[str, int]
     behaviours: int
     from_hint: int
+    tactics_corrected: int
+    failed_calls: int
 
 
 class Summary(BaseModel):
@@ -89,11 +91,13 @@ class BenchResult(BaseModel):
     embed_model: str
     attack_version: str
     candidates_k: int
+    min_confidence: float
     chunk_tokens: int
     chunk_overlap_tokens: int
     temperature: float
     seed: int
     num_ctx: int
+    think: bool | None
     overall: Summary
     by_split: dict[str, Summary]
     reports: list[ReportScore]
@@ -106,12 +110,14 @@ class BenchConfig:
     Attributes:
         model: Chat model.
         embed_model: Embedding model.
-        candidates_k: Candidates per chunk.
+        candidates_k: Candidates per behaviour.
+        min_confidence: Confidence threshold for technique picks.
         chunk_tokens: Chunk size.
         chunk_overlap_tokens: Chunk overlap.
         temperature: Sampling temperature.
         seed: Sampling seed.
         num_ctx: Context window requested from the model.
+        think: The reasoning flag sent to the model, or ``None`` for its default.
     """
 
     model: str
@@ -122,6 +128,8 @@ class BenchConfig:
     temperature: float
     seed: int
     num_ctx: int
+    think: bool | None = None
+    min_confidence: float = 0.0
 
 
 def evaluation_chunks(report: ReportText, config: BenchConfig) -> list[Chunk]:
@@ -151,6 +159,8 @@ def score_report(
         rejections=dict(sorted(Counter(r.reason for r in result.rejected).items())),
         behaviours=result.behaviours,
         from_hint=sum(1 for e in result.ttps if e.from_hint),
+        tactics_corrected=result.tactics_corrected,
+        failed_calls=result.failed_calls,
     )
 
 
@@ -201,11 +211,13 @@ def bench_result(
         embed_model=config.embed_model,
         attack_version=attack_version,
         candidates_k=config.candidates_k,
+        min_confidence=config.min_confidence,
         chunk_tokens=config.chunk_tokens,
         chunk_overlap_tokens=config.chunk_overlap_tokens,
         temperature=config.temperature,
         seed=config.seed,
         num_ctx=config.num_ctx,
+        think=config.think,
         overall=summarise(scores),
         by_split={sp: summarise([s for s in scores if s.split == sp]) for sp in splits},
         reports=list(scores),

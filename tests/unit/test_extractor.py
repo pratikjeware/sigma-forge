@@ -6,9 +6,12 @@ from pydantic import BaseModel
 
 from forge.attack.catalog import AttackCatalog, Technique
 from forge.extract.extractor import (
+    REJECT_ABORTED,
     REJECT_CONFIDENCE,
     REJECT_EVIDENCE,
+    REJECT_LOW_CONFIDENCE,
     REJECT_NOT_CANDIDATE,
+    REJECT_SCHEMA,
     Behaviour,
     ExtractionResult,
     ExtractorConfig,
@@ -19,7 +22,14 @@ from forge.extract.extractor import (
     quote_in_text,
 )
 from forge.ingest.chunk import Chunk
-from forge.llm.client import ChatMessage, GenerationOptions, LLMSchemaError, StructuredResult
+from forge.llm.client import (
+    ChatMessage,
+    GenerationOptions,
+    LLMConnectionError,
+    LLMGenerationAbortedError,
+    LLMSchemaError,
+    StructuredResult,
+)
 from forge.models import (
     BehaviourAnswer,
     LogSource,
@@ -62,9 +72,9 @@ def picks(*items: RawMapping) -> MappingAnswer:
 class ScriptedLLM:
     """Replays scripted answers in order and records every call."""
 
-    def __init__(self, answers: list[BaseModel], *, cached: bool = False) -> None:
-        """Queue the answers."""
-        self.answers = answers
+    def __init__(self, answers: Sequence[BaseModel | Exception], *, cached: bool = False) -> None:
+        """Queue the answers; an exception in the queue is raised for its call."""
+        self.answers = list(answers)
         self.cached = cached
         self.calls: list[
             tuple[str, list[ChatMessage], type[BaseModel], GenerationOptions | None]
@@ -80,6 +90,8 @@ class ScriptedLLM:
         """Pop the next answer; it must match the requested schema."""
         self.calls.append((model, messages, schema, options))
         value = self.answers.pop(0)
+        if isinstance(value, Exception):
+            raise value
         assert isinstance(value, schema)
         return StructuredResult(
             value=value, model=model, eval_count=1, eval_duration_ns=1, cached=self.cached
@@ -116,7 +128,11 @@ def attack(tmp_path: Path) -> AttackCatalog:
 
 
 def run(
-    attack: AttackCatalog, answers: list[BaseModel], chunks: list[Chunk], *, cached: bool = False
+    attack: AttackCatalog,
+    answers: Sequence[BaseModel | Exception],
+    chunks: list[Chunk],
+    *,
+    cached: bool = False,
 ) -> tuple[ExtractionResult, ScriptedLLM, KeywordRetriever]:
     llm = ScriptedLLM(answers, cached=cached)
     retriever = KeywordRetriever(attack)
@@ -185,7 +201,7 @@ def test_rejections_are_recorded_with_reasons(attack: AttackCatalog) -> None:
         ),
         picks(
             mapping("T9999", "execution"),
-            mapping("T1033", "execution"),
+            mapping("T1595", "reconnaissance"),
             mapping("T1059.001", "execution"),
         ),
     ]
@@ -194,10 +210,21 @@ def test_rejections_are_recorded_with_reasons(attack: AttackCatalog) -> None:
     assert [(r.technique_id, r.reason) for r in result.rejected] == [
         ("T1003", REJECT_EVIDENCE),
         ("T9999", "unknown technique id"),
-        ("T1033", "tactic does not match technique"),
+        ("T1595", "pre-compromise technique"),
         ("T1059.001", REJECT_NOT_CANDIDATE),
     ]
     assert result.cached_calls == 2
+
+
+def test_wrong_tactic_of_a_single_tactic_technique_is_corrected(attack: AttackCatalog) -> None:
+    answers: list[BaseModel] = [
+        BehaviourAnswer(behaviours=[behaviour("ran whoami /all to list privileges")]),
+        picks(mapping("T1033", "execution")),
+    ]
+    result, _, _ = run(attack, answers, CHUNKS[:1])
+    assert [e.ttp.tactic for e in result.ttps] == ["discovery"]
+    assert result.tactics_corrected == 1
+    assert result.rejected == ()
 
 
 def test_confidence_out_of_range_is_rejected(attack: AttackCatalog) -> None:
@@ -208,6 +235,20 @@ def test_confidence_out_of_range_is_rejected(attack: AttackCatalog) -> None:
     result, _, _ = run(attack, answers, CHUNKS[:1])
     assert result.technique_ids == {"T1033"}
     assert [r.reason for r in result.rejected] == [REJECT_CONFIDENCE]
+
+
+def test_picks_below_the_threshold_are_rejected(attack: AttackCatalog) -> None:
+    answers: list[BaseModel] = [
+        BehaviourAnswer(behaviours=[behaviour("They used PowerShell to download tools")]),
+        picks(mapping("T1059.001", "execution", 0.9), mapping("T1059", "execution", 0.8)),
+    ]
+    llm, retriever = ScriptedLLM(answers), KeywordRetriever(attack)
+    config = ExtractorConfig("m", min_confidence=0.85)
+    result = TTPExtractor(llm, retriever, attack, config).extract(CHUNKS[:1])
+    assert result.technique_ids == {"T1059.001"}
+    assert [(r.technique_id, r.reason) for r in result.rejected] == [
+        ("T1059", REJECT_LOW_CONFIDENCE)
+    ]
 
 
 def test_chunk_without_grounded_behaviours_skips_mapping(attack: AttackCatalog) -> None:
@@ -242,21 +283,31 @@ def test_no_chunks_means_no_calls(attack: AttackCatalog) -> None:
     assert (result.ttps, result.chunks, llm.calls) == ((), 0, [])
 
 
-def test_llm_errors_propagate(attack: AttackCatalog) -> None:
-    class Failing(ScriptedLLM):
-        def chat_structured[T: BaseModel](
-            self,
-            model: str,
-            messages: list[ChatMessage],
-            schema: type[T],
-            options: GenerationOptions | None = None,
-        ) -> StructuredResult[T]:
-            msg = "bad answer"
-            raise LLMSchemaError(msg)
+def test_unusable_answers_lose_only_their_call(attack: AttackCatalog) -> None:
+    answers: list[BaseModel | Exception] = [
+        LLMGenerationAbortedError("repeat limit"),
+        BehaviourAnswer(
+            behaviours=[
+                behaviour("ran PowerShell -enc to stage payloads"),
+                behaviour("They disabled the antivirus."),
+            ]
+        ),
+        LLMSchemaError("bad json"),
+        picks(mapping("T1059", "execution")),
+    ]
+    result, llm, _ = run(attack, answers, CHUNKS)
+    assert result.technique_ids == {"T1059"}
+    assert result.failed_calls == 2
+    assert len(llm.calls) == 4
+    assert [(r.chunk, r.reason) for r in result.rejected] == [
+        (0, REJECT_ABORTED),
+        (1, REJECT_SCHEMA),
+    ]
 
-    extractor = TTPExtractor(Failing([]), KeywordRetriever(attack), attack, ExtractorConfig("m"))
-    with pytest.raises(LLMSchemaError):
-        extractor.extract(CHUNKS)
+
+def test_connection_errors_propagate(attack: AttackCatalog) -> None:
+    with pytest.raises(LLMConnectionError):
+        run(attack, [LLMConnectionError("down")], CHUNKS)
 
 
 def test_prompts_treat_report_text_as_data() -> None:
@@ -283,6 +334,13 @@ def test_fill_requires_every_placeholder() -> None:
         ("download tools ... ran whoami", False),
         ("whoami", False),
         ("ran mimikatz to dump hashes", False),
+        ("The actors ran whoami to list privileges", True),
+        ("The actors ran whoami to list tools", True),
+        ("The actors ran whoami and tools", False),
+        ("actors whoami privileges download tools", True),
+        ("actors download tools", False),
+        ("They used PowerShell to download", True),
+        ("", False),
     ],
 )
 def test_quote_in_text(quote: str, expected: bool) -> None:

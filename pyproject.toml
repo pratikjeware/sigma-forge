@@ -1,6 +1,6 @@
 [project]
 name = "sigma-forge"
-version = "0.2.0"
+version = "0.3.0"
 description = "An evaluated LLM pipeline from threat intel to tested, multi-SIEM Sigma detections."
 readme = "README.md"
 license = "MIT"

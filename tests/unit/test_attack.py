@@ -134,14 +134,46 @@ def test_revoked_id_with_the_old_tactic_reports_the_new_tactic(tmp_path: Path) -
         ("T1059.1", "execution", Rejection.MALFORMED_ID),
         ("T9999", "execution", Rejection.UNKNOWN_ID),
         ("T1000", "execution", Rejection.DEPRECATED),
-        ("T1059.001", "not-a-tactic", Rejection.UNKNOWN_TACTIC),
-        ("T1059.001", "discovery", Rejection.TACTIC_MISMATCH),
+        ("T1595", "reconnaissance", Rejection.PRE_COMPROMISE),
     ],
 )
 def test_rejections(tmp_path: Path, tid: str, tactic: str, reason: Rejection) -> None:
     check = check_technique(catalog(tmp_path), tid, tactic)
     assert not check.accepted
     assert check.rejection is reason
+
+
+@pytest.mark.parametrize("tactic", ["not-a-tactic", "discovery", ""])
+def test_wrong_tactic_of_a_single_tactic_technique_is_corrected(
+    tmp_path: Path, tactic: str
+) -> None:
+    check = check_technique(catalog(tmp_path), "T1059.001", tactic)
+    assert check.accepted
+    assert check.tactic == "execution"
+    assert check.tactic_corrected
+
+
+@pytest.mark.parametrize(
+    ("tactic", "reason"),
+    [("not-a-tactic", Rejection.UNKNOWN_TACTIC), ("discovery", Rejection.TACTIC_MISMATCH)],
+)
+def test_wrong_tactic_of_a_multi_tactic_technique_is_rejected(
+    tactic: str, reason: Rejection
+) -> None:
+    valid = Technique("T1078", "Valid Accounts", "", ("execution", "stealth"), ())
+    c = AttackCatalog(
+        version="x",
+        tactics=[
+            Tactic("TA0002", "execution", "Execution"),
+            Tactic("TA0005", "stealth", "Stealth"),
+            Tactic("TA0007", "discovery", "Discovery"),
+        ],
+        techniques=[valid],
+    )
+    assert check_technique(c, "T1078", "Stealth").tactic == "stealth"
+    check = check_technique(c, "T1078", tactic)
+    assert check.rejection is reason
+    assert not check.tactic_corrected
 
 
 def test_revoked_pointing_to_unknown_is_rejected() -> None:

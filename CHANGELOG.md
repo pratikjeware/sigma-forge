@@ -6,6 +6,60 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+Milestone M2 (Ingestion and TTP extraction).
+
+### Added
+
+- `forge.ingest`: bounded report fetching (http/https only, size cap enforced while
+  streaming, timeout, at most 5 redirects), HTML to text with trafilatura, PDF to text
+  with pypdfium2 (page limit), Markdown/text passthrough, a section filter that drops
+  indicator lists, defender guidance and boilerplate, and paragraph-packing chunking
+  with overlap ([ADR 0010](docs/decisions/0010-report-ingestion-libraries.md)).
+- `forge.attack`: ATT&CK Enterprise 19.2 from the pinned STIX bundle (SHA-256 checked),
+  with detection analytics and log sources from v18+ detection strategies, revoked-ID
+  resolution and legacy tactic aliases (`defense-evasion`); validators for malformed,
+  unknown, deprecated and pre-compromise techniques and for the tactic
+  ([ADR 0011](docs/decisions/0011-attack-stix-data.md)).
+- `forge.rag`: an exact numpy vector index saved as `.npz` (no pickle) with corpus,
+  model and document-hash metadata, and the ATT&CK technique retriever over
+  nomic-embed-text embeddings ([ADR 0012](docs/decisions/0012-vector-index-and-chunking.md)).
+- `forge.extract`: two-step TTP extractor (behaviours with grounded evidence quotes,
+  then one mapping call per behaviour over its retrieved candidates), cross-chunk
+  dedupe, and recorded rejection reasons
+  ([ADR 0013](docs/decisions/0013-two-step-ttp-extraction.md)).
+- `forge.models`: `TTP`, `Observable`, `LogSource` and the LLM answer schemas.
+- `forge.bench` and `bench/gold/ttps.yaml`: 15 CISA advisories pinned as Internet
+  Archive snapshots with the authors' ATT&CK technique IDs (5 dev, 10 test),
+  answer-key removal, technique-level and exact-ID precision, recall and F1.
+- CLI: `forge attack download|index`, `forge extract`, `forge bench extraction`
+  (with `--cached`, which answers only from the LLM cache and checks the committed
+  result).
+- `OllamaClient.embed()` (`/api/embed`, cached), a `num_ctx` generation option and a
+  cache-only mode.
+- Settings `FORGE_ATTACK_BUNDLE`, `FORGE_ATTACK_INDEX`, `FORGE_EMBED_DOCUMENT_PREFIX`,
+  `FORGE_EMBED_QUERY_PREFIX`, `FORGE_INGEST_MAX_BYTES`, `FORGE_INGEST_MAX_PDF_PAGES`,
+  `FORGE_INGEST_TIMEOUT_S`, `FORGE_CHUNK_TOKENS`, `FORGE_CHUNK_OVERLAP_TOKENS`,
+  `FORGE_CANDIDATES_K`, `FORGE_EXTRACT_NUM_CTX`, `FORGE_GOLD_TTPS`,
+  `FORGE_REPORTS_CACHE_DIR`, `FORGE_MIN_CONFIDENCE` (default 0.85) and `FORGE_THINK`.
+- `bench/results/m2-extraction-llama3.1-8b.json`: technique-level F1 0.632 on the 10
+  held-out reports (0.622 on all 15), which meets the M2 acceptance bar of 0.6.
+- Unusable model answers (schema violations, and Ollama aborting a looping generation)
+  cost only that call: they are recorded as rejections, counted as `failed_calls`, and
+  aborts are cached so `--cached` replays them.
+- Docs: ADRs 0010–0013, M2 report, extraction evaluation protocol and results,
+  architecture data flow and sequence for extraction, threat model rows for report
+  fetching, parsers, ATT&CK data and gold snapshots.
+
+### Changed
+
+- README M2 plan, by ADR: pypdfium2 instead of PyMuPDF (AGPL), a numpy index instead
+  of Chroma, 600-token chunks instead of ~1,500, and two-step extraction instead of one
+  prompt per chunk.
+- New runtime dependencies: `trafilatura`, `pypdfium2`, `numpy`.
+- yamllint allows unbreakable `key: <URL>` lines.
+
 ## [0.2.0] - 2026-12-07
 
 Milestone M1 (Datasets and execution engine), and the M0 on-Mac measurement.

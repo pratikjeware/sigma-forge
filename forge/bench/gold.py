@@ -23,13 +23,13 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from forge.attack.catalog import AttackCatalog, Technique
+from forge.attack.validate import PRE_COMPROMISE_TACTICS
 from forge.errors import ForgeError
 from forge.ingest.fetch import fetch_report
 from forge.ingest.load import read_bounded_file
 from forge.ingest.sections import ATTACK_TABLES, NON_BEHAVIOUR, remove_sections
 
 MAX_GOLD_BYTES: Final = 1024 * 1024
-PRE_COMPROMISE_TACTICS: Final = frozenset({"reconnaissance", "resource-development"})
 
 _ATTACK_ID: Final = re.compile(
     r"\\?[\[(]?\b(?:T1\d{3}(?:\.\d{3})?|TA\d{4})\b\\?[\])]?", re.IGNORECASE

@@ -22,7 +22,6 @@ from typing import Final
 from urllib.parse import urlsplit
 
 import pypdfium2
-from urllib3.exceptions import DependencyWarning
 
 from forge.ingest.errors import IngestError
 
@@ -30,8 +29,9 @@ with warnings.catch_warnings():
     # trafilatura.downloads probes urllib3's optional SOCKS support at import time and
     # urllib3 warns when PySocks is absent. Sigma Forge never uses trafilatura's
     # downloader (forge.ingest.fetch fetches with httpx), so only this exact warning is
-    # ignored, only for this import. Tracked in issue #13.
-    warnings.filterwarnings("ignore", "SOCKS support in urllib3", DependencyWarning)
+    # ignored (matched by its message; urllib3 is not a direct dependency, so its
+    # warning class is not imported), only for this import. Tracked in issue #13.
+    warnings.filterwarnings("ignore", "SOCKS support in urllib3")
     import trafilatura
 
 _BLANK_RUN: Final = re.compile(r"\n{3,}")

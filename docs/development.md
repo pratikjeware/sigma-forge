@@ -11,12 +11,14 @@ uv sync                       # all dependency groups from uv.lock
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M1)
+## Repository layout (M2)
 
 ```text
 forge/                 package (see Architecture for the module map)
   cli.py               Typer CLI entry point (`forge`)
   cli_datasets.py      `forge datasets ...` and `forge execute`
+  cli_extract.py       `forge attack ...`, `forge extract` and `forge bench extraction`
+  models.py            TTP, Observable, LogSource and the raw LLM answer shapes
   cli_support.py       exit codes, settings loading, error reporting for commands
   config.py            typed settings
   errors.py            ForgeError base class
@@ -25,6 +27,14 @@ forge/                 package (see Architecture for the module map)
   llm/                 Ollama client, response cache, smoke check
   datasets/            manifest model and downloader
   execute/             parsers, SQLite event store, pySigma executor, evaluation
+  ingest/              bounded fetch, HTML/PDF/Markdown conversion, section filter, chunking
+  attack/              ATT&CK STIX catalogue, pinned bundle download, technique validators
+  rag/                 numpy vector index and the ATT&CK technique retriever
+  extract/             two-step TTP extractor and its prompt templates (prompts/*.md)
+  bench/               gold sets, snapshot fetching, metrics, extraction benchmark
+bench/
+  gold/ttps.yaml       15 reports with their authors' ATT&CK technique IDs (dev/test split)
+  results/             committed benchmark results (JSON), one file per model
 datasets/
   manifest.yaml        the 46 labelled datasets (data itself is never committed)
   crosscheck.yaml      dataset ids used for the Zircolite cross-check
@@ -32,13 +42,15 @@ datasets/
   data/                downloaded files (git-ignored)
 tests/
   factories.py         synthetic events, manifest entries and rules for tests
+  attack_factories.py  synthetic ATT&CK STIX bundle, catalogue and a minimal PDF builder
   unit/                fast tests, all I/O mocked
   integration/         real sigma-cli and the cached-LLM path, still offline
-  fixtures/            project-authored Sigma rules
+  fixtures/            project-authored Sigma rules and a synthetic HTML advisory
 scripts/
   toolchain_smoke.sh   converts pinned SigmaHQ rules with sigma-cli (and checks them out)
   zircolite_crosscheck.py  executor vs Zircolite on the cross-check pairs
 vendor/                git-ignored checkouts (SigmaHQ, Zircolite)
+.forge-cache/          git-ignored: LLM cache, ATT&CK bundle and index, report snapshots
 docs/                  this site (MkDocs Material)
 ```
 
@@ -104,6 +116,36 @@ before pushing:
 5. Run `forge datasets verify --only <id>` and explain any shortfall in
    [Evaluation](evaluation.md). If the logsource is new, add it to
    `SUPPORTED_LOGSOURCES` in `forge/execute/sqlite_exec.py` with a test.
+
+## Changing the extraction prompts
+
+The templates live in `forge/extract/prompts/` (`behaviours_*.md` for step 1,
+`mapping_*.md` for step 2) and are filled by `fill()`, which replaces `{{name}}`
+placeholders in one pass. Any prompt change changes every cache key, so:
+
+1. Tune on the `dev` split only: `uv run forge bench extraction --split dev --model <tag>`.
+2. Never look at `test` reports' outputs while tuning; run the whole set once at the end.
+3. Commit the new `bench/results/*.json` with the prompt change and update the tables in
+   [Evaluation](evaluation.md) and the README.
+
+## Adding a gold report
+
+1. Choose a public report whose authors published ATT&CK technique IDs, with a licence
+   that allows fetching it for evaluation.
+2. Find an Internet Archive snapshot (`https://archive.org/wayback/available?url=...`)
+   and use its `id_` URL, which returns the original bytes.
+3. Download it, compute its SHA-256, and transcribe the technique IDs from the authors'
+   ATT&CK table *as published* (the evaluator maps revoked IDs).
+4. Add the entry to `bench/gold/ttps.yaml` with `split: test` unless the dev split is
+   being rebalanced on purpose, and check `prepare_eval_text` removes the table (run
+   `forge bench extraction --only <id>` and confirm no ID survives in the chunks).
+
+## Updating ATT&CK
+
+Change `ENTERPRISE_19_2` in `forge/attack/download.py` to the new release (version,
+URL, SHA-256 and size from `mitre-attack/attack-stix-data`), add any renamed tactic to
+`LEGACY_TACTIC_ALIASES`, run `forge attack download` and `forge attack index`, re-run the
+benchmarks and record the change in an ADR.
 
 ## Adding a setting
 

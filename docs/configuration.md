@@ -9,7 +9,7 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 |---|---|---|---|
 | `FORGE_OLLAMA_URL` | URL | `http://127.0.0.1:11434` | Base URL of the Ollama HTTP API. Keep it on loopback. |
 | `FORGE_MODEL` | string (1–200 chars) | `qwen2.5:7b-instruct` | Default generation model tag for all LLM calls. |
-| `FORGE_EMBED_MODEL` | string (1–200 chars) | `nomic-embed-text` | Embedding model for retrieval indexes (used from M2). `forge doctor` checks it is installed. |
+| `FORGE_EMBED_MODEL` | string (1–200 chars) | `nomic-embed-text` | Embedding model for the ATT&CK technique index and retrieval queries. `forge doctor` checks it is installed. Changing it requires `forge attack index`. |
 | `FORGE_TEMPERATURE` | float, 0.0–2.0 | `0.0` | Sampling temperature. Only temperature 0 responses are cached, so evaluation stays reproducible. |
 | `FORGE_SEED` | int | `42` | Seed sent to the model and used for all other randomness. |
 | `FORGE_LLM_TIMEOUT_S` | float, > 0 and ≤ 3600 | `300` | Timeout for each LLM HTTP request, in seconds. |
@@ -20,6 +20,20 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | `FORGE_EVENTS_DB` | path | `.forge-cache/events.sqlite` | SQLite event store written by `forge datasets load` and read by `forge execute`. |
 | `FORGE_SIGMA_RULES_DIR` | path | `vendor/sigma/rules` | SigmaHQ `rules/` checkout used to resolve each dataset's `reference_rule`; `scripts/toolchain_smoke.sh` creates it at the pinned commit. |
 | `FORGE_DATASET_TIMEOUT_S` | float, > 0 and ≤ 3600 | `120` | Per-request timeout for dataset downloads, in seconds. |
+| `FORGE_ATTACK_BUNDLE` | path | `.forge-cache/attack/enterprise-attack-19.2.json` | The pinned ATT&CK Enterprise STIX bundle, written by `forge attack download` (at most 256 MiB). |
+| `FORGE_ATTACK_INDEX` | path | `.forge-cache/attack/attack-index.npz` | Technique vector index written by `forge attack index`. Refused if built from another ATT&CK release, embedding model or prefix. |
+| `FORGE_EMBED_DOCUMENT_PREFIX` | string (≤ 100 chars) | `search_document: ` | Prefix put before every indexed document (what nomic-embed-text expects). Changing it requires `forge attack index`. |
+| `FORGE_EMBED_QUERY_PREFIX` | string (≤ 100 chars) | `search_query: ` | Prefix put before every retrieval query. |
+| `FORGE_INGEST_MAX_BYTES` | int, > 0 and ≤ 256 MiB | `20971520` (20 MiB) | Largest report accepted, from a URL or a file. Larger downloads are aborted mid-stream. |
+| `FORGE_INGEST_MAX_PDF_PAGES` | int, 1–5000 | `300` | Largest PDF accepted, in pages. |
+| `FORGE_INGEST_TIMEOUT_S` | float, > 0 and ≤ 600 | `60` | Per-request timeout for fetching reports and the ATT&CK bundle. |
+| `FORGE_CHUNK_TOKENS` | int, 200–32000 | `600` | Chunk size in *estimated* tokens (4 characters per token). Smaller chunks make the model list more behaviours ([ADR 0013](decisions/0013-two-step-ttp-extraction.md)). |
+| `FORGE_CHUNK_OVERLAP_TOKENS` | int, 0–4000 | `60` | Estimated tokens of trailing paragraphs repeated at the start of the next chunk; must be under half of `FORGE_CHUNK_TOKENS`. |
+| `FORGE_CANDIDATES_K` | int, 1–50 | `10` | Candidate techniques retrieved for each extracted behaviour. |
+| `FORGE_MIN_CONFIDENCE` | float, 0.0–1.0 | `0.0` | Technique picks the model rates below this are dropped (rejection reason "confidence below the threshold"). Applied after the model answers, so changing it does not invalidate cached answers. |
+| `FORGE_THINK` | `true` / `false` / unset | unset | Ollama's `think` flag for reasoning models such as qwen3 (which think by default and spend hundreds of tokens per answer). Unset sends nothing and keeps the model's default. |
+| `FORGE_EXTRACT_NUM_CTX` | int, 2048–131072 | `8192` | Context window requested for extraction calls. Ollama's default (4096) silently truncates long prompts. |
+| `FORGE_REPORTS_CACHE_DIR` | path | `.forge-cache/reports` | Where gold-set report snapshots are cached (as `<sha256>.bin`, verified on every read). |
 | `FORGE_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` | Minimum log level. |
 | `FORGE_LOG_FORMAT` | `text` / `json` | `text` | `json` prints one JSON object per log line on stderr. |
 

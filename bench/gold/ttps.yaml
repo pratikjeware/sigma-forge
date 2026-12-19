@@ -463,7 +463,8 @@ reports:
       - T1572
       - T1614.001
   - id: aa22-277a
-    title: "Impacket and Exfiltration Tool Used to Steal Sensitive Information from Defense Industrial Base Organization"
+    title: >-
+      Impacket and Exfiltration Tool Used to Steal Sensitive Information from Defense Industrial Base Organization
     publisher: CISA
     url: https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-277a
     snapshot: https://web.archive.org/web/20261207232343id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa22-277a

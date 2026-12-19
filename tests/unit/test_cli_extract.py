@@ -84,7 +84,10 @@ def test_index_then_extract_from_url(env: Path, mocks: respx.MockRouter) -> None
     result = runner.invoke(app, ["extract", REPORT_URL, "--model", "m"])
     assert result.exit_code == 0, result.output
     assert "T1033" in result.output
-    assert "1 TTPs from 1 behaviours in 1 chunks; 1 rejected by validation" in result.output
+    assert (
+        "1 TTPs from 1 behaviours in 1 chunks; 1 rejected by validation (0 unusable"
+        in result.output
+    )
     as_json = runner.invoke(app, ["extract", REPORT_URL, "--json"])
     payload = json.loads(as_json.stdout)
     assert payload[0]["technique_id"] == "T1033"
@@ -123,7 +126,9 @@ def test_attack_index_without_bundle(env: Path, monkeypatch: pytest.MonkeyPatch)
     assert runner.invoke(app, ["attack", "index"]).exit_code == 1
 
 
-def test_bench_extraction_end_to_end(env: Path, mocks: respx.MockRouter) -> None:
+def test_bench_extraction_end_to_end(
+    env: Path, mocks: respx.MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
     snapshot = "https://web.archive.org/web/20260101000000id_/https://reports.example.test/a"
     mocks.get(snapshot).respond(200, content=REPORT)
     gold = env / "gold.yaml"
@@ -147,21 +152,43 @@ def test_bench_extraction_end_to_end(env: Path, mocks: respx.MockRouter) -> None
         ),
         encoding="utf-8",
     )
+    monkeypatch.setenv("FORGE_GOLD_TTPS", str(gold))
     assert runner.invoke(app, ["attack", "index"]).exit_code == 0
     out = env / "result.json"
-    result = runner.invoke(
-        app, ["bench", "extraction", "--gold", str(gold), "--out", str(out), "--model", "m"]
-    )
+    result = runner.invoke(app, ["bench", "extraction", "--out", str(out), "--model", "m"])
     assert result.exit_code == 0, result.output
     assert "aa00-001a  dev  chunks=1" in result.output
     data = json.loads(out.read_text())
     assert data["overall"]["technique_micro"]["tp"] == 1
     assert data["reports"][0]["rejections"] == {"unknown technique id": 1}
 
+    calls = mocks.calls.call_count
+    cached = ["bench", "extraction", "--out", str(out), "--model", "m", "--cached"]
+    reproduced = runner.invoke(app, cached)
+    assert reproduced.exit_code == 0, reproduced.output
+    assert f"[ok] reproduced {out}" in reproduced.stdout
+    assert mocks.calls.call_count == calls
+    assert json.loads(out.read_text()) == data
 
-def test_bench_extraction_unknown_report(env: Path) -> None:
+    data["overall"]["technique_micro"]["tp"] = 2
+    out.write_text(json.dumps(data), encoding="utf-8")
+    differs = runner.invoke(app, cached)
+    assert differs.exit_code == 1
+    assert "does not reproduce" in differs.output
+
+    missing = runner.invoke(app, [*cached[:3], str(env / "none.json"), *cached[4:]])
+    assert missing.exit_code == 1
+    assert "Cannot read the committed result" in missing.output
+
+    other_model = runner.invoke(app, [*cached[:5], "m2", "--cached"])
+    assert other_model.exit_code == 1
+    assert "No cached answer for model 'm2'" in other_model.output
+
+
+def test_bench_extraction_unknown_report(env: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     gold = Path(__file__).parents[2] / "bench" / "gold" / "ttps.yaml"
-    result = runner.invoke(app, ["bench", "extraction", "--gold", str(gold), "--only", "nope"])
+    monkeypatch.setenv("FORGE_GOLD_TTPS", str(gold))
+    result = runner.invoke(app, ["bench", "extraction", "--only", "nope"])
     assert result.exit_code == 1
     assert "Unknown gold report id" in result.output
 
