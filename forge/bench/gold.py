@@ -7,8 +7,8 @@ against its SHA-256 before use, and the published technique IDs are the gold lab
 Because the reports contain their own answer key, :func:`prepare_eval_text` removes it
 before extraction: the ATT&CK tables section is cut out and every technique or tactic
 ID left in the text (``[T1059.001]`` citations, Sigma tags such as ``attack.t1059``)
-is redacted. Boilerplate sections (resources, disclaimers, revision history) and IOC
-listings are removed as well; they contain no behaviours and only cost model time.
+is redacted. Indicator listings, defender guidance and boilerplate are removed exactly as
+``forge extract`` removes them (:mod:`forge.ingest.sections`).
 """
 
 import hashlib
@@ -26,45 +26,14 @@ from forge.attack.catalog import AttackCatalog, Technique
 from forge.errors import ForgeError
 from forge.ingest.fetch import fetch_report
 from forge.ingest.load import read_bounded_file
+from forge.ingest.sections import ATTACK_TABLES, NON_BEHAVIOUR, remove_sections
 
 MAX_GOLD_BYTES: Final = 1024 * 1024
 PRE_COMPROMISE_TACTICS: Final = frozenset({"reconnaissance", "resource-development"})
 
-_HEADING_PREFIX: Final = r"(?im)^(?=[^\n]{1,120}$)[#*_\s]*(?:appendix\s*[a-z]?\s*[:\-\u2013]\s*)?"
-_HEADING_SUFFIX: Final = r"[*_\s:]*$"
-_REMOVED_SECTIONS: Final = (
-    r"mitre att&ck[^\n]*",
-    r"indicators of compromise[^\n]*",
-    r"iocs?",
-    r"resources",
-    r"reporting",
-    r"disclaimer",
-    r"acknowledg(?:e)?ments",
-    r"version history",
-    r"revisions",
-    r"references",
-    r"notes",
+_ATTACK_ID: Final = re.compile(
+    r"\\?[\[(]?\b(?:T1\d{3}(?:\.\d{3})?|TA\d{4})\b\\?[\])]?", re.IGNORECASE
 )
-_KEPT_SECTIONS: Final = (
-    r"summary",
-    r"overview",
-    r"technical details",
-    r"threat overview",
-    r"detection(?: methods)?",
-    r"containment and remediation",
-    r"incident response",
-    r"mitigations",
-    r"validate security controls",
-    r"victim types",
-    r"appendix[^\n]*",
-)
-_REMOVED: Final = re.compile(
-    _HEADING_PREFIX + rf"(?:{'|'.join(_REMOVED_SECTIONS)})" + _HEADING_SUFFIX
-)
-_BOUNDARY: Final = re.compile(
-    _HEADING_PREFIX + rf"(?:{'|'.join(_REMOVED_SECTIONS + _KEPT_SECTIONS)})" + _HEADING_SUFFIX
-)
-_ATTACK_ID: Final = re.compile(r"[\[(]?\b(?:T1\d{3}(?:\.\d{3})?|TA\d{4})\b[\])]?", re.IGNORECASE)
 
 
 TechniqueId = Annotated[str, Field(pattern=r"^T\d{4}(\.\d{3})?$")]
@@ -193,24 +162,19 @@ def _exclusion_reason(technique: Technique | None) -> str:
 
 
 def prepare_eval_text(text: str) -> str:
-    r"""Remove the answer key, boilerplate and IOC listings, then redact ATT&CK IDs.
+    r"""Keep the behaviour sections, remove the answer key and redact ATT&CK IDs.
+
+    The same section filter as ``forge extract`` (:func:`~forge.ingest.sections.behaviour_text`)
+    is applied, plus removal of the report's own ATT&CK tables, and every technique or
+    tactic ID left in the text is deleted.
 
     Example:
-        >>> doc = "# R\n\nActors ran whoami [T1033].\n\n## MITRE ATT&CK Techniques\n\n| T1033 |"
+        >>> doc = "# R\n\nRan whoami [T1033].\n\n## MITRE ATT&CK Techniques\n\n| T1033 |"
         >>> prepare_eval_text(doc)
-        '# R\n\nActors ran whoami .'
+        '# R\n\nRan whoami .'
     """
-    kept: list[str] = []
-    position = 0
-    removing = False
-    for heading in _BOUNDARY.finditer(text):
-        if not removing:
-            kept.append(text[position : heading.start()])
-        position = heading.start()
-        removing = bool(_REMOVED.fullmatch(heading.group()))
-    if not removing:
-        kept.append(text[position:])
-    return _ATTACK_ID.sub("", "".join(kept)).strip()
+    kept = remove_sections(text, NON_BEHAVIOUR + ATTACK_TABLES)
+    return _ATTACK_ID.sub("", kept).strip()
 
 
 def fetch_snapshot(

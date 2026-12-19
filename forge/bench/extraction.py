@@ -64,7 +64,8 @@ class ReportScore(BaseModel):
     technique: Scores
     exact: Scores
     rejections: dict[str, int]
-    off_candidate: int
+    behaviours: int
+    from_hint: int
 
 
 class Summary(BaseModel):
@@ -148,7 +149,8 @@ def score_report(
         technique=Scores.of(compare(parents(predicted), parents(labels.techniques))),
         exact=Scores.of(compare(predicted, labels.techniques)),
         rejections=dict(sorted(Counter(r.reason for r in result.rejected).items())),
-        off_candidate=sum(1 for e in result.ttps if not e.in_candidates),
+        behaviours=result.behaviours,
+        from_hint=sum(1 for e in result.ttps if e.from_hint),
     )
 
 

@@ -71,7 +71,7 @@ class Settings(BaseSettings):
         ingest_timeout_s: Per-request timeout for fetching reports, in seconds.
         chunk_tokens: Target chunk size in estimated tokens (4 characters per token).
         chunk_overlap_tokens: Estimated tokens repeated between consecutive chunks.
-        candidates_k: Candidate techniques retrieved per chunk for the extractor.
+        candidates_k: Candidate techniques retrieved per extracted behaviour.
         extract_num_ctx: Context window (tokens) requested for extraction calls; must hold
             the instructions, candidates, one chunk and the answer.
         reports_cache_dir: Where fetched gold-set report snapshots are kept.
@@ -108,9 +108,9 @@ class Settings(BaseSettings):
     ingest_max_bytes: Annotated[int, Field(gt=0, le=256 * _ONE_MIB)] = 20 * _ONE_MIB
     ingest_max_pdf_pages: Annotated[int, Field(gt=0, le=5000)] = 300
     ingest_timeout_s: Annotated[float, Field(gt=0.0, le=600.0)] = 60.0
-    chunk_tokens: Annotated[int, Field(ge=200, le=32_000)] = 1500
-    chunk_overlap_tokens: Annotated[int, Field(ge=0, le=4000)] = 150
-    candidates_k: Annotated[int, Field(ge=1, le=100)] = 15
+    chunk_tokens: Annotated[int, Field(ge=200, le=32_000)] = 600
+    chunk_overlap_tokens: Annotated[int, Field(ge=0, le=4000)] = 60
+    candidates_k: Annotated[int, Field(ge=1, le=50)] = 10
     extract_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
     reports_cache_dir: Path = Path(".forge-cache/reports")
     log_level: LogLevel = LogLevel.INFO

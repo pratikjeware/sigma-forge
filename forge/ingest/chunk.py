@@ -3,7 +3,7 @@
 Token counts are *estimated* as ``ceil(characters / 4)``, the usual rule of thumb for
 English text with BPE tokenisers, instead of running a model-specific tokenizer: the
 pipeline talks to several local models with different vocabularies, and the chunk size
-only has to stay comfortably inside their context windows (see ADR 0011).
+only has to stay comfortably inside their context windows (see ADR 0012).
 
 Chunks are packed from paragraphs (blank-line separated blocks, which keeps Markdown
 headings and table rows together). A paragraph longer than a whole chunk is split at

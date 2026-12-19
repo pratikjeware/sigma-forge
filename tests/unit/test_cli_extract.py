@@ -26,32 +26,34 @@ def fake_embeddings(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"model": body["model"], "embeddings": vectors})
 
 
-ANSWER = {
-    "ttps": [
+BEHAVIOURS = {
+    "behaviours": [
         {
-            "technique_id": "T1033",
-            "technique_name": "System Owner/User Discovery",
-            "tactic": "discovery",
-            "description": "Listed privileges with whoami.",
+            "behaviour": "Listed privileges with whoami.",
+            "evidence_quote": "The actors ran whoami /all to list their privileges.",
             "platform": "windows",
             "suggested_logsource": {"product": "windows", "category": "process_creation"},
             "observables": [{"type": "command_line", "value": "whoami /all"}],
-            "evidence_quote": "The actors ran whoami /all to list their privileges.",
-            "confidence": 0.9,
-        },
-        {
-            "technique_id": "T4242",
-            "technique_name": "Invented",
-            "tactic": "discovery",
-            "description": "x",
-            "platform": "windows",
-            "suggested_logsource": {},
-            "observables": [],
-            "evidence_quote": "The actors ran whoami /all to list their privileges.",
-            "confidence": 0.5,
-        },
+            "technique_hint": "",
+        }
     ]
 }
+MAPPINGS = {
+    "techniques": [
+        {"technique_id": "T1033", "tactic": "discovery", "confidence": 0.9},
+        {"technique_id": "T4242", "tactic": "discovery", "confidence": 0.5},
+    ]
+}
+
+
+def fake_chat(request: httpx.Request) -> httpx.Response:
+    body = json.loads(request.content)
+    step_one = "behaviours" in body["format"]["properties"]
+    answer = BEHAVIOURS if step_one else MAPPINGS
+    message = {"content": json.dumps(answer)}
+    return httpx.Response(
+        200, json={"model": "m", "message": message, "eval_count": 1, "eval_duration": 1}
+    )
 
 
 @pytest.fixture
@@ -68,14 +70,7 @@ def env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
 def mocks() -> Iterator[respx.MockRouter]:
     with respx.mock(assert_all_called=False) as router:
         router.post(f"{OLLAMA}/api/embed").mock(side_effect=fake_embeddings)
-        router.post(f"{OLLAMA}/api/chat").respond(
-            json={
-                "model": "m",
-                "message": {"content": json.dumps(ANSWER)},
-                "eval_count": 1,
-                "eval_duration": 1,
-            }
-        )
+        router.post(f"{OLLAMA}/api/chat").mock(side_effect=fake_chat)
         router.get(REPORT_URL).respond(
             200, content=REPORT, headers={"content-type": "text/markdown"}
         )
@@ -89,7 +84,7 @@ def test_index_then_extract_from_url(env: Path, mocks: respx.MockRouter) -> None
     result = runner.invoke(app, ["extract", REPORT_URL, "--model", "m"])
     assert result.exit_code == 0, result.output
     assert "T1033" in result.output
-    assert "1 TTPs from 1 chunks; 1 rejected by validation" in result.output
+    assert "1 TTPs from 1 behaviours in 1 chunks; 1 rejected by validation" in result.output
     as_json = runner.invoke(app, ["extract", REPORT_URL, "--json"])
     payload = json.loads(as_json.stdout)
     assert payload[0]["technique_id"] == "T1033"

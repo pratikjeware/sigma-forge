@@ -36,6 +36,7 @@ from forge.extract.extractor import ExtractionResult, ExtractorConfig, TTPExtrac
 from forge.ingest.chunk import chunk_text
 from forge.ingest.convert import ReportText, detect_format, to_text
 from forge.ingest.load import IngestLimits, load_report
+from forge.ingest.sections import behaviour_text
 from forge.llm.cache import FileResponseCache
 from forge.llm.client import GenerationOptions, OllamaClient
 from forge.rag.attack_index import (
@@ -166,6 +167,10 @@ def extract(
 ) -> None:
     """Extract validated ATT&CK TTPs from a threat report (HTML, PDF, Markdown or text).
 
+    Indicator listings, defender guidance (detection, mitigations) and boilerplate
+    sections are skipped; each remaining chunk goes through two model calls (list the
+    attacker's behaviours, then map each to retrieved ATT&CK candidates).
+
     Examples:
         forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-050a
         forge extract report.pdf --model llama3.1:8b --json
@@ -176,7 +181,7 @@ def extract(
         with _web_http(settings) as web:
             report = load_report(source, limits, web)
         chunks = chunk_text(
-            report.text,
+            behaviour_text(report.text),
             max_tokens=settings.chunk_tokens,
             overlap_tokens=settings.chunk_overlap_tokens,
         )
@@ -201,7 +206,7 @@ def _print_extraction(result: ExtractionResult, *, as_json: bool) -> None:
             f"(confidence {e.ttp.confidence:.2f}, chunks {list(e.chunks)})"
         )
     typer.echo(
-        f"{len(result.ttps)} TTPs from {result.chunks} chunks; "
+        f"{len(result.ttps)} TTPs from {result.behaviours} behaviours in {result.chunks} chunks; "
         f"{len(result.rejected)} rejected by validation"
     )
 

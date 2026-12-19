@@ -3,7 +3,7 @@
 The bundle (``enterprise-attack-<version>.json`` from ``mitre-attack/attack-stix-data``)
 is parsed with the standard library and pydantic instead of ``mitreattack-python``,
 which would pull in pandas and dozens of other packages for the handful of fields used
-here (ADR 0010).
+here (ADR 0011).
 
 Data model as of ATT&CK v19 (verified against ``enterprise-attack-19.2.json``):
 

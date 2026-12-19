@@ -68,12 +68,14 @@ def extracted(*ids: str) -> ExtractionResult:
                 confidence=0.5,
             ),
             chunks=(0,),
-            in_candidates=i != "T1059",
+            from_hint=i == "T1059",
         )
         for i in ids
     )
     rejected = (RejectedTTP(0, "T9999", "unknown technique id"),) * 2
-    return ExtractionResult(ttps=ttps, rejected=rejected, chunks=1, llm_calls=1, cached_calls=0)
+    return ExtractionResult(
+        ttps=ttps, rejected=rejected, chunks=1, behaviours=4, llm_calls=2, cached_calls=0
+    )
 
 
 @pytest.fixture
@@ -168,7 +170,6 @@ def test_prepare_eval_text_removes_answer_key_and_boilerplate() -> None:
     )
     prepared = prepare_eval_text(text)
     assert "whoami" in prepared
-    assert "Restrict PowerShell" in prepared
     assert "whoami /all" in prepared
     for gone in (
         "T1033",
@@ -179,6 +180,7 @@ def test_prepare_eval_text_removes_answer_key_and_boilerplate() -> None:
         "No warranty",
         "1.2.3.4",
         "| Discovery",
+        "Restrict PowerShell",
     ):
         assert gone not in prepared
 
@@ -232,7 +234,8 @@ def test_score_report(attack: AttackCatalog) -> None:
     assert (score.technique.tp, score.technique.fp, score.technique.fn) == (2, 1, 1)
     assert (score.exact.tp, score.exact.fp, score.exact.fn) == (1, 2, 2)
     assert score.rejections == {"unknown technique id": 2}
-    assert score.off_candidate == 1
+    assert score.from_hint == 1
+    assert score.behaviours == 4
 
 
 def test_score_reports_and_summary(attack: AttackCatalog) -> None:

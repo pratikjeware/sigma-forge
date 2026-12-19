@@ -1,9 +1,11 @@
 """Core data models shared by the pipeline stages (README section 6).
 
 :class:`TTP` is what the extractor emits after validation and what rule generation (M3)
-consumes. The LLM never fills a :class:`TTP` directly: it answers with the looser
-:class:`RawTTP` (see :mod:`forge.extract.extractor`), and only references that pass the
-ATT&CK validators and the evidence check become TTPs.
+consumes. The LLM never fills a :class:`TTP` directly. Extraction runs in two steps (see
+:mod:`forge.extract.extractor`): the model first lists :class:`RawBehaviour` items, then
+maps each behaviour to ATT&CK candidates with :class:`RawMapping` items. Only mappings
+that pass the ATT&CK validators, on behaviours whose evidence quote is in the report,
+become TTPs.
 """
 
 from typing import Annotated, Literal
@@ -50,32 +52,58 @@ class LogSource(BaseModel):
     category: ShortText | None = None
 
 
-class RawTTP(BaseModel):
-    """One behaviour exactly as the model reports it, before validation.
+class RawBehaviour(BaseModel):
+    """One attacker behaviour as the model reports it in the first extraction step.
 
-    Technique ID and tactic are plain strings here so that one bad reference does not
-    invalidate the whole answer; the validators decide what to keep.
+    Attributes:
+        behaviour: One sentence saying what the attacker did.
+        evidence_quote: The supporting span, copied from the report.
+        platform: Where it happened.
+        suggested_logsource: Where it could be detected.
+        observables: Concrete artefacts named in the report.
+        technique_hint: The model's own guess at an ATT&CK ID, or an empty string.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    technique_id: ShortText
-    technique_name: ShortText
-    tactic: ShortText
-    description: Text
+    behaviour: ShortText
+    evidence_quote: Text
     platform: Platform
     suggested_logsource: LogSource
-    observables: Annotated[list[Observable], Field(max_length=20)]
-    evidence_quote: Text
-    confidence: float
+    observables: Annotated[list[Observable], Field(max_length=10)]
+    technique_hint: Annotated[str, Field(max_length=20)]
 
 
-class ExtractionAnswer(BaseModel):
-    """The JSON object the extractor asks the model for, per chunk."""
+class BehaviourAnswer(BaseModel):
+    """What the model returns for one chunk in the first step."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    ttps: Annotated[list[RawTTP], Field(max_length=30)]
+    behaviours: Annotated[list[RawBehaviour], Field(max_length=25)]
+
+
+class RawMapping(BaseModel):
+    """One technique the model chose for a behaviour in the second step.
+
+    Attributes:
+        technique_id: One of the behaviour's candidate IDs.
+        tactic: The tactic this use of the technique serves.
+        confidence: The model's confidence, expected in [0, 1].
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    technique_id: Annotated[str, Field(max_length=20)]
+    tactic: Annotated[str, Field(max_length=40)]
+    confidence: float
+
+
+class MappingAnswer(BaseModel):
+    """What the model returns for one behaviour in the second step (empty: no match)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    techniques: Annotated[list[RawMapping], Field(max_length=3)]
 
 
 class TTP(BaseModel):

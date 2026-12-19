@@ -2,7 +2,7 @@
 
 The corpora are small (about 700 active ATT&CK techniques now, a few thousand SigmaHQ
 rules in M3), so brute-force cosine similarity with numpy is exact, needs no server and
-answers in well under a millisecond. ADR 0011 records why this replaces Chroma.
+answers in well under a millisecond. ADR 0012 records why this replaces Chroma.
 
 The file holds the L2-normalised vectors, the item IDs and a JSON metadata record
 (embedding model, corpus name and a hash of the indexed documents). Loading checks the
