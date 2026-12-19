@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head><title>Synthetic advisory | Example</title><script>var tracking = "ignore me";</script></head>
+<body>
+<nav><a href="/">Home</a> <a href="/news">News</a> <a href="/about">About us</a></nav>
+<main>
+<article>
+<h1>Synthetic Advisory: Example Actor</h1>
+<h2>Summary</h2>
+<p>This synthetic advisory was written for Sigma Forge tests. It describes made-up activity by an invented actor and contains no real indicators.</p>
+<h2>Technical Details</h2>
+<p>The actors ran whoami /all on the compromised host to learn which account they controlled [T1033]. They then used PowerShell with an encoded command to download a second stage [T1059.001].</p>
+<p>Afterwards they cleared the Windows event logs with wevtutil to hide their activity.</p>
+<h2>MITRE ATT&amp;CK Tactics and Techniques</h2>
+<table>
+<tr><th>Technique Title</th><th>ID</th><th>Use</th></tr>
+<tr><td>System Owner/User Discovery</td><td>T1033</td><td>Ran whoami.</td></tr>
+<tr><td>PowerShell</td><td>T1059.001</td><td>Encoded commands.</td></tr>
+</table>
+<h2>Mitigations</h2>
+<p>Restrict PowerShell to administrators who need it and log script blocks.</p>
+<h2>Disclaimer</h2>
+<p>The information in this report is provided as is for testing.</p>
+</article>
+</main>
+<footer>Copyright Example. Privacy policy. Contact.</footer>
+</body>
+</html>

@@ -62,6 +62,19 @@ class Settings(BaseSettings):
         events_db: SQLite event store the loader writes and the executor reads.
         sigma_rules_dir: A SigmaHQ ``rules/`` checkout, used to resolve ``reference_rule``.
         dataset_timeout_s: Per-request timeout for dataset downloads, in seconds.
+        attack_bundle: The pinned ATT&CK Enterprise STIX bundle (``forge attack download``).
+        attack_index: The technique vector index (``forge attack index``).
+        embed_document_prefix: Prefix the embedding model expects on indexed documents.
+        embed_query_prefix: Prefix the embedding model expects on queries.
+        ingest_max_bytes: Largest report accepted (URL or file), in bytes.
+        ingest_max_pdf_pages: Largest PDF accepted, in pages.
+        ingest_timeout_s: Per-request timeout for fetching reports, in seconds.
+        chunk_tokens: Target chunk size in estimated tokens (4 characters per token).
+        chunk_overlap_tokens: Estimated tokens repeated between consecutive chunks.
+        candidates_k: Candidate techniques retrieved per chunk for the extractor.
+        extract_num_ctx: Context window (tokens) requested for extraction calls; must hold
+            the instructions, candidates, one chunk and the answer.
+        reports_cache_dir: Where fetched gold-set report snapshots are kept.
         log_level: Minimum log level.
         log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
     """
@@ -88,6 +101,18 @@ class Settings(BaseSettings):
     events_db: Path = Path(".forge-cache/events.sqlite")
     sigma_rules_dir: Path = Path("vendor/sigma/rules")
     dataset_timeout_s: Annotated[float, Field(gt=0.0, le=3600.0)] = 120.0
+    attack_bundle: Path = Path(".forge-cache/attack/enterprise-attack-19.2.json")
+    attack_index: Path = Path(".forge-cache/attack/attack-index.npz")
+    embed_document_prefix: Annotated[str, Field(max_length=100)] = "search_document: "
+    embed_query_prefix: Annotated[str, Field(max_length=100)] = "search_query: "
+    ingest_max_bytes: Annotated[int, Field(gt=0, le=256 * _ONE_MIB)] = 20 * _ONE_MIB
+    ingest_max_pdf_pages: Annotated[int, Field(gt=0, le=5000)] = 300
+    ingest_timeout_s: Annotated[float, Field(gt=0.0, le=600.0)] = 60.0
+    chunk_tokens: Annotated[int, Field(ge=200, le=32_000)] = 1500
+    chunk_overlap_tokens: Annotated[int, Field(ge=0, le=4000)] = 150
+    candidates_k: Annotated[int, Field(ge=1, le=100)] = 15
+    extract_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
+    reports_cache_dir: Path = Path(".forge-cache/reports")
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT
 

@@ -17,6 +17,7 @@ import typer
 
 from forge import __version__
 from forge.cli_datasets import datasets_app, execute
+from forge.cli_extract import attack_app, bench_app, extract
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
 from forge.config import Settings
 from forge.errors import ForgeError
@@ -35,6 +36,9 @@ llm_app = typer.Typer(help="Inspect and benchmark the local LLM runtime (Ollama)
 app.add_typer(llm_app, name="llm")
 app.add_typer(datasets_app, name="datasets")
 app.command()(execute)
+app.add_typer(attack_app, name="attack")
+app.add_typer(bench_app, name="bench")
+app.command()(extract)
 
 
 def _http(settings: Settings) -> httpx.Client:

@@ -180,3 +180,56 @@ def test_tokens_per_second_unknown_without_duration(duration: int) -> None:
         cached=False,
     )
     assert result.tokens_per_second is None
+
+
+def test_num_ctx_is_sent_only_when_set(mock: respx.MockRouter, http: httpx.Client) -> None:
+    route = mock.post("/api/chat").respond(json=chat_reply('{"name": "x", "score": 3}'))
+    OllamaClient(http).chat_structured("m", MESSAGES, Answer, GenerationOptions(num_ctx=8192))
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["options"] == {"temperature": 0.0, "seed": 42, "num_ctx": 8192}
+
+
+def embed_reply(vectors: list[list[float]]) -> dict[str, object]:
+    return {"model": "e", "embeddings": vectors, "total_duration": 1, "prompt_eval_count": 2}
+
+
+def test_embed_sends_inputs_and_caches(mock: respx.MockRouter, http: httpx.Client) -> None:
+    route = mock.post("/api/embed").respond(json=embed_reply([[1.0, 2.0], [3.0, 4.0]]))
+    cache = MemoryCache()
+    client = OllamaClient(http, cache=cache)
+    assert client.embed("e", ["a", "b"]) == [[1.0, 2.0], [3.0, 4.0]]
+    assert client.embed("e", ["a", "b"]) == [[1.0, 2.0], [3.0, 4.0]]
+    assert route.call_count == 1
+    assert json.loads(route.calls.last.request.content) == {
+        "model": "e",
+        "input": ["a", "b"],
+        "truncate": True,
+    }
+    assert len(cache.store) == 1
+
+
+def test_embed_without_cache(mock: respx.MockRouter, http: httpx.Client) -> None:
+    mock.post("/api/embed").respond(json=embed_reply([[1.0]]))
+    assert OllamaClient(http).embed("e", ["a"]) == [[1.0]]
+
+
+@pytest.mark.parametrize(
+    ("reply", "message"),
+    [
+        ({"model": "e"}, "/api/embed"),
+        (embed_reply([[1.0]]), "1 embeddings for 2 inputs"),
+    ],
+)
+def test_embed_bad_replies_are_not_cached(
+    mock: respx.MockRouter, http: httpx.Client, reply: dict[str, object], message: str
+) -> None:
+    mock.post("/api/embed").respond(json=reply)
+    cache = MemoryCache()
+    with pytest.raises(LLMResponseError, match=message):
+        OllamaClient(http, cache=cache).embed("e", ["a", "b"])
+    assert cache.store == {}
+
+
+def test_embed_needs_input(http: httpx.Client) -> None:
+    with pytest.raises(LLMResponseError, match="at least one input"):
+        OllamaClient(http).embed("e", [])

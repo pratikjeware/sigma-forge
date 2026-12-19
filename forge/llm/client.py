@@ -15,7 +15,8 @@ Design notes:
 API fields verified against ``docs/api.md`` in ollama/ollama at commit
 ``5823000cfc7c`` (2026-12-04): ``POST /api/chat`` with ``format``/``options``/``stream``,
 ``message.content``, ``eval_count``, ``eval_duration``; ``GET /api/tags`` with
-``models[].name``.
+``models[].name``; ``POST /api/embed`` with ``input`` (list) and ``truncate``, replying
+``embeddings`` (checked against Ollama 0.40.21 on 2026-12-19).
 """
 
 import json
@@ -70,6 +71,11 @@ class _ChatReply(BaseModel):
     eval_duration: int = 0
 
 
+class _EmbedReply(BaseModel):
+    model: str
+    embeddings: list[list[float]]
+
+
 class _TagModel(BaseModel):
     name: str
 
@@ -111,10 +117,26 @@ class GenerationOptions:
     Attributes:
         temperature: Sampling temperature; 0 makes calls deterministic and cacheable.
         seed: Random seed for the server-side sampler.
+        num_ctx: Context window in tokens. ``None`` leaves the server default (4096 in
+            Ollama 0.40), which silently truncates longer prompts from the start, so
+            callers sending long report chunks must set it.
     """
 
     temperature: float = 0.0
     seed: int = 42
+    num_ctx: int | None = None
+
+    def as_payload(self) -> dict[str, object]:
+        """The ``options`` object sent to Ollama (``num_ctx`` only when set).
+
+        Example:
+            >>> GenerationOptions(num_ctx=8192).as_payload()
+            {'temperature': 0.0, 'seed': 42, 'num_ctx': 8192}
+        """
+        payload: dict[str, object] = {"temperature": self.temperature, "seed": self.seed}
+        if self.num_ctx is not None:
+            payload["num_ctx"] = self.num_ctx
+        return payload
 
 
 class OllamaClient:
@@ -186,7 +208,7 @@ class OllamaClient:
             "model": model,
             "messages": [m.model_dump() for m in messages],
             "format": schema.model_json_schema(),
-            "options": {"temperature": opts.temperature, "seed": opts.seed},
+            "options": opts.as_payload(),
             "stream": False,
         }
         cacheable = self._cache is not None and opts.temperature == 0.0
@@ -206,6 +228,50 @@ class OllamaClient:
             eval_duration_ns=reply.eval_duration_ns,
             cached=cached is not None,
         )
+
+    def embed(self, model: str, inputs: list[str]) -> list[list[float]]:
+        """Embed texts with an embedding model, one vector per input.
+
+        Inputs longer than the model's context are truncated by the server. Embeddings
+        are deterministic, so they are cached like temperature-0 chat answers.
+
+        Args:
+            model: Embedding model tag, e.g. ``"nomic-embed-text"``.
+            inputs: Texts to embed (at least one).
+
+        Returns:
+            The vectors, in input order.
+
+        Raises:
+            LLMConnectionError: If the server is unreachable or times out.
+            LLMResponseError: If the reply is an error, malformed, or has the wrong
+                number of vectors.
+        """
+        if not inputs:
+            msg = "embed() needs at least one input"
+            raise LLMResponseError(msg)
+        payload: dict[str, object] = {"model": model, "input": inputs, "truncate": True}
+        key = cache_key(model, payload)
+        cached = self._cache.get(key) if self._cache else None
+        content: str | bytes
+        if cached is not None:
+            content = cached.content
+        else:
+            content = self._request("POST", "/api/embed", json_body=payload)
+        try:
+            vectors = _EmbedReply.model_validate_json(content).embeddings
+        except ValidationError as exc:
+            msg = f"Unexpected /api/embed reply from Ollama: {exc.error_count()} validation errors"
+            raise LLMResponseError(msg) from exc
+        if len(vectors) != len(inputs):
+            msg = f"Ollama returned {len(vectors)} embeddings for {len(inputs)} inputs"
+            raise LLMResponseError(msg)
+        if cached is None and self._cache:
+            # A body that validated as JSON is valid UTF-8, so decoding cannot fail here.
+            text = content.decode("utf-8") if isinstance(content, bytes) else content
+            entry = CachedResponse(model=model, content=text, eval_count=0, eval_duration_ns=0)
+            self._cache.put(key, entry)
+        return vectors
 
     def _chat(self, payload: dict[str, object]) -> CachedResponse:
         body = self._request("POST", "/api/chat", json_body=payload)

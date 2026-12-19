@@ -17,13 +17,16 @@ classifiers = [
 dependencies = [
     "defusedxml>=0.7.1,<1",
     "httpx>=0.28,<1",
+    "numpy>=2.1,<3",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
+    "pypdfium2>=4.30,<6",
     "pysigma>=2.3,<3",
     "pysigma-backend-splunk>=3.0,<4",
     "pysigma-backend-sqlite>=2.3,<3",
     "pysigma-pipeline-sysmon>=3,<4",
     "pyyaml>=6.0.2,<7",
+    "trafilatura>=2.0,<3",
     "typer>=0.15,<1",
 ]
 
@@ -110,11 +113,19 @@ plugins = ["pydantic.mypy"]
 files = ["forge", "tests"]
 # pySigma-backend-sqlite ships no type hints (no py.typed); calls into it are allowed
 # untyped instead of wrapping every call in casts. Its results are validated at use.
-untyped_calls_exclude = ["sigma.backends.sqlite"]
+# pypdfium2's PdfDocument constructor and close() are unannotated; the text they return
+# is converted with str() at the call site.
+untyped_calls_exclude = ["sigma.backends.sqlite", "pypdfium2"]
 
 [[tool.mypy.overrides]]
 # Same package: read its source for signatures rather than treating it as Any.
 module = ["sigma.backends.sqlite.*", "sigma.pipelines.sysmon.*"]
+follow_untyped_imports = true
+
+[[tool.mypy.overrides]]
+# pypdfium2 ships no py.typed marker; its helpers are plain annotated Python, so mypy
+# reads their signatures instead of treating the module as Any.
+module = ["pypdfium2", "pypdfium2.*"]
 follow_untyped_imports = true
 
 [tool.pydantic-mypy]
