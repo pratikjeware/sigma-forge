@@ -7,7 +7,10 @@ JSON-schema structured output and response caching, a Sigma toolchain self-check
 SQLite-backed Sigma execution engine (``forge.execute``). Milestone M2 adds report
 ingestion (``forge.ingest``), ATT&CK data and validators (``forge.attack``), retrieval
 (``forge.rag``), the TTP extractor (``forge.extract``) and its benchmark
-(``forge.bench``).
+(``forge.bench``). Milestone M3 adds field dictionaries (``forge.fields``), static
+validation (``forge.validate``) and rule generation (``forge.generate``). Milestone M4
+adds the dev/held-out split (``forge.execute.split``), the scorer (``forge.score``),
+dynamic repair and the run record (``forge.runs``).
 """
 
 from importlib.metadata import version

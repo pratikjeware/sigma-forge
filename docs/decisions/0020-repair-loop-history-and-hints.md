@@ -1,4 +1,4 @@
-# 0018. Repair loop keeps the whole conversation; validator messages say how to fix
+# 0020. Repair loop keeps the whole conversation; validator messages say how to fix
 
 - Status: Accepted
 - Date: 2026-12-20
@@ -33,7 +33,10 @@ every attempt from the LLM cache showed why:
 1. **Keep the conversation.** Each repair appends the model's answer and its errors to
    the conversation so far, so every turn is a new request and the model sees every
    earlier attempt. The repair prompt says an unchanged rule fails again. At most three
-   repairs, as before; four drafts fit easily in the 8,192-token context.
+   repairs, as before; four drafts fit easily in the 8,192-token context. Dynamic
+   repairs (M4, [ADR 0018](0018-dev-held-out-split-and-dynamic-repair.md)) still start
+   from the first turn; a static repair after a dynamic one continues the dynamic
+   repair's conversation.
 2. **Actionable messages.** Condition errors list the rule's selection names and an
    example condition built from them. pySigma issue details are rendered as
    `field|modifiers: [values]` and cut at 300 characters. The issues models get wrong

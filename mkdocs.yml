@@ -78,7 +78,9 @@ nav:
       - decisions/0015-sigma-check-offline.md
       - decisions/0016-rule-draft-schema.md
       - decisions/0017-sigmahq-examples-and-repair-loop.md
-      - decisions/0018-repair-loop-history-and-hints.md
+      - decisions/0018-dev-held-out-split-and-dynamic-repair.md
+      - decisions/0019-plain-python-orchestration.md
+      - decisions/0020-repair-loop-history-and-hints.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md
@@ -87,3 +89,4 @@ nav:
       - milestones/M1.md
       - milestones/M2.md
       - milestones/M3.md
+      - milestones/M4.md

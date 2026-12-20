@@ -28,7 +28,7 @@ Condition errors name the rule's selections, so the model can see that
 `all of selection_*` matches nothing when the selections are called `process_image`
 and `command_line`. pySigma issue details are shortened to the field, modifiers and
 values, and the issues models most often get wrong carry a fix hint
-([ADR 0018](../decisions/0018-repair-loop-history-and-hints.md)):
+([ADR 0020](../decisions/0020-repair-loop-history-and-hints.md)):
 
 | pySigma issue | Hint given |
 |---|---|

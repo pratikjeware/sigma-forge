@@ -47,6 +47,7 @@ from forge.fields.dictionary import FieldDictionaries, load_dictionaries
 from forge.fields.reference import render_reference
 from forge.fields.suggest import missing, observed_columns, sigmahq_field_usage
 from forge.generate.draft import RuleMetadata
+from forge.generate.dynamic import DynamicCriteria
 from forge.generate.generator import GenerationResult, GeneratorConfig, RuleGenerator
 from forge.llm.cache import FileResponseCache
 from forge.llm.client import GenerationOptions, OllamaClient
@@ -99,7 +100,9 @@ def _validator(settings: Settings, catalog: AttackCatalog) -> RuleValidator:
 
 
 @dataclass(frozen=True)
-class _Generation:
+class GenerationContext:
+    """Everything rule generation needs, opened once per command."""
+
     catalog: AttackCatalog
     corpus: SigmaCorpus
     index: VectorIndex
@@ -108,17 +111,20 @@ class _Generation:
 
     @property
     def dictionaries(self) -> FieldDictionaries:
+        """The field dictionaries the validator checks against."""
         return self.validator.dictionaries
 
     def generator(
         self, settings: Settings, model: str, stamp: Callable[[], RuleMetadata] | None = None
     ) -> RuleGenerator:
+        """A generator for ``model`` with the retriever and validator of this context."""
         retriever = SigmaRetriever(self.corpus, self.index, self.client, _embedding(settings))
-        config = _config(settings, model)
+        config = generator_config(settings, model)
         return RuleGenerator(self.client, self.validator, retriever, config, stamp)
 
 
-def _config(settings: Settings, model: str) -> GeneratorConfig:
+def generator_config(settings: Settings, model: str) -> GeneratorConfig:
+    """Generator settings for ``model`` from FORGE_* settings."""
     return GeneratorConfig(
         model=model,
         options=GenerationOptions(
@@ -129,12 +135,17 @@ def _config(settings: Settings, model: str) -> GeneratorConfig:
         ),
         examples_k=settings.examples_k,
         max_repairs=settings.max_repairs,
+        max_dynamic_repairs=settings.max_dynamic_repairs,
+        criteria=DynamicCriteria(settings.min_recall, settings.max_false_positives),
         author=settings.rule_author,
     )
 
 
 @contextmanager
-def _generation(settings: Settings, *, cache_only: bool = False) -> Iterator[_Generation]:
+def generation_context(
+    settings: Settings, *, cache_only: bool = False
+) -> Iterator[GenerationContext]:
+    """Open the ATT&CK catalogue, SigmaHQ corpus and index, validator and LLM client."""
     catalog = _catalog(settings)
     corpus = SigmaCorpus.from_directory(settings.sigma_rules_dir)
     meta = sigma_index_meta(corpus, _embedding(settings))
@@ -147,7 +158,7 @@ def _generation(settings: Settings, *, cache_only: bool = False) -> Iterator[_Ge
             max_response_bytes=settings.llm_max_response_bytes,
             cache_only=cache_only,
         )
-        yield _Generation(catalog, corpus, index, validator, client)
+        yield GenerationContext(catalog, corpus, index, validator, client)
 
 
 @sigma_app.command("index")
@@ -311,7 +322,7 @@ def generate(
     settings = load_cli_settings()
     try:
         ttps = _read_ttps(ttps_file)
-        with _generation(settings) as context:
+        with generation_context(settings) as context:
             generator = context.generator(settings, model or settings.model)
             results = []
             for ttp in ttps:
@@ -325,7 +336,7 @@ def generate(
                     )
                     continue
                 result = generator.generate(ttp, dictionary)
-                _print_generation(result)
+                _printgeneration_context(result)
                 results.append(result)
     except ForgeError as exc:
         raise fail(exc) from exc
@@ -358,7 +369,7 @@ class TTPFileError(ForgeError):
     """The TTP file is missing, too large or not a list of TTPs."""
 
 
-def _print_generation(result: GenerationResult) -> None:
+def _printgeneration_context(result: GenerationResult) -> None:
     status = "[ok]" if result.passed else "[--]"
     typer.echo(
         f"{status} {result.ttp.technique_id:<10} {result.logsource:<26} "
@@ -420,7 +431,7 @@ def bench_generation(
     try:
         tasks = load_tasks(settings.generation_tasks).select(only or ())
         manifest = load_manifest(settings.datasets_manifest)
-        with _generation(settings, cache_only=cached) as context:
+        with generation_context(settings, cache_only=cached) as context:
             config = _bench_config(settings, tag, context)
             today = datetime.date.today()
 
@@ -446,7 +457,7 @@ def bench_generation(
             result_record = bench_result(outcomes, config)
     except ForgeError as exc:
         raise fail(exc) from exc
-    target = out or DEFAULT_RESULTS_DIR / f"m3-generation-{_slug(tag)}.json"
+    target = out or DEFAULT_RESULTS_DIR / f"m3-generation-{model_slug(tag)}.json"
     _print_bench_summary(result_record)
     if cached:
         _check_reproduced(result_record, target)
@@ -460,7 +471,9 @@ class TaskSetupError(ForgeError):
     """A generation task cannot be run (no field dictionary for its log source)."""
 
 
-def _bench_config(settings: Settings, model: str, context: _Generation) -> GenerationBenchConfig:
+def _bench_config(
+    settings: Settings, model: str, context: GenerationContext
+) -> GenerationBenchConfig:
     return GenerationBenchConfig(
         model=model,
         embed_model=settings.embed_model,
@@ -475,7 +488,7 @@ def _bench_config(settings: Settings, model: str, context: _Generation) -> Gener
     )
 
 
-def _slug(tag: str) -> str:
+def model_slug(tag: str) -> str:
     """File-name-safe model tag, e.g. ``qwen2.5-7b-instruct``."""
     return re.sub(r"[^a-z0-9.]+", "-", tag.lower()).strip("-")
 

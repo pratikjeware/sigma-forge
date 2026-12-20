@@ -64,7 +64,7 @@ FIX_HINTS: Final[Mapping[str, str]] = {
 """Repair guidance added to the pySigma issues models get wrong, keyed by issue class.
 
 pySigma's descriptions say what is wrong but not how to fix it; these hints were written
-from the failures in the first M3 benchmark run (ADR 0018).
+from the failures in the first M3 benchmark run (ADR 0020).
 """
 
 

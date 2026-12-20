@@ -41,7 +41,11 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | `FORGE_MAX_REPAIRS` | int, 0–3 | `3` | Repair turns after the first draft when it fails validation. 0 measures single-shot generation. |
 | `FORGE_GENERATE_NUM_CTX` | int, 2048–131072 | `8192` | Context window requested for generation and repair calls (the prompt holds the field list, examples and the previous draft). |
 | `FORGE_RULE_AUTHOR` | string (1–200 chars) | `Sigma Forge` | `author` written into every generated rule. |
-| `FORGE_GENERATION_TASKS` | path | `bench/generation/tasks.yaml` | Task file for `forge bench generation` (at most 1 MiB). |
+| `FORGE_GENERATION_TASKS` | path | `bench/generation/tasks.yaml` | Task file for `forge bench generation` and `forge bench detection` (at most 1 MiB). |
+| `FORGE_MAX_DYNAMIC_REPAIRS` | int, 0–3 | `3` | Repair turns after a valid rule fails its dev-split test (`forge bench detection`). 0 stops at static repair. Static repairs during the dynamic phase still come from `FORGE_MAX_REPAIRS` ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)). |
+| `FORGE_MIN_RECALL` | float, 0.0–1.0 | `0.8` | Dev-split recall below which a valid rule is sent back for a dynamic repair. Not applied when the dev split has no malicious event. |
+| `FORGE_MAX_FALSE_POSITIVES` | int, 0–10000 | `0` | Benign dev-split events a valid rule may match before it is sent back for a dynamic repair. |
+| `FORGE_RUNS_DB` | path | `.forge-cache/runs.sqlite` | SQLite file where `forge bench detection` records every attempt, its findings, dev score and the held-out scores ([schema](evaluation.md#iteration-records)). |
 | `FORGE_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` | Minimum log level. |
 | `FORGE_LOG_FORMAT` | `text` / `json` | `text` | `json` prints one JSON object per log line on stderr. |
 

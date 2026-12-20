@@ -387,6 +387,78 @@ The numbers above only show the output format; the measured results are in the
 [README](https://github.com/pratikjeware/sigma-forge#results) and
 [Evaluation](evaluation.md#rule-generation-m3).
 
+## `forge score`
+
+Scores one rule on the dev and held-out splits of a labelled dataset, with the M4
+scorer: TP and FN among the dataset's malicious events, FP among the benign events of
+the dataset and of every other dataset in its table, precision, recall, F1, noise
+(FP per 10,000 benign events) and the zero-hit flag. The split is by event time
+([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)). Exits 1 if the
+rule cannot run on the event store.
+
+| Argument / option | Effect |
+|---|---|
+| `RULE` | Sigma rule file (YAML, at most 1 MiB) |
+| `--dataset ID` | The dataset whose labels the rule is scored on (required) |
+| `--split dev` / `--split held-out` | Score on this split only (repeatable); default both |
+
+```console
+$ uv run forge score vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml --dataset t1033_whoami_priv_whoami_priv_sysmon
+dev: TP 1/1, FP 0/1989, precision 1.000, recall 1.000, F1 1.000, noise/10k 0.000
+held-out: TP 1/1, FP 0/2005, precision 1.000, recall 1.000, F1 1.000, noise/10k 0.000
+```
+
+## `forge bench reference`
+
+Scores every dataset's SigmaHQ reference rule on both splits: the baseline a generated
+rule is compared with. No model is needed. Writes `bench/results/m4-reference.json`.
+
+| Option | Effect |
+|---|---|
+| `--out PATH` | Result file; defaults to `bench/results/m4-reference.json` |
+| `--check` | Compare the result with the `--out` file instead of writing it; exit 1 if they differ |
+
+```console
+$ uv run forge bench reference --check
+46 reference rules: held-out median F1 1.000, mean 0.919, zero-hit rate 0.043, mean noise/10k 0.98
+[ok] reproduced bench/results/m4-reference.json
+```
+
+## `forge bench detection`
+
+The M4 benchmark. For each generation task the rule is generated and statically
+repaired as in `forge bench generation`, then tested on the **dev** half of its
+dataset and sent back with up to five missed and five falsely matched dev events while
+dev recall is below `FORGE_MIN_RECALL` or it matches more than
+`FORGE_MAX_FALSE_POSITIVES` benign events, at most `FORGE_MAX_DYNAMIC_REPAIRS` times.
+The final rule is the valid attempt with the best dev F1. The single-shot rule, the
+static-repair rule and the final rule are then scored on the **held-out** half, which
+the loop never sees. Every attempt is recorded in `FORGE_RUNS_DB`.
+
+The first draft and static repairs send the same requests as `forge bench generation`,
+so with the same settings they are answered from the cache; only the dynamic repairs
+are new calls.
+
+| Option | Effect |
+|---|---|
+| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--only ID` | Run only this task (repeatable) |
+| `--out PATH` | Result file; defaults to `bench/results/m4-detection-<model>.json` |
+| `--rules-out DIR` | Also write each final rule to this directory |
+| `--cached` | Answer only from the LLM cache and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
+
+```console
+$ uv run forge bench detection --model qwen2.5:7b-instruct --rules-out bench/rules/m4
+[ok] t1033_whoami_priv_whoami_priv_sysmon               held-out F1 single_shot=1.00 static=1.00 final=1.00 dynamic repairs=0
+...
+held-out median F1: single_shot 0.667, static 0.800, final 0.857; mean gain over single-shot +0.121 (14 improved, 3 worsened, 29 unchanged); zero-hit rate 0.174; mean noise/10k 1.20
+M4 acceptance (repair improves held-out F1 over single-shot): meets it
+results written to bench/results/m4-detection-qwen2.5-7b-instruct.json
+```
+
+The numbers above only show the output format; measured results are in
+[Evaluation](evaluation.md#dynamic-testing-and-repair-m4).
+
 ## Executor cross-check (developer script)
 
 `scripts/zircolite_crosscheck.py` runs the 20 pairs in `datasets/crosscheck.yaml`

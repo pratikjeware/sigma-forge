@@ -54,7 +54,7 @@ Non-goals: replacing human review, and depending on paid LLM APIs (optional adap
 | Field dictionaries | The main defence against hallucinated fields |
 | Held-out split | Prevents the repair loop from overfitting the test data |
 | Response cache keyed by (model, prompt hash) | Benchmarks re-run bit-for-bit (`forge bench --cached`) |
-| LangGraph state machine | Explicit, testable control flow including the repair loop |
+| Plain Python state machine | Explicit, testable control flow including the repair loop, without a framework ([ADR 0019](decisions/0019-plain-python-orchestration.md)) |
 
 ## Milestones
 

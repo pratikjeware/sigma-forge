@@ -74,21 +74,31 @@ the other benchmark work; it moved there.
 
 ### Carried over from M3
 
-- [ ] Decide LangGraph orchestration when M4 adds the executor and scorer nodes
-      ([ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)).
+- [x] Decide LangGraph orchestration when M4 adds the executor and scorer nodes: plain
+      Python ([ADR 0019](decisions/0019-plain-python-orchestration.md)).
 - [ ] Generation tasks from extracted TTPs of real reports (M3 uses one hand-written
       task per labelled dataset, so M4 can score each rule on its dataset).
 - [ ] Field dictionaries for more log sources (macOS, M365, Windows network and file
       events) as datasets for them are added.
 
-## M4 — Dynamic testing, scoring & repair
+## M4 — Dynamic testing, scoring & repair (see the [M4 report](milestones/M4.md))
 
-- [ ] Executor node over attack + benign datasets for the logsource.
-- [ ] Scorer: TP, FP, FN, precision, recall, F1, zero-hit, FP samples.
-- [ ] Dynamic repair with ≤ 5 truncated FP/FN samples.
-- [ ] Dev / held-out split; test asserting the repair loop never sees held-out data.
-- [ ] Persist all iterations to SQLite.
-- Acceptance: median held-out F1 reported; repair measurably beats single-shot.
+- [x] Executor node over the task's dataset and the benign events of its table (`forge.score`).
+- [x] Scorer: TP, FP, FN, precision, recall, F1, zero-hit, noise, FN and FP samples.
+- [x] Dynamic repair with ≤ 5 truncated FN and FP samples each ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)).
+- [x] Dev / held-out split by event time; canary tests asserting the repair loop never sees held-out data.
+- [x] Persist all iterations to SQLite (`FORGE_RUNS_DB`).
+- [x] SigmaHQ reference baseline on the same split (`forge bench reference`): held-out median F1 1.000.
+- [ ] Acceptance: median held-out F1 reported; repair measurably beats single-shot. Needs
+      the `forge bench detection` run with a local model, after M3's acceptance run.
+
+### Carried over from M4
+
+- [ ] Dedicated benign corpora (carried from M1) matter more now: the held-out benign
+      pools of Windows Security, CloudTrail and Okta hold 2 to 5 events, so their noise
+      scores say little.
+- [ ] More labelled events per technique: 8 datasets have a single malicious event, so
+      their dev split has no positives and only false positives can trigger a repair.
 
 ## M5 — Conversion, output & PR workflow
 

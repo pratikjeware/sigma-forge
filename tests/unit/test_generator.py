@@ -118,7 +118,7 @@ def test_gives_up_after_max_repairs(chain: RuleValidator) -> None:
 
 def test_repair_conversation_keeps_every_earlier_turn(chain: RuleValidator) -> None:
     # A model that repeats its draft must still get a new request each turn; otherwise
-    # temperature 0 and the response cache replay the same answer (ADR 0018).
+    # temperature 0 and the response cache replay the same answer (ADR 0020).
     bad = draft(tags=["attack.execution", "attack.t1033"])
     generator, chat = make(chain, [bad, bad, draft()])
     result = generator.generate(ttp(), PROCESS)
