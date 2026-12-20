@@ -130,6 +130,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - run: uv sync
+      - run: uv sync --project toolchains/kusto
       - name: Pinned SigmaHQ checkout (vendor/sigma)
         run: scripts/toolchain_smoke.sh
       - name: Download, checksum and load the datasets
