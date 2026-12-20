@@ -23,6 +23,7 @@ from forge.cli_extract import attack_app, bench_app, extract
 from forge.cli_generate import bench_generation, fields_app, generate, sigma_app, validate
 from forge.cli_run import convert, run
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
+from forge.cli_ui import ui
 from forge.config import Settings
 from forge.errors import ForgeError
 from forge.llm.cache import FileResponseCache
@@ -57,6 +58,7 @@ bench_app.command("prompts")(bench_prompts)
 bench_app.callback(invoke_without_command=True)(bench_main)
 app.command()(convert)
 app.command()(run)
+app.command()(ui)
 
 
 def _http(settings: Settings) -> httpx.Client:

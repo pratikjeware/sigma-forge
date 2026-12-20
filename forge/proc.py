@@ -1,6 +1,6 @@
 """Run external programs (git, gh, the KQL sidecar) with fixed argument lists.
 
-Sigma Forge starts other programs in exactly two places: the KQL conversion sidecar
+Sigma Forge starts short-lived programs in exactly two places: the KQL conversion sidecar
 (:mod:`forge.convert.kusto`, ADR 0020) and the pull request workflow
 (:mod:`forge.output.pr`, ADR 0021). Both go through :func:`run_command`, so every
 call has the same guarantees:
@@ -12,6 +12,11 @@ call has the same guarantees:
   a non-zero exit is returned to the caller, which decides what it means.
 
 Callers depend on the :class:`CommandRunner` protocol, so tests inject a fake.
+
+The one long-running program, the web UI server started by ``forge ui``
+(:mod:`forge.cli_ui`, ADR 0024), runs in the foreground until interrupted, so it has no
+timeout and its output goes to the terminal; it is also a fixed argument list with no
+shell (this interpreter, ``-m streamlit`` and the packaged app).
 """
 
 import shutil

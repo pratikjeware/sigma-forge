@@ -33,6 +33,13 @@ dependencies = [
     "typer>=0.15,<1",
 ]
 
+[project.optional-dependencies]
+# The web UI (`forge ui`, M7). Optional so the CLI install stays small; the dev group
+# pulls it in so tests, mypy and deptry see it.
+ui = [
+    "streamlit>=1.68,<2",
+]
+
 [project.scripts]
 forge = "forge.cli:app"
 
@@ -41,6 +48,7 @@ Repository = "https://github.com/pratikjeware/sigma-forge"
 
 [dependency-groups]
 dev = [
+    "sigma-forge[ui]",
     "bandit>=1.8",
     "deptry>=0.23",
     "mypy>=1.15",
