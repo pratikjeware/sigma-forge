@@ -1,0 +1,26 @@
+# Field dictionary for windows/registry_set: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: windows, category: registry_set}
+description: Registry value set on Windows (Sysmon event ID 13).
+sources:
+  - title: "SigmaHQ tests/logsource.json, category registry_set plus common Windows fields"
+    url: https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/tests/logsource.json
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (all covered by the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - Channel
+  - Computer
+  - Details
+  - EventID
+  - EventType
+  - Image
+  - ProcessGuid
+  - ProcessId
+  - Provider_Name
+  - Security_UserID
+  - TargetObject
+  - User

@@ -1,7 +1,7 @@
 """A small exact-search vector index stored as one ``.npz`` file.
 
 The corpora are small (about 700 active ATT&CK techniques now, a few thousand SigmaHQ
-rules in M3), so brute-force cosine similarity with numpy is exact, needs no server and
+rules), so brute-force cosine similarity with numpy is exact, needs no server and
 answers in well under a millisecond. ADR 0012 records why this replaces Chroma.
 
 The file holds the L2-normalised vectors, the item IDs and a JSON metadata record
@@ -12,7 +12,7 @@ mistake. ``allow_pickle`` stays off, so loading a file cannot execute code.
 
 import hashlib
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -92,8 +92,16 @@ class VectorIndex:
             raise VectorIndexError(msg) from exc
         return cls(meta=meta, ids=tuple(ids), vectors=_normalise(matrix))
 
-    def search(self, query: Sequence[float], k: int) -> list[tuple[str, float]]:
+    def search(
+        self, query: Sequence[float], k: int, *, include: Collection[str] | None = None
+    ) -> list[tuple[str, float]]:
         """Return the ``k`` most similar items by cosine similarity, best first.
+
+        Args:
+            query: The query vector.
+            k: How many items to return at most.
+            include: Only consider these IDs (all items when ``None``); used to filter
+                SigmaHQ rules by log source before ranking.
 
         Raises:
             VectorIndexError: If the query has the wrong dimension or is all zeros.
@@ -103,8 +111,11 @@ class VectorIndex:
             msg = f"Query has {q.shape[1]} dimensions; the index has {self.vectors.shape[1]}"
             raise VectorIndexError(msg)
         scores = self.vectors @ q[0]
-        top = np.argsort(-scores, kind="stable")[: max(k, 0)]
-        return [(self.ids[i], float(scores[i])) for i in top]
+        order = np.argsort(-scores, kind="stable")
+        if include is not None:
+            wanted = set(include)
+            order = np.asarray([i for i in order if self.ids[i] in wanted], dtype=np.intp)
+        return [(self.ids[i], float(scores[i])) for i in order[: max(k, 0)]]
 
     def save(self, path: Path) -> None:
         """Write the index to ``path`` (an ``.npz`` file), creating parent directories."""
@@ -118,8 +129,15 @@ class VectorIndex:
             )
 
     @classmethod
-    def load(cls, path: Path, expected: IndexMeta) -> "VectorIndex":
+    def load(
+        cls, path: Path, expected: IndexMeta, *, rebuild: str = "forge attack index"
+    ) -> "VectorIndex":
         """Read an index and check it matches ``expected``.
+
+        Args:
+            path: The ``.npz`` file.
+            expected: The metadata an up-to-date index carries.
+            rebuild: The command that rebuilds this index, named in error messages.
 
         Raises:
             VectorIndexError: If the file is missing or corrupt, or was built from another
@@ -131,13 +149,13 @@ class VectorIndex:
                 ids = tuple(str(i) for i in data["ids"])
                 vectors = np.asarray(data["vectors"], dtype=np.float32)
         except (OSError, KeyError, ValueError, ValidationError) as exc:
-            msg = f"Cannot read index {path}: {exc}. Rebuild it with `forge attack index`."
+            msg = f"Cannot read index {path}: {exc}. Rebuild it with `{rebuild}`."
             raise VectorIndexError(msg) from exc
         if meta != expected:
             msg = (
                 f"Index {path} was built for {meta.corpus} with {meta.model}; expected "
                 f"{expected.corpus} with {expected.model} and the current documents. "
-                "Rebuild it with `forge attack index`."
+                f"Rebuild it with `{rebuild}`."
             )
             raise VectorIndexError(msg)
         if vectors.ndim != _MATRIX_NDIM or vectors.shape[0] != len(ids):

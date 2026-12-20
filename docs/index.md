@@ -5,11 +5,12 @@ measures whether the LLM got it right. It treats rule generation as an engineeri
 problem with an evaluation harness: static validation, replay against labelled attack
 data, precision and recall on benign data, and an automatic repair loop.
 
-!!! info "Project status: milestone M0 (Foundations) complete"
-    The repository has its tooling, quality gates, CI, documentation site, a typed
-    Ollama client with JSON-schema structured output, and a verified Sigma conversion
-    toolchain. Pipeline stages (ingestion, generation, validation, execution) arrive in
-    milestones M1 to M7. See the [backlog](backlog.md) and the [M0 report](milestones/M0.md).
+!!! info "Project status: milestone M3 (Rule generation and static validation) built"
+    M0 to M2 give the tooling, 46 labelled attack datasets with a SQLite Sigma executor,
+    and report-to-TTP extraction (held-out F1 0.632). M3 generates Sigma rules from TTPs
+    with a local model, validates them statically (pySigma, field dictionaries, ATT&CK
+    tags) and repairs them; its acceptance run is pending. See the
+    [backlog](backlog.md) and the [M3 report](milestones/M3.md).
 
 ## Where to start
 

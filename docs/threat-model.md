@@ -2,7 +2,7 @@
 
 Sigma Forge processes attacker-written text and attack telemetry and feeds it to an
 LLM. It must not introduce the vulnerabilities it studies. This model covers the
-system as designed; mitigations marked **M0** or **M1** are implemented now, the rest are
+system as designed; mitigations marked **M0** to **M3** are implemented now, the rest are
 requirements for the milestone that introduces the component.
 
 ## Assets
@@ -25,7 +25,10 @@ requirements for the milestone that introduces the component.
 
 | Threat | STRIDE | Entry point | Mitigation |
 |---|---|---|---|
-| Prompt injection in a report steers extraction or rule logic | Tampering | Report text → prompts | Structured JSON output validated by pydantic (**M0** client); both extraction prompts mark the report as untrusted data, placeholders are filled in one pass so report text cannot expand another placeholder, every behaviour's evidence quote must occur in the chunk, and only retrieved candidates that pass the ATT&CK validators become TTPs (**M2**); field and tag validators (M3); human review of every PR |
+| Prompt injection in a report steers extraction or rule logic | Tampering | Report text → prompts | Structured JSON output validated by pydantic (**M0** client); both extraction prompts mark the report as untrusted data, placeholders are filled in one pass so report text cannot expand another placeholder, every behaviour's evidence quote must occur in the chunk, and only retrieved candidates that pass the ATT&CK validators become TTPs (**M2**); the generator prompt marks the TTP as untrusted, the model fills a bounded `RuleDraft` schema with a fixed modifier list, the log source, ID and metadata are set by code, and a rule is written only if `sigma check`, the field dictionary and the ATT&CK tag validators all pass (**M3**); human review of every PR |
+| Generated rule is valid but useless (indicator-only, or tags for the wrong technique) | Tampering | Generator output | IOC-only lint warns on rules made only of hashes and IPs; the tag validator requires the TTP's technique and tactic and rejects revoked, deprecated and inconsistent tags (**M3**); dynamic scoring on labelled data (M4) |
+| Malicious or oversized SigmaHQ rule file | Denial of service | SigmaHQ checkout | Pinned commit; rules parsed with PyYAML safe loaders, files over 256 KiB skipped, rule text truncated before embedding and prompting (**M3**) |
+| pySigma downloads ATT&CK or D3FEND data at run time (unpinned, network) | Tampering | `sigma check` | ATT&CK read from the pinned, checksummed bundle via `mitre_attack.set_url()`; D3FEND validator disabled (**M3**, ADR 0015) |
 | Injection in dataset events (FP/FN samples) steers repair | Tampering | Dataset → repair prompt | Samples truncated (≤ 5, length-capped), quoted as data (M4); held-out scoring the repair loop never sees (M4) |
 | Oversized or endless model output exhausts memory | Denial of service | Ollama responses | Hard response size cap and per-request timeout (**M0**, `FORGE_LLM_MAX_RESPONSE_BYTES`, `FORGE_LLM_TIMEOUT_S`) |
 | Malformed model output flows downstream | Tampering | Ollama responses | Schema validation with `LLMSchemaError` (**M0**) |
@@ -41,7 +44,7 @@ requirements for the milestone that introduces the component.
 | Event field names inject SQL or overwrite bookkeeping columns | Tampering | Loader | Identifiers quoted by `quote_identifier()` (NUL rejected), all values bound as parameters, `_`-prefixed field names rejected (**M1**, issue #9) |
 | Path traversal via manifest paths or ids | Tampering | Manifest | Ids are slugs, paths reject `.`/`..` segments, files are written as `<id>.log`/`.json` inside `FORGE_DATASETS_DIR` (**M1**) |
 | Third-party cross-check tool runs with project credentials | Elevation of privilege | Zircolite | Out-of-tree checkout pinned by commit, own environment, run without a shell on local files only; never part of the package (**M1**, ADR 0009) |
-| Path traversal via model-chosen filenames | Tampering | Emitter | Slugified names, writes confined to the output directory (M5); cache keys are hex-only and validated (**M0**) |
+| Path traversal via model-chosen filenames | Tampering | Emitter | `forge generate` names files from a slug of the title (`[a-z0-9_]`, 80 characters) inside `--out` (**M3**); emitter (M5); cache keys are hex-only and validated (**M0**) |
 | Secrets committed to git | Information disclosure | Contributors | `.env` git-ignored, `.env.example` only, gitleaks in pre-commit and CI (**M0**) |
 | Compromised dependency or CI action | Tampering | Supply chain | `uv.lock` pinning, `pip-audit`, actions pinned by commit SHA, Dependabot (**M0**) |
 | Cache poisoning alters benchmark results | Repudiation / Tampering | `.forge-cache/` | Cache is local and git-ignored; committed benchmark inputs are reviewed; entries are re-validated against schemas on read (**M0**) |

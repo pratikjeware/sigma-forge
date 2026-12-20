@@ -1,0 +1,109 @@
+# Field dictionary for aws/cloudtrail: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: aws, service: cloudtrail}
+description: AWS CloudTrail management and data events.
+sources:
+  - title: "AWS CloudTrail User Guide, CloudTrail record contents"
+    url: https://github.com/awsdocs/aws-cloudtrail-user-guide/blob/master/doc_source/cloudtrail-event-reference-record-contents.md
+    checked: 2026-12-20
+  - title: "AWS CloudTrail User Guide, userIdentity element"
+    url: https://github.com/awsdocs/aws-cloudtrail-user-guide/blob/master/doc_source/cloudtrail-event-reference-user-identity.md
+    checked: 2026-12-20
+  - title: "Fields observed in the 4 CloudTrail datasets of datasets/manifest.yaml"
+    url: https://github.com/pratikjeware/sigma-forge/blob/main/datasets/manifest.yaml
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (1 not in the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - addendum
+  - addendum.*
+  - additionalEventData
+  - additionalEventData.*
+  - apiVersion
+  - awsRegion
+  - edgeDeviceDetails
+  - edgeDeviceDetails.*
+  - errorCode
+  - errorMessage
+  - eventCategory
+  - eventID
+  - eventName
+  - eventSource
+  - eventTime
+  - eventType
+  - eventVersion
+  - insightDetails
+  - insightDetails.*
+  - managementEvent
+  - readOnly
+  - recipientAccountId
+  - requestID
+  - requestParameters
+  - requestParameters.*
+  - resources
+  - resources.*
+  - responseElements
+  - responseElements.*
+  - serviceEventDetails
+  - serviceEventDetails.*
+  - sessionCredentialFromConsole
+  - sharedEventID
+  - sourceIPAddress
+  - tlsDetails
+  - tlsDetails.*
+  - userAgent
+  - userIdentity
+  - userIdentity.accessKeyId
+  - userIdentity.accountId
+  - userIdentity.arn
+  - userIdentity.identityProvider
+  - userIdentity.invokedBy
+  - userIdentity.principalId
+  - userIdentity.sessionContext.attributes.creationDate
+  - userIdentity.sessionContext.attributes.mfaAuthenticated
+  - userIdentity.sessionContext.sessionIssuer.accountId
+  - userIdentity.sessionContext.sessionIssuer.arn
+  - userIdentity.sessionContext.sessionIssuer.principalId
+  - userIdentity.sessionContext.sessionIssuer.type
+  - userIdentity.sessionContext.sessionIssuer.userName
+  - userIdentity.sessionContext.sourceIdentity
+  - userIdentity.sessionContext.webIdFederationData.attributes.*
+  - userIdentity.sessionContext.webIdFederationData.federatedProvider
+  - userIdentity.sourceIdentity
+  - userIdentity.type
+  - userIdentity.userName
+  - vpcEndpointId
+  # Used by SigmaHQ rules but not named by the sources above:
+  - status
+# Service endpoints seen in SigmaHQ AWS rules and the CloudTrail datasets. Not exhaustive: a
+# value outside this list is a warning (a likely typo), never an error.
+known_values:
+  eventSource:
+    - account.amazonaws.com
+    - bedrock.amazonaws.com
+    - cloudtrail.amazonaws.com
+    - config.amazonaws.com
+    - ec2.amazonaws.com
+    - ecs.amazonaws.com
+    - eks.amazonaws.com
+    - elasticache.amazonaws.com
+    - elasticfilesystem.amazonaws.com
+    - elasticloadbalancing.amazonaws.com
+    - glue.amazonaws.com
+    - guardduty.amazonaws.com
+    - iam.amazonaws.com
+    - kms.amazonaws.com
+    - lambda.amazonaws.com
+    - rds.amazonaws.com
+    - route53.amazonaws.com
+    - s3.amazonaws.com
+    - securityhub.amazonaws.com
+    - ses.amazonaws.com
+    - signin.amazonaws.com
+    - ssm.amazonaws.com
+    - sso-directory.amazonaws.com
+    - sso.amazonaws.com
+    - sts.amazonaws.com

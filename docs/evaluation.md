@@ -163,13 +163,76 @@ A full run takes several hours on a 16 GB Apple M5. The settings that shape a re
 (model, threshold, chunking, candidates, seed, `num_ctx`, `think`) are recorded in the
 result file itself.
 
+## Rule generation (M3)
+
+### Tasks
+
+| | |
+|---|---|
+| File | [`bench/generation/tasks.yaml`](https://github.com/pratikjeware/sigma-forge/blob/main/bench/generation/tasks.yaml) |
+| Tasks | 46, one per labelled dataset (same id), so M4 can score each rule on its dataset |
+| Log sources | Windows process creation 28, Windows Security 7, Windows registry set 3, AWS CloudTrail 4, Okta 4 |
+| Content | Current ATT&CK 19.2 technique and tactic, target log source, a one- or two-sentence behaviour statement, observables |
+| Labelling method | Statements drafted from each upstream dataset's name and documentation (what was run, with which tool), with an AI coding assistant, for maintainer review. They never quote the dataset labels or the reference rule |
+| Leak guard | Each dataset's SigmaHQ reference rule is excluded from the retrieved examples for its task |
+| Decision record | [ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md) |
+
+Azure sign-in, GCP audit and Linux auditd have dictionaries but no labelled datasets yet,
+so no tasks.
+
+### Protocol
+
+1. Retrieve `FORGE_EXAMPLES_K` (3) SigmaHQ rules with the task's log source, ranked by
+   similarity to the task statement, excluding the reference rule.
+2. Ask the model (temperature 0, fixed seed) for a `RuleDraft`; render it to YAML.
+3. Run the validator chain ([reference](reference/validators.md)). If any error remains,
+   send the errors back and ask for a corrected draft, at most `FORGE_MAX_REPAIRS` (3)
+   times.
+4. A task passes when its final rule has no error. Warnings do not count.
+
+### Metrics
+
+- **Static pass rate** (acceptance metric, bar 0.85): share of tasks whose final rule
+  passes. **Single-shot pass rate**: the same for the first draft, so the repair gain is
+  the difference.
+- **Field hallucination rate**: share of tasks whose first draft uses at least one field
+  outside the log source's dictionary (`fields.unknown`).
+- **Mean repairs**, **unusable answers** (model output not matching the schema, or a
+  generation Ollama aborted) and the count of each error code, first and final.
+
+The tag checks require the task's technique and tactic, so a rule that detects the
+behaviour but is tagged with another technique fails. Static validation says the rule
+is well formed and uses real fields; whether it fires on the attack data is M4's
+dynamic score.
+
+### Results
+
+The run needs a local model and the SigmaHQ index, so it is made on the maintainer's
+machine. Until its result file is committed under `bench/results/`, M3's acceptance is
+pending; see the [M3 report](milestones/M3.md).
+
+### Reproducing the M3 numbers
+
+```bash
+scripts/toolchain_smoke.sh                       # vendor/sigma at the pinned commit
+uv run forge attack download
+ollama pull nomic-embed-text && uv run forge sigma index
+uv run forge bench generation --model qwen2.5:7b-instruct
+# later, from the LLM cache only, checked against bench/results/:
+uv run forge bench generation --model qwen2.5:7b-instruct --cached
+```
+
+The settings that shape the result (model, embedding model, ATT&CK release, a SHA-256 of
+the SigmaHQ corpus, examples, repairs, temperature, seed, `num_ctx`, `think`) are
+recorded in the result file.
+
 ## Metrics
 
 | Metric | Definition |
 |---|---|
 | Extraction F1 | Micro-averaged F1 of extracted against gold technique IDs at technique level (sub-techniques as their parent), over the gold set; exact-ID F1 and macro F1 reported alongside (M2) |
-| Static pass rate | Share of rules passing `sigma check`, the field validator and the tag validator |
-| Field hallucination rate | Share of rules (before repair) referencing at least one field not in the logsource's dictionary |
+| Static pass rate | Share of rules with no error from the validator chain (`sigma check`, field dictionary, ATT&CK tags) after repair; single-shot rate reported alongside (M3) |
+| Field hallucination rate | Share of rules whose first draft (before repair) references at least one field not in the logsource's dictionary (M3) |
 | Dynamic precision / recall | Event-level, measured on the held-out split only |
 | Zero-hit rate | Share of rules with 0 true positives on matching attack data |
 | Noise score | False positives per 10,000 benign events |
@@ -180,7 +243,7 @@ result file itself.
 
 - Evaluation LLM calls use temperature 0 and a fixed seed (`FORGE_SEED`).
 - Responses are cached by (model, request hash); `forge bench extraction --cached` (M2)
-  answers only from the cache and must reproduce the committed `bench/results/` file
+  and `forge bench generation --cached` (M3) answer only from the cache and must reproduce the committed `bench/results/` file
   exactly (the full `forge bench --cached` arrives with M6).
 - The held-out split is never shown to the repair loop, and a test asserts it (M4).
 

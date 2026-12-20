@@ -235,6 +235,158 @@ $ FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b --
 [ok] reproduced bench/results/m2-extraction-llama3.1-8b.json
 ```
 
+## `forge sigma index`
+
+Embeds the SigmaHQ rules in `FORGE_SIGMA_RULES_DIR` (title, description, log source
+and detection block of each active rule) with `FORGE_EMBED_MODEL` and saves the exact
+vector index to `FORGE_SIGMA_INDEX`. The generator retrieves its few-shot examples from
+it, filtered to the target log source at query time
+([ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)). Deprecated and
+unsupported rules, duplicate rule IDs and files over 256 KiB are skipped. Run it again
+after updating `vendor/sigma` or changing the embedding model; the generator refuses a
+stale index. Needs a running Ollama with the embedding model pulled.
+
+```console
+$ uv run forge sigma index
+[ok] indexed 3163 SigmaHQ rules into .forge-cache/sigma/sigma-index.npz
+```
+
+## `forge fields list`
+
+Lists the field dictionaries in `FORGE_FIELD_DICTIONARIES_DIR`: one per Sigma log
+source the generator can write rules for ([ADR 0014](decisions/0014-field-dictionaries.md)).
+Every field, with its source, is on the
+[field dictionary reference](reference/field-dictionaries.md).
+
+```console
+$ uv run forge fields list
+aws_cloudtrail             aws/cloudtrail               59 fields, 4 sources
+azure_signinlogs           azure/signinlogs            109 fields, 2 sources
+gcp_audit                  gcp/gcp.audit                57 fields, 3 sources
+linux_auditd               linux/auditd                241 fields, 2 sources
+okta                       okta/okta                    66 fields, 3 sources
+windows_process_creation   windows/process_creation     28 fields, 2 sources
+windows_registry_set       windows/registry_set         12 fields, 2 sources
+windows_security           windows/security            127 fields, 2 sources
+```
+
+## `forge fields reference`
+
+Prints the field dictionary reference page (Markdown) to stdout. The committed page
+`docs/reference/field-dictionaries.md` is this output; a unit test fails when the two
+differ, so regenerate it after editing a dictionary:
+
+```bash
+uv run forge fields reference > docs/reference/field-dictionaries.md
+```
+
+## `forge fields suggest`
+
+Helps curate a dictionary: lists the fields that SigmaHQ rules for the dictionary's log
+source use (with the number of rules) and, with `--table`, the event store columns of
+that table, when they are not in the dictionary. Review each name against the
+documentation before adding it; nothing is added automatically. No output means
+nothing is missing.
+
+| Argument / option | Effect |
+|---|---|
+| `NAME` | Dictionary name, e.g. `aws_cloudtrail` |
+| `--table TABLE` | Also compare with the columns of this event store table (needs `forge datasets load`) |
+
+```console
+$ uv run forge fields suggest windows_security --table windows_security
+observed Correlation_ActivityID
+observed EventRecordID
+observed Execution_ProcessID
+...
+```
+
+These three are EVTX record metadata the loader keeps as columns; they are left out
+of the dictionary on purpose, because a detection should not match on them.
+
+## `forge validate`
+
+Runs the static validator chain on Sigma rule files: `sigma check` (pySigma parsing
+and its validators, offline, against the pinned ATT&CK release,
+[ADR 0015](decisions/0015-sigma-check-offline.md)), the field dictionary of the rule's
+log source, the ATT&CK tag checks and the IOC-only lint. Exits 1 if any rule has an
+error; warnings are printed but do not fail. Every finding code is listed on the
+[validator reference](reference/validators.md).
+
+| Argument / option | Effect |
+|---|---|
+| `RULES...` | Rule files (each at most 64 KiB) |
+| `--technique ID` | Require this technique tag (with `--tactic`) |
+| `--tactic NAME` | Require this tactic tag, ATT&CK short name (with `--technique`) |
+
+The tag checks are deliberately stricter than SigmaHQ's own conventions, because they
+judge generated rules: a SigmaHQ rule with a `car.` tag or a tactic that is not one of
+its technique's tactics fails them.
+
+```console
+$ uv run forge validate vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml --technique T1033 --tactic discovery
+[--] vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+     error: tags.tactic-mismatch: Tag attack.privilege-escalation is not a tactic of the tagged techniques (T1033); their tactics are discovery.
+```
+
+## `forge generate`
+
+Generates one Sigma rule per TTP in a JSON file written by `forge extract --json`.
+For each TTP the model gets the target log source's field dictionary, the
+`FORGE_EXAMPLES_K` most similar SigmaHQ rules for that log source and the TTP's
+description, and answers with a `RuleDraft` JSON object
+([ADR 0016](decisions/0016-rule-draft-schema.md)). The code renders it to YAML, filling
+in `id` (UUID4), `date`, `author` (`FORGE_RULE_AUTHOR`) and `status: experimental`,
+then runs the validator chain. If any error remains, the errors go back to the model,
+up to `FORGE_MAX_REPAIRS` times. Only rules that pass are written, as
+`<out>/<technique>_<title>.yml`. TTPs whose suggested log source has no dictionary are
+skipped. Exits 1 if any rule failed. Needs `forge attack download`, `forge sigma index`
+and a running Ollama.
+
+| Argument / option | Effect |
+|---|---|
+| `TTPS_FILE` | TTP JSON (one object or a list, at most 1 MiB) |
+| `--out DIR` | Output directory; default `generated` |
+| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+
+```console
+$ uv run forge extract report.pdf --json > ttps.json
+$ uv run forge generate ttps.json --out rules/
+[ok] T1059.001  windows/process_creation   repairs=0 first draft passed
+[ok] T1033      windows/process_creation   repairs=1 first draft failed
+[skip] T1566.001: no field dictionary for log source {'category': 'email'}
+2 of 2 rules passed validation; written to rules
+```
+
+## `forge bench generation`
+
+Scores generation against `FORGE_GENERATION_TASKS`: 46 tasks, one per labelled dataset,
+each naming the technique, tactic, log source and a hand-written description of
+the behaviour. Each dataset's reference SigmaHQ rule is excluded from the retrieved
+examples, so the model cannot copy the answer. The protocol and metrics are in
+[Evaluation](evaluation.md#rule-generation-m3).
+
+| Option | Effect |
+|---|---|
+| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--only ID` | Run only this task (repeatable) |
+| `--out PATH` | Result file; defaults to `bench/results/m3-generation-<model>.json` |
+| `--rules-out DIR` | Also write each passing rule to this directory |
+| `--cached` | Answer only from the LLM cache (a miss is an error) and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
+
+```console
+$ uv run forge bench generation --model qwen2.5:7b-instruct --rules-out bench/rules/m3
+[ok] t1033_whoami_priv_whoami_priv_sysmon               windows/process_creation   first=pass repairs=0 errors=-
+...
+static pass rate 0.913 (42/46); single-shot 0.652; field hallucination 0.022; mean repairs 0.54; unusable answers 0
+M3 acceptance (static pass rate >= 0.85): meets the bar
+results written to bench/results/m3-generation-qwen2.5-7b-instruct.json
+```
+
+The numbers above only show the output format; the measured results are in the
+[README](https://github.com/pratikjeware/sigma-forge#results) and
+[Evaluation](evaluation.md#rule-generation-m3).
+
 ## Executor cross-check (developer script)
 
 `scripts/zircolite_crosscheck.py` runs the 20 pairs in `datasets/crosscheck.yaml`

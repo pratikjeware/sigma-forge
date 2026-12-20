@@ -19,3 +19,7 @@ editing it.
 | [0011](0011-attack-stix-data.md) | ATT&CK from the pinned STIX bundle, with revocation and tactic aliases | Accepted |
 | [0012](0012-vector-index-and-chunking.md) | A numpy vector index instead of Chroma, and estimated-token chunking | Accepted |
 | [0013](0013-two-step-ttp-extraction.md) | Two-step TTP extraction and the extraction evaluation protocol | Accepted |
+| [0014](0014-field-dictionaries.md) | Field dictionaries: sources, matching and an eighth log source | Accepted |
+| [0015](0015-sigma-check-offline.md) | `sigma check` in process, offline, on the pinned ATT&CK release | Accepted |
+| [0016](0016-rule-draft-schema.md) | The model fills a structured rule draft; code writes the YAML | Accepted |
+| [0017](0017-sigmahq-examples-and-repair-loop.md) | SigmaHQ examples by log source, leak guard, and the repair loop in plain Python | Accepted |

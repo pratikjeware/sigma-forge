@@ -11,13 +11,15 @@ uv sync                       # all dependency groups from uv.lock
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M2)
+## Repository layout (M3)
 
 ```text
 forge/                 package (see Architecture for the module map)
   cli.py               Typer CLI entry point (`forge`)
   cli_datasets.py      `forge datasets ...` and `forge execute`
   cli_extract.py       `forge attack ...`, `forge extract` and `forge bench extraction`
+  cli_generate.py      `forge sigma index`, `forge fields ...`, `forge validate`, `forge generate`
+                       and `forge bench generation`
   models.py            TTP, Observable, LogSource and the raw LLM answer shapes
   cli_support.py       exit codes, settings loading, error reporting for commands
   config.py            typed settings
@@ -29,11 +31,19 @@ forge/                 package (see Architecture for the module map)
   execute/             parsers, SQLite event store, pySigma executor, evaluation
   ingest/              bounded fetch, HTML/PDF/Markdown conversion, section filter, chunking
   attack/              ATT&CK STIX catalogue, pinned bundle download, technique validators
-  rag/                 numpy vector index and the ATT&CK technique retriever
+  rag/                 numpy vector index, the ATT&CK technique retriever and the SigmaHQ
+                       example corpus and retriever
   extract/             two-step TTP extractor and its prompt templates (prompts/*.md)
-  bench/               gold sets, snapshot fetching, metrics, extraction benchmark
+  fields/              field dictionary model, loader, curation helpers, reference page
+  validate/            static validator chain: sigma check, fields, ATT&CK tags, IOC lint
+  generate/            RuleDraft schema and YAML rendering, generator with the repair loop,
+                       prompt templates (prompts/*.md)
+  bench/               gold sets, snapshot fetching, metrics, extraction and generation
+                       benchmarks
 bench/
   gold/ttps.yaml       15 reports with their authors' ATT&CK technique IDs (dev/test split)
+  generation/tasks.yaml  46 rule generation tasks, one per labelled dataset
+field_dictionaries/    one YAML file per supported Sigma log source, with its sources
   results/             committed benchmark results (JSON), one file per model
 datasets/
   manifest.yaml        the 46 labelled datasets (data itself is never committed)
@@ -43,6 +53,8 @@ datasets/
 tests/
   factories.py         synthetic events, manifest entries and rules for tests
   attack_factories.py  synthetic ATT&CK STIX bundle, catalogue and a minimal PDF builder
+  rule_factories.py    Sigma rule YAML builders for the validator tests
+  generation_factories.py  scripted chat client, RuleDraft and TTP builders
   unit/                fast tests, all I/O mocked
   integration/         real sigma-cli and the cached-LLM path, still offline
   fixtures/            project-authored Sigma rules and a synthetic HTML advisory
@@ -50,7 +62,8 @@ scripts/
   toolchain_smoke.sh   converts pinned SigmaHQ rules with sigma-cli (and checks them out)
   zircolite_crosscheck.py  executor vs Zircolite on the cross-check pairs
 vendor/                git-ignored checkouts (SigmaHQ, Zircolite)
-.forge-cache/          git-ignored: LLM cache, ATT&CK bundle and index, report snapshots
+.forge-cache/          git-ignored: LLM cache, ATT&CK bundle and index, SigmaHQ index,
+                       pySigma cache, report snapshots
 docs/                  this site (MkDocs Material)
 ```
 
@@ -127,6 +140,51 @@ placeholders in one pass. Any prompt change changes every cache key, so:
 2. Never look at `test` reports' outputs while tuning; run the whole set once at the end.
 3. Commit the new `bench/results/*.json` with the prompt change and update the tables in
    [Evaluation](evaluation.md) and the README.
+
+## Adding or curating a field dictionary
+
+A dictionary is `field_dictionaries/<name>.yaml` (format and matching rules:
+[ADR 0014](decisions/0014-field-dictionaries.md)). To add a log source:
+
+1. Copy an existing file and set `logsource` to the Sigma `product` / `category` /
+   `service` the rules use. Only one dictionary per log source is accepted.
+2. List the fields from the vendor's documentation and record each document under
+   `sources:` with its URL and the date you checked it. Use `prefix.*` only for JSON
+   objects whose keys depend on the event.
+3. Run `uv run forge fields suggest <name> [--table <table>]` and add the SigmaHQ fields
+   and dataset columns that are real event fields, below the
+   `# Used by SigmaHQ rules but not named by the sources above:` comment.
+4. Regenerate the reference page:
+   `uv run forge fields reference > docs/reference/field-dictionaries.md`.
+5. Check that the SigmaHQ rules for that log source still pass:
+   `uv run forge validate vendor/sigma/rules/<path>/*.yml` and look only at `fields.*`
+   findings (the tag checks are stricter than SigmaHQ on purpose).
+
+Never add a field because a model invented it: the dictionary is what keeps generated
+rules honest.
+
+## Changing the generation prompts
+
+The templates are `forge/generate/prompts/generate_system.md`, `generate_user.md` and
+`repair_user.md`, filled by the same `fill()` as the extraction prompts. The model never
+writes YAML: change the `RuleDraft` schema ([ADR 0016](decisions/0016-rule-draft-schema.md))
+rather than asking for a new YAML construct in a prompt. Any prompt change changes every
+cache key, so re-run `uv run forge bench generation --model <tag>`, commit the new
+`bench/results/m3-generation-*.json` with the prompt change and update the numbers in
+[Evaluation](evaluation.md#rule-generation-m3) and the README. Keep the untrusted-data
+note in the system prompt: TTP descriptions come from reports.
+
+## Adding a validator check
+
+1. Put the check in `forge/validate/<topic>.py` as a pure function returning a list of
+   `Finding`s, with a new code `<topic>.<name>`. Write the message for the model: say
+   what is wrong and how to fix it.
+2. Call it from `RuleValidator.validate` in `forge/validate/chain.py`.
+3. Add a positive, a negative and an edge-case test in `tests/unit/test_validate.py`.
+4. Document the code on the [validator reference](reference/validators.md); a test fails
+   if it is missing.
+5. Errors block emission and are fed back to the model, so think about false positives
+   on real SigmaHQ rules before making a check an error rather than a warning.
 
 ## Adding a gold report
 

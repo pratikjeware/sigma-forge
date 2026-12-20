@@ -1,0 +1,75 @@
+# Field dictionary for gcp/gcp.audit: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: gcp, service: gcp.audit}
+description: Google Cloud audit logs (LogEntry with an AuditLog protoPayload).
+sources:
+  - title: "Cloud Logging LogEntry reference"
+    url: https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry
+    checked: 2026-12-20
+  - title: "Cloud Audit Logs AuditLog reference"
+    url: https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (7 not in the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - httpRequest.*
+  - insertId
+  - labels.*
+  - logName
+  - operation.first
+  - operation.id
+  - operation.last
+  - operation.producer
+  - "protoPayload.@type"
+  - protoPayload.authenticationInfo.authoritySelector
+  - protoPayload.authenticationInfo.oauthInfo.*
+  - protoPayload.authenticationInfo.principalEmail
+  - protoPayload.authenticationInfo.principalSubject
+  - protoPayload.authenticationInfo.serviceAccountDelegationInfo
+  - protoPayload.authenticationInfo.serviceAccountKeyName
+  - protoPayload.authenticationInfo.serviceDelegationHistory.*
+  - protoPayload.authenticationInfo.thirdPartyPrincipal.*
+  - protoPayload.authorizationInfo.granted
+  - protoPayload.authorizationInfo.permission
+  - protoPayload.authorizationInfo.permissionType
+  - protoPayload.authorizationInfo.resource
+  - protoPayload.authorizationInfo.resourceAttributes.*
+  - protoPayload.metadata.*
+  - protoPayload.methodName
+  - protoPayload.numResponseItems
+  - protoPayload.policyViolationInfo.*
+  - protoPayload.request.*
+  - protoPayload.requestMetadata.callerIp
+  - protoPayload.requestMetadata.callerNetwork
+  - protoPayload.requestMetadata.callerSuppliedUserAgent
+  - protoPayload.requestMetadata.destinationAttributes.*
+  - protoPayload.requestMetadata.requestAttributes.*
+  - protoPayload.resourceLocation.*
+  - protoPayload.resourceName
+  - protoPayload.resourceOriginalState.*
+  - protoPayload.response.*
+  - protoPayload.serviceData.*
+  - protoPayload.serviceName
+  - protoPayload.status.code
+  - protoPayload.status.details
+  - protoPayload.status.message
+  - receiveTimestamp
+  - resource.labels.*
+  - resource.type
+  - severity
+  - sourceLocation.*
+  - spanId
+  - timestamp
+  - trace
+  - traceSampled
+  # Used by SigmaHQ rules but not named by the sources above:
+  - data.protoPayload.authorizationInfo.granted
+  - data.protoPayload.authorizationInfo.permission
+  - data.protoPayload.logName
+  - data.protoPayload.methodName
+  - data.protoPayload.resource.type
+  - data.protoPayload.serviceName
+  - gcp.audit.method_name

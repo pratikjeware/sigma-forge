@@ -18,6 +18,7 @@ import typer
 from forge import __version__
 from forge.cli_datasets import datasets_app, execute
 from forge.cli_extract import attack_app, bench_app, extract
+from forge.cli_generate import bench_generation, fields_app, generate, sigma_app, validate
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
 from forge.config import Settings
 from forge.errors import ForgeError
@@ -39,6 +40,11 @@ app.command()(execute)
 app.add_typer(attack_app, name="attack")
 app.add_typer(bench_app, name="bench")
 app.command()(extract)
+app.add_typer(sigma_app, name="sigma")
+app.add_typer(fields_app, name="fields")
+app.command()(validate)
+app.command()(generate)
+bench_app.command("generation")(bench_generation)
 
 
 def _http(settings: Settings) -> httpx.Client:

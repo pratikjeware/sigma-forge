@@ -57,15 +57,29 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 - [ ] Revisit the trafilatura import-time warning filter when urllib3 or trafilatura
       changes (issue #13).
 
-## M3 — Rule generation & static validation
+## M3 — Rule generation & static validation (see the [M3 report](milestones/M3.md))
 
-- [ ] SigmaHQ RAG index filtered by logsource.
-- [ ] Field dictionaries for 7 logsources.
-- [ ] Generator → `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id`, `date`, `author`, `status`.
-- [ ] Validator chain: `sigma check`, fields, tags, IOC-only lint.
-- [ ] Static repair loop (≤ 3 iterations).
-- [ ] promptfoo regression suite for prompts.
-- Acceptance: ≥ 85% of generated rules pass static validation after repair.
+- [x] SigmaHQ RAG index filtered by logsource (exact numpy index; each benchmark task's
+      reference rule is excluded from its examples).
+- [x] Field dictionaries for 7 logsources, plus Windows `registry_set` for three labelled
+      datasets ([ADR 0014](decisions/0014-field-dictionaries.md)).
+- [x] Generator → `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id`, `date`, `author`, `status` ([ADR 0016](decisions/0016-rule-draft-schema.md)).
+- [x] Validator chain: `sigma check` (offline, [ADR 0015](decisions/0015-sigma-check-offline.md)), fields, tags, IOC-only lint.
+- [x] Static repair loop (≤ 3 iterations, [ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)).
+- [ ] Acceptance: ≥ 85% of generated rules pass static validation after repair. Needs the
+      `forge bench generation` run with a local model (see the M3 report).
+
+The promptfoo regression suite was listed here, but the README plan puts it in M6 with
+the other benchmark work; it moved there.
+
+### Carried over from M3
+
+- [ ] Decide LangGraph orchestration when M4 adds the executor and scorer nodes
+      ([ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)).
+- [ ] Generation tasks from extracted TTPs of real reports (M3 uses one hand-written
+      task per labelled dataset, so M4 can score each rule on its dataset).
+- [ ] Field dictionaries for more log sources (macOS, M365, Windows network and file
+      events) as datasets for them are added.
 
 ## M4 — Dynamic testing, scoring & repair
 
@@ -90,6 +104,7 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 - [ ] Experiments: models, RAG variants, repair variants.
 - [ ] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
 - [ ] Charts committed to `bench/results/`.
+- [ ] promptfoo regression suite for the extraction and generation prompts (moved from M3).
 - Acceptance: results table and charts in the README.
 
 ## M7 — UI, docs & publication
