@@ -52,7 +52,7 @@ flowchart LR
 | `forge.convert` | Conversion to Splunk SPL, Elastic Lucene and ES\|QL in process (`targets`) and to KQL through the isolated pySigma 1.x sidecar (`kusto`), pipelines chosen by log source ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)) | M5 ✔ |
 | `forge.pipeline` | One TTP to an emittable record: dictionary, dataset lookup, generation with dev-split repair, held-out score, conversions, test events. Not a graph framework: stages are plain Python ([ADR 0019](decisions/0019-plain-python-orchestration.md)) | M5 ✔ |
 | `forge.output` | Rule and run records (`record`, the README's `RuleArtifact`), test events from the event store (`samples`), Markdown reports and the score table (`report`), the file layout (`emit`) and the git/gh pull request workflow (`pr`) ([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)) | M5 ✔ |
-| `forge.flow` | The `forge run` flow as observable steps (`run_report`, `pull_request`), shared by the CLI and the web UI ([ADR 0024](decisions/0024-streamlit-web-ui.md)) | M7 ✔ |
+| `forge.flow` | The `forge run` flow as observable steps (`run_report`, `pull_request`), shared by the CLI and the web UI ([ADR 0025](decisions/0025-streamlit-web-ui.md)) | M7 ✔ |
 | `forge.ui`, `forge.cli_ui` | Streamlit web UI: layout (`app`), view functions such as attempt diffs, score rows and the zip bundle (`views`); `forge ui` serves it on 127.0.0.1 only | M7 ✔ |
 | `forge.proc` | The one place that starts programs (git, gh, the KQL sidecar): absolute paths, argument lists, no shell, timeouts, bounded output | M5 ✔ |
 

@@ -1,4 +1,4 @@
-"""The Sigma Forge web UI (M7, ADR 0024): run a report and inspect what the pipeline did.
+"""The Sigma Forge web UI (M7, ADR 0025): run a report and inspect what the pipeline did.
 
 Start it with ``forge ui``, which serves this script on ``127.0.0.1`` only. Two pages:
 

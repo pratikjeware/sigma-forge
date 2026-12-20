@@ -1,4 +1,4 @@
-"""What the web UI shows, computed without Streamlit (M7, ADR 0024).
+"""What the web UI shows, computed without Streamlit (M7, ADR 0025).
 
 The Streamlit script (:mod:`forge.ui.app`) only lays out what these functions return,
 so everything it displays is unit-tested here: each attempt next to a diff against the

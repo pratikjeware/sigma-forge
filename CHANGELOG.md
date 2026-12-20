@@ -18,18 +18,25 @@ acceptance runs.
   the final rule, every iteration with its findings, dev score and diff, the
   conversions and the test events; it writes the files, offers them as a zip and opens
   the pull request. **Past runs** browses `FORGE_RUNS_DB` read-only
-  ([ADR 0024](docs/decisions/0024-streamlit-web-ui.md)).
+  ([ADR 0025](docs/decisions/0025-streamlit-web-ui.md)).
 - `forge.flow`: `run_report()` with step events and `pull_request()`, shared by
   `forge run` and the UI.
 - `RunStore.open(read_only=True)`, `RunStore.runs()`, `attempts()` and `held_out()`.
 - Optional dependency extra `ui` (Streamlit 1.68), included in the dev group.
-- Docs: ADR 0024, `forge ui` in usage, the UI in architecture and the threat model,
+- Docs: ADR 0025, `forge ui` in usage, the UI in architecture and the threat model,
   README limitations, a draft blog post and CFP abstract, and the
   [M7 report](docs/milestones/M7.md).
 
 ### Changed
 
 - `forge run` delegates to `forge.flow`; its output is unchanged.
+- pySigma findings are written for a reader and the repair turn: `sigma.condition`
+  lists the rule's selections, and issue details use rule syntax
+  (`detection_item='Image|all: a.exe'`) instead of Python reprs
+  ([ADR 0024](docs/decisions/0024-actionable-repair-feedback.md)).
+- The generator stops repairing when a repair returns the draft it was asked to fix,
+  since the next request would be identical. M3 and M4 repair requests change, so
+  those benchmarks need a re-run.
 
 ## [0.7.0] - 2026-12-20
 

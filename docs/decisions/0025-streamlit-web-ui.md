@@ -1,4 +1,4 @@
-# 0024. A local Streamlit UI over the `forge run` flow, bound to loopback
+# 0025. A local Streamlit UI over the `forge run` flow, bound to loopback
 
 - Status: Accepted
 - Date: 2026-12-20

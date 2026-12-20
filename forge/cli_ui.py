@@ -1,4 +1,4 @@
-"""``forge ui``: serve the web UI (M7) on this machine only (ADR 0024).
+"""``forge ui``: serve the web UI (M7) on this machine only (ADR 0025).
 
 The UI can fetch reports, call the model, write files and open pull requests with the
 user's ``gh`` credentials, and Streamlit has no sign-in, so it is bound to the loopback

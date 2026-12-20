@@ -160,7 +160,7 @@ the other benchmark work; it moved there.
 ## M7 — UI, docs & publication (see the [M7 report](milestones/M7.md))
 
 - [x] Streamlit app showing pipeline steps, iteration diffs, scores and conversions,
-      with download and pull request (`forge ui`, [ADR 0024](decisions/0024-streamlit-web-ui.md)).
+      with download and pull request (`forge ui`, [ADR 0025](decisions/0025-streamlit-web-ui.md)).
 - [x] README quickstart and limitations (results block generated with the M6 runs).
 - [ ] Blog post and CFP: drafts in `docs/publication/`; results and submission after the runs.
 - [ ] Acceptance: v1.0.0 release and a demo GIF recorded from a real run.

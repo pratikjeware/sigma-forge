@@ -619,7 +619,7 @@ dataset's SigmaHQ reference rule as an example.
 
 ## `forge ui`
 
-Serves the web UI (M7, [ADR 0024](decisions/0024-streamlit-web-ui.md)) at
+Serves the web UI (M7, [ADR 0025](decisions/0025-streamlit-web-ui.md)) at
 `http://127.0.0.1:<port>` until you press Ctrl+C. It listens on the loopback address
 only; the address is not an option, because the app can call the model, write files
 and open pull requests with your `gh` sign-in and has no sign-in of its own. Needs the

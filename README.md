@@ -483,7 +483,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ### M7 — UI, Docs, Publication (Week 10)
-- [x] Streamlit app: paste URL → watch pipeline steps live → inspect rule, diffs across iterations, scores, conversions → download / open PR. *(`forge ui`, served on 127.0.0.1 only, plus a browser for every recorded run ([ADR 0024](docs/decisions/0024-streamlit-web-ui.md)).)*
+- [x] Streamlit app: paste URL → watch pipeline steps live → inspect rule, diffs across iterations, scores, conversions → download / open PR. *(`forge ui`, served on 127.0.0.1 only, plus a browser for every recorded run ([ADR 0025](docs/decisions/0025-streamlit-web-ui.md)).)*
 - [x] README with architecture, quickstart, benchmark results, limitations. *(The results block fills in when the ablation runs are committed.)*
 - [ ] Blog post: "Can local LLMs write detections that actually fire? An evaluation" + CFP submission. *(Drafted in [docs/publication/](docs/publication/blog-post.md); results and submission wait for the runs.)*
 

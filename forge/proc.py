@@ -14,7 +14,7 @@ call has the same guarantees:
 Callers depend on the :class:`CommandRunner` protocol, so tests inject a fake.
 
 The one long-running program, the web UI server started by ``forge ui``
-(:mod:`forge.cli_ui`, ADR 0024), runs in the foreground until interrupted, so it has no
+(:mod:`forge.cli_ui`, ADR 0025), runs in the foreground until interrupted, so it has no
 timeout and its output goes to the terminal; it is also a fixed argument list with no
 shell (this interpreter, ``-m streamlit`` and the packaged app).
 """
