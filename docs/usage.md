@@ -459,6 +459,82 @@ results written to bench/results/m4-detection-qwen2.5-7b-instruct.json
 The numbers above only show the output format; measured results are in
 [Evaluation](evaluation.md#dynamic-testing-and-repair-m4).
 
+## `forge bench ablation`
+
+Sigma-Bench (M6). Runs the experiment grid of `FORGE_EXPERIMENTS`
+(`bench/experiments.yaml`): every model with every context variant. Each cell is one
+`forge bench detection` run over all generation tasks with the variant's SigmaHQ
+examples (`examples_k`) and field list (`show_fields`), and records, besides the M4
+held-out scores of the single-shot, static-repair and final rules, the static pass
+rate per stage, the field-hallucination rate of first drafts, model calls, generated
+tokens and generation seconds per rule
+([ADR 0022](decisions/0022-sigma-bench-ablation-grid.md)). Each cell is written to
+`FORGE_RESULTS_DIR/m6-<model>-<variant>.json`; every attempt goes to `FORGE_RUNS_DB`.
+
+| Option | Effect |
+|---|---|
+| `--model TAG` | Only this model of the file (repeatable) |
+| `--variant ID` | Only this variant of the file (repeatable) |
+| `--only ID` | Only this task (repeatable); use with `--out-dir`, so a partial run does not replace committed results |
+| `--out-dir DIR` | Where the cell files go; defaults to `FORGE_RESULTS_DIR` |
+| `--cached` | Answer only from the LLM cache and compare each cell with its file instead of writing it; exit 1 if any differs |
+
+```console
+$ uv run forge bench ablation --model llama3.1:8b --variant no-rag
+[ok] llama3.1:8b no-rag t1033_whoami_priv_whoami_priv_sysmon             held-out F1 1.00 / 1.00 / 1.00
+...
+llama3.1:8b no-rag: static pass 0.870, field hallucination 0.304, held-out mean F1 0.512
+results written to bench/results/m6-llama3.1-8b-no-rag.json
+```
+
+The numbers above only show the output format.
+
+## `forge bench report`
+
+Builds the Sigma-Bench summary from the cell files of every model and variant of
+`FORGE_EXPERIMENTS` (all must exist, run with the variants the file describes and over
+the same tasks), adding each model's M2 extraction F1 and the M4 reference baseline when
+their result files exist. Writes `m6-summary.json`, `m6-results.md`,
+`m6-f1-by-stage.svg` and `m6-static-validity.svg` to `FORGE_RESULTS_DIR`, and the table
+into the README between the `sigma-bench` markers.
+
+| Option | Effect |
+|---|---|
+| `--readme PATH` | README that holds the markers; default `README.md` |
+| `--check` | Compare with the existing files instead of writing; exit 1 if any is out of date |
+
+```console
+$ uv run forge bench report --check
+[ok] the summary, table, charts and README.md match the results
+```
+
+## `forge bench --cached`
+
+Reproduces Sigma-Bench: reruns every cell of `FORGE_EXPERIMENTS` from cached model
+answers only (as `forge bench ablation --cached`), then checks the summary, table,
+charts and README block (as `forge bench report --check`). Exits 1 on any difference
+or cache miss. `forge bench` without `--cached` or a subcommand prints help; `--cached`
+before a subcommand is a usage error (exit 2).
+
+## `forge bench prompts`
+
+The gate for the promptfoo prompt suite ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
+`scripts/prompt_suite.sh [model]` runs the suite (`bench/promptfoo/`) against a local
+model and, when every case passes, records it; CI checks that no prompt changed since.
+
+| Option | Effect |
+|---|---|
+| `--record PATH` | Read a promptfoo output file (`promptfoo eval --output`); if every case of the suite passed with one model, write `bench/promptfoo/last-pass.json` with that model and a SHA-256 of every prompt file and of the suite |
+| `--check` | Exit 1 if a prompt file or the suite changed since the recorded run (CI runs this) |
+
+```console
+$ scripts/prompt_suite.sh qwen2.5:7b-instruct
+...
+[ok] 10 cases passed with qwen2.5:7b-instruct
+$ uv run forge bench prompts --check
+[ok] prompts unchanged since the passing run with qwen2.5:7b-instruct
+```
+
 ## `forge convert`
 
 Converts Sigma rules to Splunk SPL, Elastic Lucene, Elastic ES|QL and Microsoft KQL.

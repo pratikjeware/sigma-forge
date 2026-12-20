@@ -27,3 +27,5 @@ editing it.
 | [0019](0019-plain-python-orchestration.md) | Orchestrate the repair loop in plain Python, not LangGraph | Accepted |
 | [0020](0020-kql-sidecar-and-conversion-pipelines.md) | Convert to KQL in an isolated pySigma 1.x sidecar; choose pipelines by log source | Accepted |
 | [0021](0021-output-layout-and-pull-request-workflow.md) | Output layout, test fixtures and the pull request workflow | Accepted |
+| [0022](0022-sigma-bench-ablation-grid.md) | Sigma-Bench: an ablation grid of detection runs, stages as the repair ablation | Accepted |
+| [0023](0023-promptfoo-prompt-regression-suite.md) | promptfoo prompt suite through Python hooks, and a prompt-fingerprint gate in CI | Accepted |

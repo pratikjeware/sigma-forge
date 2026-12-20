@@ -1,7 +1,7 @@
 # Evaluation
 
-Sigma-Bench arrives in M6. This page defines the metrics, describes the labelled
-datasets (M1) and the TTP-extraction gold set (M2), and records how to reproduce every
+This page defines the metrics, describes the labelled
+datasets (M1) and the TTP-extraction gold set (M2), the Sigma-Bench ablations and prompt suite (M6), and records how to reproduce every
 number quoted in the README and the milestone reports.
 
 ## Datasets (M1)
@@ -325,6 +325,81 @@ For example, the mean dev F1 by attempt kind:
 SELECT kind, avg(json_extract(dev_score, '$.f1')) FROM attempts WHERE run_id = 1 GROUP BY kind;
 ```
 
+## Sigma-Bench ablations (M6)
+
+### Design
+
+| | |
+|---|---|
+| Grid | [`bench/experiments.yaml`](https://github.com/pratikjeware/sigma-forge/blob/main/bench/experiments.yaml): 3 models × 3 context variants = 9 cells |
+| Models | `qwen2.5:7b-instruct`, `llama3.1:8b`, `qwen2.5-coder:7b` (the M0 candidates) |
+| Tasks | The 46 generation tasks of M3, scored on the M4 dev / held-out split |
+| Cell | One `forge bench detection` run with the variant's settings (`bench/results/m6-<model>-<variant>.json`) |
+| Decision record | [ADR 0022](decisions/0022-sigma-bench-ablation-grid.md) |
+
+The three experiments of the plan map onto the grid as follows:
+
+1. **Model**: the same variant across models.
+2. **Context (RAG)**: `no-rag` (no SigmaHQ examples, no field list), `examples` (3
+   SigmaHQ examples of the log source, no field list) and `examples-fields` (both; the
+   M3/M4 configuration). The variants without the field list use two prompt files that
+   differ from the default only by that list and the rule about it. The validator checks
+   fields in every variant, so static repair can still correct an unknown field.
+3. **Repair**: every cell scores three rules per task on the held-out half: the first
+   draft (single-shot), where static repair ended (static) and the final rule after
+   dynamic repair. Static repair does not depend on the later dynamic phase, so the
+   static stage is what a run without dynamic repair would produce.
+
+### Metrics per cell
+
+| Metric | Definition |
+|---|---|
+| Static pass rate | Share of tasks with a statically valid rule, per stage (single-shot: the first draft) |
+| Field hallucination | Share of tasks whose first draft uses a field outside the log source's dictionary |
+| Held-out F1 | Median and mean over tasks, per stage, as in M4 (a stage without a valid rule scores 0) |
+| Zero-hit rate | Share of tasks whose final rule matches no held-out malicious event (or that have none) |
+| Gain | Mean held-out F1 of the final rule minus the single-shot rule |
+| Calls, tokens, generation seconds | Per task: model calls; tokens and generation time as reported by Ollama for every call, cached with the answer |
+| Extraction F1 | Per model, from its M2 result file (technique level, held-out reports), when one exists |
+
+Latency is the model's generation time only: prompt processing, validation and
+execution are not counted, and wall-clock time is not recorded because it is not
+reproducible.
+
+### Results
+
+The grid runs on the maintainer's Mac (one to a few hours per cell). Until its cell
+files are committed under `bench/results/`, the README table says so; see the
+[M6 report](milestones/M6.md).
+
+### Reproducing the Sigma-Bench numbers
+
+```bash
+uv run forge datasets download && uv run forge datasets load
+uv run forge attack download && uv run forge sigma index
+uv run forge bench ablation              # every cell; --model/--variant for one at a time
+uv run forge bench report                # summary, table, charts, README block
+# later, from the LLM cache only, checked against bench/results/ and the README:
+uv run forge bench --cached
+```
+
+## Prompt regression suite (M6)
+
+`bench/promptfoo/promptfooconfig.yaml` holds ten fixed cases run with promptfoo 0.128.0
+against a local model ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)):
+
+| Stage | Cases | Passes when |
+|---|---|---|
+| `behaviours` (extraction step 1) | 2 authored excerpts (Windows; AWS and Okta) | Every evidence quote is in the excerpt and every expected keyword is covered |
+| `mapping` (extraction step 2) | 3 behaviours with 4 fixed candidates each | Every expected technique is picked, and nothing outside the candidates |
+| `generation` (first rule draft) | 5 tasks, one per log source, with fixed SigmaHQ examples | The draft renders and passes the whole static validator chain |
+
+The messages are built by the pipeline's own code and the answers graded by its own
+checks (`forge.bench.prompt_suite`), with no retrieval, so results change only with the
+prompts or the model. `scripts/prompt_suite.sh` records a passing run in
+`bench/promptfoo/last-pass.json` with a SHA-256 of every prompt file; CI's
+`forge bench prompts --check` fails when a prompt changed after that run.
+
 ## Metrics
 
 | Metric | Definition |
@@ -343,7 +418,8 @@ SELECT kind, avg(json_extract(dev_score, '$.f1')) FROM attempts WHERE run_id = 1
 - Evaluation LLM calls use temperature 0 and a fixed seed (`FORGE_SEED`).
 - Responses are cached by (model, request hash); `forge bench extraction --cached` (M2)
   and `forge bench generation --cached` (M3) answer only from the cache and must reproduce the committed `bench/results/` file
-  exactly (the full `forge bench --cached` arrives with M6).
+  exactly; `forge bench --cached` (M6) reruns every Sigma-Bench cell from the cache and
+  checks the summary, charts and README table.
 - The held-out split is never shown to the repair loop, and tests assert it with a
   canary placed only in held-out events (M4). `forge bench detection --cached` and
   `forge bench reference --check` reproduce the committed M4 files.

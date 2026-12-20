@@ -82,6 +82,8 @@ nav:
       - decisions/0019-plain-python-orchestration.md
       - decisions/0020-kql-sidecar-and-conversion-pipelines.md
       - decisions/0021-output-layout-and-pull-request-workflow.md
+      - decisions/0022-sigma-bench-ablation-grid.md
+      - decisions/0023-promptfoo-prompt-regression-suite.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md
@@ -92,3 +94,4 @@ nav:
       - milestones/M3.md
       - milestones/M4.md
       - milestones/M5.md
+      - milestones/M6.md

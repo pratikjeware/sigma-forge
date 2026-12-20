@@ -124,14 +124,22 @@ the other benchmark work; it moved there.
       pipeline cannot pick a table) and for non-Windows log sources.
 - [ ] A test runner for the emitted `tests/<id>/*.json` fixtures in a detection repository.
 
-## M6 — Sigma-Bench
+## M6 — Sigma-Bench (see the [M6 report](milestones/M6.md))
 
-- [ ] 30–50 curated public reports with gold TTPs and gold rules.
-- [ ] Experiments: models, RAG variants, repair variants.
-- [ ] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
-- [ ] Charts committed to `bench/results/`.
-- [ ] promptfoo regression suite for the extraction and generation prompts (moved from M3).
-- Acceptance: results table and charts in the README.
+- [ ] 30–50 curated public reports with gold TTPs and gold rules (15 from M2; the
+      expansion needs pinned report snapshots).
+- [x] Experiments: models, RAG variants, repair variants (`forge bench ablation`,
+      [ADR 0022](decisions/0022-sigma-bench-ablation-grid.md)).
+- [x] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
+- [ ] Charts committed to `bench/results/` (drawn by `forge bench report`; committed with the runs).
+- [x] promptfoo regression suite for the extraction and generation prompts (moved from M3),
+      with a CI gate on prompt changes ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
+- [ ] First passing prompt-suite run (`scripts/prompt_suite.sh`) and its `last-pass.json`.
+- [ ] Acceptance: results table and charts in the README. Needs the 9 ablation runs.
+
+### Carried over from M6
+
+- [ ] Latency beyond generation time: cache prompt-processing time with each answer.
 
 ## M7 — UI, docs & publication
 

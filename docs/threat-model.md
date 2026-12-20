@@ -52,6 +52,7 @@ requirements for the milestone that introduces the component.
 | KQL sidecar environment drifts or is tampered with | Tampering | `toolchains/kusto` | Separate hashed `uv.lock`, Dependabot and pip-audit in CI, unmodified released backend; answers parsed as bounded JSON and anything unexpected is an error (**M5**, ADR 0020) |
 | Secrets committed to git | Information disclosure | Contributors | `.env` git-ignored, `.env.example` only, gitleaks in pre-commit and CI (**M0**) |
 | Compromised dependency or CI action | Tampering | Supply chain | `uv.lock` pinning, `pip-audit`, actions pinned by commit SHA, Dependabot (**M0**) |
+| A prompt change merged without being evaluated | Tampering | Prompt templates | The promptfoo suite records a passing run with a SHA-256 of every prompt file; CI fails when a prompt differs from that record (**M6**, ADR 0023). Benchmark tables in the README are generated from result files and checked by `forge bench report --check` |
 | Cache poisoning alters benchmark results | Repudiation / Tampering | `.forge-cache/` | Cache is local and git-ignored; committed benchmark inputs are reviewed; entries are re-validated against schemas on read (**M0**) |
 | Ollama exposed to the network | Information disclosure | Ollama API | Default URL is loopback `127.0.0.1:11434`; docs warn against `OLLAMA_HOST=0.0.0.0` (**M0**) |
 

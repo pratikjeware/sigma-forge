@@ -12,7 +12,7 @@ uv sync --project toolchains/kusto --locked   # KQL sidecar, needed by its integ
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M5)
+## Repository layout (M6)
 
 ```text
 forge/                 package (see Architecture for the module map)
@@ -23,6 +23,7 @@ forge/                 package (see Architecture for the module map)
                        and `forge bench generation`
   cli_detection.py     `forge score`, `forge bench reference` and `forge bench detection`
   cli_run.py           `forge convert` and `forge run`
+  cli_bench.py         `forge bench ablation|report|prompts` and `forge bench --cached` (M6)
   pipeline.py          one TTP to an emittable rule record (M5)
   proc.py              the one place that runs programs (git, gh, the KQL sidecar)
   convert/             SPL / Lucene / ES|QL conversion and the KQL sidecar client
@@ -50,15 +51,19 @@ forge/                 package (see Architecture for the module map)
   generate/            RuleDraft schema and YAML rendering, generator with the static and
                        dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
   bench/               gold sets, snapshot fetching, metrics, extraction, generation and
-                       detection benchmarks
+                       detection benchmarks, the Sigma-Bench ablation grid, summary and
+                       charts, and the promptfoo prompt suite (M6)
 toolchains/
   kusto/               isolated pySigma 1.x environment for KQL (pyproject, uv.lock,
                        kql_convert.py; ADR 0020)
 bench/
   gold/ttps.yaml       15 reports with their authors' ATT&CK technique IDs (dev/test split)
   generation/tasks.yaml  46 rule generation tasks, one per labelled dataset
+  experiments.yaml     the Sigma-Bench grid: models x context variants (M6)
+  promptfoo/           prompt regression suite: promptfooconfig.yaml, hooks.py and
+                       last-pass.json, the record of the last passing run (M6)
+  results/             committed benchmark results (JSON) and Sigma-Bench charts (SVG)
 field_dictionaries/    one YAML file per supported Sigma log source, with its sources
-  results/             committed benchmark results (JSON), one file per model
 datasets/
   manifest.yaml        the 46 labelled datasets (data itself is never committed)
   crosscheck.yaml      dataset ids used for the Zircolite cross-check
@@ -77,6 +82,7 @@ tests/
 scripts/
   toolchain_smoke.sh   converts pinned SigmaHQ rules with sigma-cli (and checks them out)
   zircolite_crosscheck.py  executor vs Zircolite on the cross-check pairs
+  prompt_suite.sh      runs the promptfoo suite with a local model and records a pass
 vendor/                git-ignored checkouts (SigmaHQ, Zircolite)
 .forge-cache/          git-ignored: LLM cache, ATT&CK bundle and index, SigmaHQ index,
                        pySigma cache, report snapshots
@@ -101,6 +107,7 @@ before pushing:
 | Secrets | `gitleaks git .` (also a pre-commit hook) |
 | Docs | `uv run mkdocs build --strict` |
 | Sigma toolchain | `scripts/toolchain_smoke.sh` |
+| Prompt suite gate | `uv run forge bench prompts --check` (fails if a prompt changed since the last passing `scripts/prompt_suite.sh` run) |
 | Datasets and executor cross-check | `uv run forge datasets download && uv run forge datasets load && uv run forge datasets verify && uv run python scripts/zircolite_crosscheck.py` (setup in [Evaluation](evaluation.md#reproducing-the-m1-numbers)) |
 
 `uv run pre-commit run -a` runs format, lint, YAML lint, mypy, deptry and gitleaks in one go.
@@ -156,6 +163,7 @@ placeholders in one pass. Any prompt change changes every cache key, so:
 2. Never look at `test` reports' outputs while tuning; run the whole set once at the end.
 3. Commit the new `bench/results/*.json` with the prompt change and update the tables in
    [Evaluation](evaluation.md) and the README.
+4. Run the prompt suite (see below) and commit `bench/promptfoo/last-pass.json`.
 
 ## Adding or curating a field dictionary
 
@@ -192,7 +200,36 @@ templates also re-run `forge bench detection`, whose first drafts share those ca
 keys. Keep the untrusted-data notes: TTP descriptions come from reports, and the
 dynamic repair samples are dataset events. Never pass a held-out scorer to the
 generator; `tests/unit/test_dynamic_repair.py` and `tests/unit/test_cli_detection.py`
-fail if held-out events reach a prompt.
+fail if held-out events reach a prompt. `generate_system_no_fields.md` and
+`generate_user_no_fields.md` are the Sigma-Bench variant without the field list: make the
+same change there, except for the field-list lines (`test_messages_without_field_list`
+checks they differ by nothing else).
+
+## Running the prompt suite
+
+Every prompt change needs a passing run of the promptfoo suite
+([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)); CI's
+`forge bench prompts --check` fails until `bench/promptfoo/last-pass.json` matches the
+prompts again.
+
+1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the model,
+   `uv run forge attack download` and `scripts/toolchain_smoke.sh` (SigmaHQ checkout).
+2. `scripts/prompt_suite.sh qwen2.5:7b-instruct` runs the ten cases with promptfoo
+   0.128.0 and, if all pass, writes `bench/promptfoo/last-pass.json`. A failing case
+   stops the script; `npx promptfoo@0.128.0 view` shows the answers and reasons.
+3. Commit `last-pass.json` with the prompt change.
+
+To add a case, add a test to `bench/promptfoo/promptfooconfig.yaml` with a single
+`case` variable (`stage: behaviours | mapping | generation`, fields as in
+`forge.bench.prompt_suite`); the suite file is part of the fingerprint, so re-run it.
+
+## Adding a Sigma-Bench model or variant
+
+Edit `bench/experiments.yaml` (models are Ollama tags; a variant sets `examples_k` and
+`show_fields`), run `uv run forge bench ablation --model <tag>` (or `--variant <id>`)
+for the new cells, then `uv run forge bench report` and commit the new
+`bench/results/m6-*` files and the README. At most three models fit the charts'
+colour-blind-safe palette ([ADR 0022](decisions/0022-sigma-bench-ablation-grid.md)).
 
 ## Adding a validator check
 
