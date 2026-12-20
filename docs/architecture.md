@@ -13,7 +13,7 @@ flowchart LR
     V -- ok --> E[Executor<br/>pySigma SQLite / Zircolite]
     E --> S[Scorer<br/>TP / FP / FN on the dev split]
     S -- below threshold, ≤ 3 --> P
-    S -- ok --> C[Converter<br/>SPL · Lucene · KQL]
+    S -- ok --> C[Converter<br/>SPL · Lucene · ES|QL · KQL]
     C --> O[Emitter<br/>files · branch · PR]
     KB[(ATT&CK STIX)] -.RAG.-> X
     SQ[(SigmaHQ rules)] -.RAG.-> G
@@ -30,7 +30,7 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_detection`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), `score`, `bench reference` and `bench detection` (M4), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔, M4 ✔ (grows each milestone) |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_detection`, `forge.cli_run`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), `score`, `bench reference` and `bench detection` (M4), `convert` and `run` (`cli_run`, M5), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔, M4 ✔, M5 ✔ |
 | `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
 | `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
 | `forge.ingest` | Bounded fetching (`fetch`), HTML/PDF/Markdown to text (`convert`, trafilatura and pypdfium2), behaviour-section filter (`sections`), estimated-token chunking (`chunk`) | M2 ✔ |
@@ -38,7 +38,7 @@ flowchart LR
 | `forge.rag` | Exact numpy vector index (`vector_index`, with an ID filter), the ATT&CK technique retriever (`attack_index`) and the SigmaHQ rule corpus, index and log-source-filtered example retriever (`sigma_index`) | M2 ✔, M3 ✔ |
 | `forge.extract` | Two-step TTP extractor (behaviours, then per-behaviour mapping) and its prompts | M2 ✔ |
 | `forge.bench` | Gold sets, snapshot fetching, metrics, the extraction benchmark (M2), the generation benchmark (`generation`, M3) and the held-out detection benchmark and reference baseline (`detection`, M4) | M2 ✔, M3 ✔, M4 ✔ (grows in M6) |
-| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); the README's `TestResults` is `forge.score.Score` (M4); `RuleArtifact` comes with the emitter (M5) | M2 ✔, M5 |
+| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); the README's `TestResults` is `forge.score.Score` (M4); the README's `RuleArtifact` is `forge.output.record.RuleRecord` (M5) | M2 ✔, M5 ✔ |
 | `forge.fields` | Field dictionaries (`dictionary`), curation helpers (`suggest`) and the generated reference page (`reference`) | M3 ✔ |
 | `forge.validate` | Validator chain (`chain`): `sigma check` in process and offline (`schema`), field dictionary (`fields`), ATT&CK tags (`attack_tags`), IOC-only lint (`ioc`) | M3 ✔ |
 | `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator with its static and dynamic repair loop and final-rule selection (`generator`), the dynamic repair criteria and prompt (`dynamic`) and the prompt templates | M3 ✔, M4 ✔ |
@@ -49,9 +49,10 @@ flowchart LR
 | `forge.execute.split` | Dev/held-out split of every dataset by event time, per label ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)) | M4 ✔ |
 | `forge.score` | Event-level scoring of a rule on one dataset split: TP, FP, FN, precision, recall, F1, zero-hit, noise, rendered FN/FP samples; the scorer is bound to one split when built | M4 ✔ |
 | `forge.runs` | Append-only SQLite record of benchmark runs, every attempt and the held-out scores | M4 ✔ |
-| `forge.convert` | pySigma backends to SPL / Lucene / KQL | M5 |
-| `forge.graph` | Not planned: the loop is a plain Python state machine in `RuleGenerator` and stages are wired by the commands ([ADR 0019](decisions/0019-plain-python-orchestration.md)); `forge run` (M5) wires the whole pipeline | M5 |
-| `forge.emit` | Rule files, tests, reports, Git branch and PR | M5 |
+| `forge.convert` | Conversion to Splunk SPL, Elastic Lucene and ES\|QL in process (`targets`) and to KQL through the isolated pySigma 1.x sidecar (`kusto`), pipelines chosen by log source ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)) | M5 ✔ |
+| `forge.pipeline` | One TTP to an emittable record: dictionary, dataset lookup, generation with dev-split repair, held-out score, conversions, test events. Not a graph framework: stages are plain Python ([ADR 0019](decisions/0019-plain-python-orchestration.md)) | M5 ✔ |
+| `forge.output` | Rule and run records (`record`, the README's `RuleArtifact`), test events from the event store (`samples`), Markdown reports and the score table (`report`), the file layout (`emit`) and the git/gh pull request workflow (`pr`) ([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)) | M5 ✔ |
+| `forge.proc` | The one place that starts programs (git, gh, the KQL sidecar): absolute paths, argument lists, no shell, timeouts, bounded output | M5 ✔ |
 
 ## Design principles
 
@@ -299,6 +300,50 @@ sequenceDiagram
     CLI->>CLI: summary, write bench/results/m4-detection-<model>.json
 ```
 
+## Data flow: conversion, output and pull request (M5)
+
+```mermaid
+flowchart LR
+    REP[Report URL / file] --> EX[extract TTPs]
+    EX --> D{field dictionary<br/>for the log source?}
+    D -- no --> NE[not emitted, with reason]
+    D -- yes --> DS{labelled dataset<br/>same technique and table?}
+    DS -- yes --> GD[generate + static repair<br/>+ dynamic repair on dev]
+    DS -- no --> GS[generate + static repair<br/>untested]
+    GD --> HO[held-out score]
+    HO --> CV
+    GS --> CV[convert: SPL, Lucene, ES-QL in process<br/>KQL via the toolchains/kusto sidecar]
+    CV --> SM[test events from the event store]
+    SM --> EM[emit: rules, tests, reports, run summary]
+    EM --> PR[git branch, commit, push<br/>gh pr create with the score table]
+```
+
+## Sequence: `forge run --pr` (M5)
+
+```mermaid
+sequenceDiagram
+    participant CLI as forge run --pr
+    participant P as PullRequestPublisher
+    participant X as Extractor
+    participant DP as DetectionPipeline
+    participant K as KQL sidecar (pySigma 1.x)
+    participant G as git / gh
+    CLI->>K: locate toolchains/kusto (fail fast if missing)
+    CLI->>P: preflight()
+    P->>G: rev-parse, diff --cached, gh auth status
+    CLI->>X: fetch report, chunk, extract TTPs
+    loop each TTP
+        CLI->>DP: run(TTP)
+        DP->>DP: generate (dev repair), held-out score
+        DP->>K: kql_convert.py PIPELINE (rule on stdin)
+        DP-->>CLI: RuleRecord or reason
+    end
+    CLI->>CLI: emit files and run summary
+    CLI->>P: publish(branch, title, summary, files)
+    P->>G: switch -c, add, commit, push -u origin, gh pr create (body on stdin)
+    G-->>CLI: pull request URL
+```
+
 ## Trust boundaries
 
 ```mermaid
@@ -309,6 +354,10 @@ flowchart TB
     end
     subgraph Local["Local services (semi-trusted)"]
         Ollama[Ollama server and models]
+        Kusto[KQL sidecar, pinned pySigma 1.x env]
+    end
+    subgraph Remote["Your git remote (your credentials)"]
+        GH[origin and GitHub via gh]
     end
     subgraph Ext["External content (untrusted data)"]
         Reports[Threat reports]
@@ -323,6 +372,8 @@ flowchart TB
     CLI -- HTTP, timeout, size cap --> Ollama
     Ollama -- schema-validated JSON --> CLI
     CLI --> Cache
+    CLI -- argument list, rule on stdin, timeout, bounded JSON --> Kusto
+    CLI -- new branch, only the written files, body on stdin --> GH
 ```
 
 The [threat model](threat-model.md) lists the assets, actors and mitigations for each

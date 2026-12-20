@@ -27,7 +27,7 @@ from pydantic import BaseModel, ConfigDict
 
 from forge.errors import ForgeError
 from forge.execute.loader import EventStore, quote_identifier
-from forge.execute.split import Split, TableSplit
+from forge.execute.split import Split, TableSplit, split_table
 from forge.execute.sqlite_exec import ExecutorError, SigmaExecutor
 
 logger = logging.getLogger(__name__)
@@ -228,3 +228,31 @@ class DatasetScorer:
         )
         result = self._store.connection.execute(query, (json.dumps(chosen),))
         return tuple(render_event(str(raw), self._keep) for (raw,) in result)
+
+
+class SplitScorers:
+    """Builds :class:`DatasetScorer` objects, splitting each table once.
+
+    Splitting a table reads every row, so commands that score many rules share one
+    instance.
+    """
+
+    def __init__(self, store: EventStore) -> None:
+        """Bind to an event store."""
+        self._store = store
+        self._tables: dict[str, TableSplit] = {}
+
+    def scorer(self, dataset_id: str, which: Split, keep: Callable[[str], bool]) -> DatasetScorer:
+        """A scorer for one dataset and split.
+
+        Raises:
+            ScoringError: If the dataset is not loaded.
+            SplitError: If its table cannot be split.
+        """
+        table = self._store.loaded().get(dataset_id)
+        if table is None:
+            msg = f"Dataset {dataset_id!r} is not loaded; run `forge datasets load` first."
+            raise ScoringError(msg)
+        if table not in self._tables:
+            self._tables[table] = split_table(self._store, table)
+        return DatasetScorer(self._store, dataset_id, self._tables[table], which, keep)

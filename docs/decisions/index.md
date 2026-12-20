@@ -25,3 +25,5 @@ editing it.
 | [0017](0017-sigmahq-examples-and-repair-loop.md) | SigmaHQ examples by log source, leak guard, and the repair loop in plain Python | Accepted |
 | [0018](0018-dev-held-out-split-and-dynamic-repair.md) | Dev/held-out split by event time, dynamic repair criteria and final-rule selection | Accepted |
 | [0019](0019-plain-python-orchestration.md) | Orchestrate the repair loop in plain Python, not LangGraph | Accepted |
+| [0020](0020-kql-sidecar-and-conversion-pipelines.md) | Convert to KQL in an isolated pySigma 1.x sidecar; choose pipelines by log source | Accepted |
+| [0021](0021-output-layout-and-pull-request-workflow.md) | Output layout, test fixtures and the pull request workflow | Accepted |

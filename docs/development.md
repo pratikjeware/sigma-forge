@@ -8,10 +8,11 @@ the Definition of Done. This page is the practical how-to.
 
 ```bash
 uv sync                       # all dependency groups from uv.lock
+uv sync --project toolchains/kusto --locked   # KQL sidecar, needed by its integration test
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M4)
+## Repository layout (M5)
 
 ```text
 forge/                 package (see Architecture for the module map)
@@ -21,6 +22,12 @@ forge/                 package (see Architecture for the module map)
   cli_generate.py      `forge sigma index`, `forge fields ...`, `forge validate`, `forge generate`
                        and `forge bench generation`
   cli_detection.py     `forge score`, `forge bench reference` and `forge bench detection`
+  cli_run.py           `forge convert` and `forge run`
+  pipeline.py          one TTP to an emittable rule record (M5)
+  proc.py              the one place that runs programs (git, gh, the KQL sidecar)
+  convert/             SPL / Lucene / ES|QL conversion and the KQL sidecar client
+  output/              rule and run records, test events, Markdown reports, file layout,
+                       pull request workflow
   score.py             event-level scorer bound to one dataset split, FN/FP samples
   runs.py              SQLite record of benchmark runs and every attempt
   models.py            TTP, Observable, LogSource and the raw LLM answer shapes
@@ -44,6 +51,9 @@ forge/                 package (see Architecture for the module map)
                        dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
   bench/               gold sets, snapshot fetching, metrics, extraction, generation and
                        detection benchmarks
+toolchains/
+  kusto/               isolated pySigma 1.x environment for KQL (pyproject, uv.lock,
+                       kql_convert.py; ADR 0020)
 bench/
   gold/ttps.yaml       15 reports with their authors' ATT&CK technique IDs (dev/test split)
   generation/tasks.yaml  46 rule generation tasks, one per labelled dataset
@@ -60,8 +70,9 @@ tests/
   rule_factories.py    Sigma rule YAML builders for the validator tests
   generation_factories.py  scripted chat client, RuleDraft and TTP builders
   detection_factories.py   timed synthetic Sysmon store with a held-out canary
+  output_factories.py  rule and run records for the emitter and report tests
   unit/                fast tests, all I/O mocked
-  integration/         real sigma-cli and the cached-LLM path, still offline
+  integration/         real sigma-cli, the KQL sidecar and the cached-LLM path, still offline
   fixtures/            project-authored Sigma rules and a synthetic HTML advisory
 scripts/
   toolchain_smoke.sh   converts pinned SigmaHQ rules with sigma-cli (and checks them out)
@@ -219,6 +230,18 @@ benchmarks and record the change in an ADR.
 Add a typed, bounded field to `forge.config.Settings` with a safe default, document it
 in the class docstring, `configuration.md` and `.env.example`, and test both a valid
 override and an invalid value.
+
+## Adding a conversion target
+
+1. Check the backend's current release and its pySigma requirement on PyPI; record the
+   version in the module docstring of `forge/convert/targets.py`.
+2. If it supports pySigma 2.x, add it to the main dependencies (`uv add`), add a
+   `Target` member, its label and its `(backend, windows pipeline name, pipeline)` entry
+   in `_PYSIGMA`, and a code-fence language in `forge/output/report.py`. If it needs
+   pySigma 1.x, follow the Kusto sidecar instead
+   ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)).
+3. Test a Windows rule, a non-Windows rule and a rule the backend rejects in
+   `tests/unit/test_convert.py`; update [Usage](usage.md#forge-convert).
 
 ## Recording decisions
 

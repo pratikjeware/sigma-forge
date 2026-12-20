@@ -1,0 +1,15 @@
+# Isolated KQL conversion environment (ADR 0020). pySigma-backend-kusto 1.0.1 needs
+# pySigma 1.x, while Sigma Forge runs on pySigma 2.x, so the Kusto backend lives in this
+# separate, locked environment and is called as a subprocess by forge.convert.kusto.
+# Set up with: uv sync --project toolchains/kusto --locked
+[project]
+name = "sigma-forge-kusto-toolchain"
+version = "0.1.0"
+description = "Sigma to KQL conversion sidecar for Sigma Forge (pySigma 1.x)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pysigma-backend-kusto==1.0.1",
+]
+
+[tool.uv]
+package = false

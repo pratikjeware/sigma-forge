@@ -33,6 +33,8 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - run: uv sync
+      - name: KQL conversion sidecar (toolchains/kusto, ADR 0020)
+        run: uv sync --project toolchains/kusto
       - name: Format
         run: uv run ruff format --check .
       - name: Lint
@@ -68,6 +70,11 @@ jobs:
         run: |
           uv export --frozen --all-groups --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
           uv run pip-audit --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+      - name: pip-audit (KQL sidecar dependencies, toolchains/kusto/uv.lock)
+        run: |
+          uv export --project toolchains/kusto --frozen --no-emit-project \
+            --format requirements-txt -o "$RUNNER_TEMP/kusto-requirements.txt"
+          uv run pip-audit --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/kusto-requirements.txt"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5  # v7.1.0
         with:
           go-version: stable
@@ -105,6 +112,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - run: uv sync
+      - run: uv sync --project toolchains/kusto
       - run: scripts/toolchain_smoke.sh
 
   executor-crosscheck:
@@ -122,6 +130,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
       - run: uv sync
+      - run: uv sync --project toolchains/kusto
       - name: Pinned SigmaHQ checkout (vendor/sigma)
         run: scripts/toolchain_smoke.sh
       - name: Download, checksum and load the datasets

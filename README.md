@@ -12,8 +12,9 @@
 ## Status and quickstart
 
 **Milestones M0 (Foundations), M1 (Datasets and execution engine) and M2 (Ingestion and
-TTP extraction) are done; M3 (Rule generation and static validation) and M4 (Dynamic
-testing, scoring and repair) are built, with their acceptance runs pending.** M0 gives the `uv` project, quality gates in pre-commit and
+TTP extraction) are done; M3 (Rule generation and static validation), M4 (Dynamic
+testing, scoring and repair) and M5 (Conversion, output and PR workflow) are built,
+with their acceptance runs pending.** M0 gives the `uv` project, quality gates in pre-commit and
 CI, the documentation site, a typed Ollama client with JSON-schema structured output and
 a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
 and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
@@ -27,7 +28,10 @@ feed errors back for up to three repairs. M4 splits every dataset into dev and h
 halves by event time, tests each valid rule on dev, feeds missed and falsely matched
 dev events back for up to three more repairs, keeps the attempt with the best dev F1 and
 reports precision, recall, F1, zero-hit and noise on the held-out half, which the loop
-never sees; every attempt is recorded in SQLite.
+never sees; every attempt is recorded in SQLite. M5 converts each rule to Splunk SPL,
+Elastic Lucene and ES|QL, and Microsoft KQL (the Kusto backend runs in its own locked
+pySigma 1.x environment), and `forge run <report> --pr` takes a report all the way to a
+pull request with the rules, test events, per-rule reports and a score table.
 
 | Result (local models on an Apple M5, 16 GB) | Value |
 |---|---|
@@ -40,7 +44,8 @@ Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
 [`docs/milestones/M1.md`](docs/milestones/M1.md),
 [`docs/milestones/M2.md`](docs/milestones/M2.md),
 [`docs/milestones/M3.md`](docs/milestones/M3.md),
-[`docs/milestones/M4.md`](docs/milestones/M4.md); the extraction numbers are reproduced
+[`docs/milestones/M4.md`](docs/milestones/M4.md),
+[`docs/milestones/M5.md`](docs/milestones/M5.md); the extraction numbers are reproduced
 from cached answers with `forge bench extraction --cached`, the reference baseline with
 `forge bench reference --check`, and both match [`bench/results/`](bench/results/). Next steps: [`docs/backlog.md`](docs/backlog.md).
 
@@ -66,6 +71,9 @@ uv run forge bench generation --model qwen2.5:7b-instruct   # 46 tasks, static p
 uv run forge score rule.yml --dataset t1033_whoami_priv_whoami_priv_sysmon   # dev and held-out scores
 uv run forge bench reference              # SigmaHQ reference rules on the held-out split, no model
 uv run forge bench detection --model qwen2.5:7b-instruct    # dynamic repair, held-out F1
+uv sync --project toolchains/kusto --locked   # KQL conversion sidecar (pySigma 1.x)
+uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+uv run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out ../my-detections/detections --pr
 ```
 
 Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
@@ -169,7 +177,7 @@ Edges: `extract → generate → validate → (errors? → repair → validate) 
 | Embeddings / RAG | `nomic-embed-text` (Ollama) + an exact **numpy** index (`.npz`) | Index SigmaHQ rules + ATT&CK techniques. Chroma replaced: a few thousand vectors need no vector database ([ADR 0012](docs/decisions/0012-vector-index-and-chunking.md)) |
 | Ingestion | `trafilatura` (HTML), `pypdfium2` (PDF) | PyMuPDF replaced: AGPL-licensed ([ADR 0010](docs/decisions/0010-report-ingestion-libraries.md)) |
 | ATT&CK data | STIX bundle from `mitre-attack/attack-stix-data`, parsed directly | Technique validation, detection analytics & log sources; `mitreattack-python` not needed ([ADR 0011](docs/decisions/0011-attack-stix-data.md)) |
-| Sigma tooling | **pySigma** 2.x, `sigma-cli`, backends: `pySigma-backend-splunk`, `-elasticsearch`, `-kusto`, `-sqlite` | Conversion & local execution. Kusto deferred until it supports pySigma 2.x ([ADR 0004](docs/decisions/0004-pysigma-2-defer-kusto-backend.md)) |
+| Sigma tooling | **pySigma** 2.x, `sigma-cli`, backends: `pySigma-backend-splunk`, `-elasticsearch`, `-kusto`, `-sqlite` | Conversion & local execution. Kusto runs in an isolated pySigma 1.x environment until it supports pySigma 2.x ([ADR 0020](docs/decisions/0020-kql-sidecar-and-conversion-pipelines.md)) |
 | Local execution alt | **Zircolite** (Sigma over SQLite, JSON/EVTX) | Cross-check executor |
 | Attack datasets | **splunk/attack_data**, **OTRF Security-Datasets (Mordor)**, **EVTX-ATTACK-SAMPLES**, public CloudTrail datasets (e.g. flaws.cloud logs) | Labelled malicious telemetry, free |
 | Generate your own data | **Atomic Red Team** in a free Windows eval VM + **Sysmon**; Linux VM + auditd | For gaps in public datasets |
@@ -403,12 +411,12 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ### M5 — Conversion, Output & PR Workflow (Week 7)
-- [ ] Converter: Splunk SPL, OpenSearch/Elastic Lucene (and ES|QL if backend available), KQL (Kusto backend).
-- [ ] Optional: run converted Lucene query in local OpenSearch over loaded dataset and confirm same hit count.
-- [ ] Emitter: writes `rules/<tactic>/<title_slug>.yml`, `tests/<id>/positive.json`, `negative.json` (sampled from datasets), `reports/<id>.md` (evidence quote, scores, conversions).
-- [ ] `forge run --url <report> --pr` creates a branch + opens PR with `gh` CLI; PR body contains score table.
+- [x] Converter: Splunk SPL, OpenSearch/Elastic Lucene (and ES|QL if backend available), KQL (Kusto backend). *(SPL, Lucene and ES|QL in process; KQL through the released Kusto backend in an isolated pySigma 1.x environment, pipelines chosen by log source ([ADR 0020](docs/decisions/0020-kql-sidecar-and-conversion-pipelines.md)).)*
+- [ ] Optional: run converted Lucene query in local OpenSearch over loaded dataset and confirm same hit count. *(Carried over in the [backlog](docs/backlog.md).)*
+- [x] Emitter: writes `rules/<tactic>/<title_slug>.yml`, `tests/<id>/positive.json`, `negative.json` (sampled from datasets), `reports/<id>.md` (evidence quote, scores, conversions). *(Plus a run summary; fixtures hold only events whose outcome agrees with the rule ([ADR 0021](docs/decisions/0021-output-layout-and-pull-request-workflow.md)).)*
+- [x] ~~`forge run --url <report> --pr`~~ `forge run <report> --pr` creates a branch + opens PR with `gh` CLI; PR body contains score table. *(The report is a positional argument, as in `forge extract`.)*
 
-**Acceptance:** end-to-end: URL in → PR with rule, tests, conversions, score table.
+**Acceptance:** end-to-end: URL in → PR with rule, tests, conversions, score table. *Built and tested end to end with a mocked model, real git and a stand-in `gh`; the run with a local model and a real GitHub repository is pending ([M5 report](docs/milestones/M5.md)).*
 
 ---
 

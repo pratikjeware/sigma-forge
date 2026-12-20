@@ -20,6 +20,7 @@ from forge.cli_datasets import datasets_app, execute
 from forge.cli_detection import bench_detection, bench_reference, score
 from forge.cli_extract import attack_app, bench_app, extract
 from forge.cli_generate import bench_generation, fields_app, generate, sigma_app, validate
+from forge.cli_run import convert, run
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
 from forge.config import Settings
 from forge.errors import ForgeError
@@ -49,6 +50,8 @@ bench_app.command("generation")(bench_generation)
 app.command()(score)
 bench_app.command("detection")(bench_detection)
 bench_app.command("reference")(bench_reference)
+app.command()(convert)
+app.command()(run)
 
 
 def _http(settings: Settings) -> httpx.Client:

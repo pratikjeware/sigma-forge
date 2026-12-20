@@ -80,6 +80,8 @@ nav:
       - decisions/0017-sigmahq-examples-and-repair-loop.md
       - decisions/0018-dev-held-out-split-and-dynamic-repair.md
       - decisions/0019-plain-python-orchestration.md
+      - decisions/0020-kql-sidecar-and-conversion-pipelines.md
+      - decisions/0021-output-layout-and-pull-request-workflow.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md
@@ -89,3 +91,4 @@ nav:
       - milestones/M2.md
       - milestones/M3.md
       - milestones/M4.md
+      - milestones/M5.md

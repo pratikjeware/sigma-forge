@@ -459,6 +459,84 @@ results written to bench/results/m4-detection-qwen2.5-7b-instruct.json
 The numbers above only show the output format; measured results are in
 [Evaluation](evaluation.md#dynamic-testing-and-repair-m4).
 
+## `forge convert`
+
+Converts Sigma rules to Splunk SPL, Elastic Lucene, Elastic ES|QL and Microsoft KQL.
+The processing pipeline follows each rule's log source
+([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)): Windows rules get
+`splunk_windows`, `ecs_windows` (ECS, Winlogbeat 7+) and, for KQL, `microsoft_xdr`
+(categories such as `process_creation`) or `azure_monitor` (`windows/security`). Other
+log sources keep their own field names for SPL, Lucene and ES|QL and have no KQL
+pipeline (reported as `unsupported`). KQL runs in the isolated `toolchains/kusto`
+environment; set it up once with `uv sync --project toolchains/kusto --locked`, or
+leave KQL out with `--target`. Exits 1 if any conversion failed (the backend rejected
+the rule or the language lacks a feature it uses).
+
+| Argument / option | Effect |
+|---|---|
+| `RULES...` | Sigma rule files (YAML, at most 1 MiB each) |
+| `--target splunk\|lucene\|esql\|kql` | Convert to this language only (repeatable); default all four |
+
+```console
+$ uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml --target splunk --target kql
+== vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+[ok] Splunk SPL (pipeline splunk_windows; Windows Event Log source conditions added (pySigma splunk_windows))
+    (Image="*\\whoami.exe" OR OriginalFileName="whoami.exe") (CommandLine IN ("* /priv*", "* -priv*"))
+[ok] Microsoft KQL (pipeline microsoft_xdr; Microsoft Defender XDR advanced hunting tables (microsoft_xdr))
+    DeviceProcessEvents
+    | where (FolderPath endswith "\\whoami.exe" or ProcessVersionInfoOriginalFileName =~ "whoami.exe") and (ProcessCommandLine contains " /priv" or ProcessCommandLine contains " -priv")
+```
+
+## `forge run`
+
+The whole pipeline for one report (M5): extract the TTPs (as `forge extract`), generate
+one rule per TTP whose log source has a field dictionary (as `forge generate`), and,
+when a labelled dataset exists for the TTP's technique in that log source's table,
+repair it on the dev split and score it on the held-out split (as
+`forge bench detection`). Each valid rule is then converted (as `forge convert`) and
+written with its test events and report
+([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)):
+
+```text
+<out>/rules/<tactic>/<title_slug>.yml    the rule (never overwrites an existing file)
+<out>/tests/<id>/positive.json           ≤ 5 malicious dataset events the rule matches
+<out>/tests/<id>/negative.json           ≤ 5 benign events it does not match
+<out>/reports/<id>.md                    evidence quote, scores, validation, conversions
+<out>/reports/run-<time>-<source>.md     the run summary with the score table
+```
+
+With `--pr`, the files are committed on a new branch `forge/<source>-<time>` of the git
+repository that holds `--out`, pushed to `origin` and opened as a pull request with the
+GitHub CLI (`gh pr create`) against the repository's default branch, with the run
+summary as its body. Its checks (git and gh installed, `--out` inside a work tree,
+nothing staged, `gh auth status`) run before any model call. The work tree is left on
+the new branch. Needs Ollama, `forge attack index`, `forge sigma index` and
+`forge datasets load`; every attempt is recorded in `FORGE_RUNS_DB`. Exits 1 if no
+rule passed validation.
+
+| Argument / option | Effect |
+|---|---|
+| `SOURCE` | Report URL (http/https) or local file (HTML, PDF, Markdown, text) |
+| `--out DIR` | Output directory; default `detections` |
+| `--model TAG` | Chat model for extraction and generation; defaults to `FORGE_MODEL` |
+| `--target ...` | Conversion targets, as for `forge convert`; default all four |
+| `--pr` | Commit, push and open a pull request with `gh` |
+
+```console
+$ cd ~/src/my-detections && uv --project ~/src/sigma-forge run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out detections --pr
+7 TTP(s) extracted from https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a
+[ok] T1033      windows/process_creation   held-out F1 1.000; 4/4 conversions
+[ok] T1059.001  windows/process_creation   not tested; 4/4 conversions
+[--] T1566.001  no field dictionary for log source {'product': 'm365'}
+...
+5 rule(s) written to detections; summary detections/reports/run-20261220T090000Z-aa23-136a.md
+[ok] pull request: https://github.com/you/my-detections/pull/1
+```
+
+The lines above only show the output format. A run's held-out scores are not
+benchmark numbers: unlike `forge bench detection`, `forge run` lets the model see the
+dataset's SigmaHQ reference rule as an example.
+
 ## Executor cross-check (developer script)
 
 `scripts/zircolite_crosscheck.py` runs the 20 pairs in `datasets/crosscheck.yaml`
@@ -482,5 +560,5 @@ uv run sigma list targets
 uv run sigma convert -t splunk -p splunk_windows path/to/rule.yml
 uv run sigma convert -t lucene -p ecs_windows path/to/rule.yml
 uv run sigma convert -t sqlite --without-pipeline path/to/rule.yml
-scripts/toolchain_smoke.sh      # converts a pinned sample of SigmaHQ rules
+scripts/toolchain_smoke.sh      # converts a pinned sample of SigmaHQ rules, then runs forge convert
 ```

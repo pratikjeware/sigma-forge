@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+Milestone M5 (Conversion, output and PR workflow). Acceptance run pending.
+
+### Added
+
+- `forge.convert`: conversion of validated rules to Splunk SPL, Elastic Lucene and
+  ES|QL in process, and to Microsoft KQL through the released pySigma-backend-kusto
+  1.0.1 in the isolated, locked `toolchains/kusto` environment (pySigma 1.5.1); the
+  pipeline is chosen by log source and every conversion records its status, pipeline
+  and field mapping ([ADR 0020](docs/decisions/0020-kql-sidecar-and-conversion-pipelines.md)).
+- CLI `forge convert RULES... [--target ...]`.
+- `forge.output`: rule and run records, positive and negative test events from the
+  event store, Markdown per-rule reports and the run summary with the score table, the
+  `rules/` `tests/` `reports/` layout (never overwriting a rule file) and the git/gh pull
+  request workflow ([ADR 0021](docs/decisions/0021-output-layout-and-pull-request-workflow.md)).
+- `forge.pipeline.DetectionPipeline` and CLI `forge run SOURCE [--out] [--target] [--pr]`:
+  report in, rules with dev-split repair, held-out scores, conversions, tests and
+  reports out, optionally as a pull request.
+- `forge.proc`: the single place that runs programs, with argument lists, no shell,
+  timeouts and bounded output.
+- `logsource_table()` in the executor; `extract_report()` shared by `forge extract` and
+  `forge run`; setting `FORGE_KUSTO_TOOLCHAIN_DIR`.
+- CI: the KQL sidecar is set up for the tests and the toolchain smoke test (which now
+  runs `forge convert`), pip-audit covers its lock file, Dependabot watches it.
+- Docs: ADRs 0020 and 0021, M5 sections in usage, configuration, installation,
+  architecture, threat model and development, and the [M5 report](docs/milestones/M5.md).
+
+### Changed
+
+- `pysigma-backend-elasticsearch` is a runtime dependency (it was in the toolchain group).
+- `SplitScorers` (was a private helper of the detection commands) lives in `forge.score`.
+- ADR 0004's KQL part is resolved by ADR 0020.
+
 ## [0.5.0] - 2026-12-20
 
 Milestone M4 (Dynamic testing, scoring and repair). Acceptance run pending.
@@ -200,7 +234,8 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.2.0...v0.3.0
