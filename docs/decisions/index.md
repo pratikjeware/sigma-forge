@@ -23,3 +23,5 @@ editing it.
 | [0015](0015-sigma-check-offline.md) | `sigma check` in process, offline, on the pinned ATT&CK release | Accepted |
 | [0016](0016-rule-draft-schema.md) | The model fills a structured rule draft; code writes the YAML | Accepted |
 | [0017](0017-sigmahq-examples-and-repair-loop.md) | SigmaHQ examples by log source, leak guard, and the repair loop in plain Python | Accepted |
+| [0018](0018-dev-held-out-split-and-dynamic-repair.md) | Dev/held-out split by event time, dynamic repair criteria and final-rule selection | Accepted |
+| [0019](0019-plain-python-orchestration.md) | Orchestrate the repair loop in plain Python, not LangGraph | Accepted |

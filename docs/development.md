@@ -11,7 +11,7 @@ uv sync                       # all dependency groups from uv.lock
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M3)
+## Repository layout (M4)
 
 ```text
 forge/                 package (see Architecture for the module map)
@@ -20,6 +20,9 @@ forge/                 package (see Architecture for the module map)
   cli_extract.py       `forge attack ...`, `forge extract` and `forge bench extraction`
   cli_generate.py      `forge sigma index`, `forge fields ...`, `forge validate`, `forge generate`
                        and `forge bench generation`
+  cli_detection.py     `forge score`, `forge bench reference` and `forge bench detection`
+  score.py             event-level scorer bound to one dataset split, FN/FP samples
+  runs.py              SQLite record of benchmark runs and every attempt
   models.py            TTP, Observable, LogSource and the raw LLM answer shapes
   cli_support.py       exit codes, settings loading, error reporting for commands
   config.py            typed settings
@@ -28,7 +31,8 @@ forge/                 package (see Architecture for the module map)
   toolchain.py         pySigma self-check
   llm/                 Ollama client, response cache, smoke check
   datasets/            manifest model and downloader
-  execute/             parsers, SQLite event store, pySigma executor, evaluation
+  execute/             parsers, SQLite event store, pySigma executor, evaluation, dev/held-out
+                       split
   ingest/              bounded fetch, HTML/PDF/Markdown conversion, section filter, chunking
   attack/              ATT&CK STIX catalogue, pinned bundle download, technique validators
   rag/                 numpy vector index, the ATT&CK technique retriever and the SigmaHQ
@@ -36,10 +40,10 @@ forge/                 package (see Architecture for the module map)
   extract/             two-step TTP extractor and its prompt templates (prompts/*.md)
   fields/              field dictionary model, loader, curation helpers, reference page
   validate/            static validator chain: sigma check, fields, ATT&CK tags, IOC lint
-  generate/            RuleDraft schema and YAML rendering, generator with the repair loop,
-                       prompt templates (prompts/*.md)
-  bench/               gold sets, snapshot fetching, metrics, extraction and generation
-                       benchmarks
+  generate/            RuleDraft schema and YAML rendering, generator with the static and
+                       dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
+  bench/               gold sets, snapshot fetching, metrics, extraction, generation and
+                       detection benchmarks
 bench/
   gold/ttps.yaml       15 reports with their authors' ATT&CK technique IDs (dev/test split)
   generation/tasks.yaml  46 rule generation tasks, one per labelled dataset
@@ -55,6 +59,7 @@ tests/
   attack_factories.py  synthetic ATT&CK STIX bundle, catalogue and a minimal PDF builder
   rule_factories.py    Sigma rule YAML builders for the validator tests
   generation_factories.py  scripted chat client, RuleDraft and TTP builders
+  detection_factories.py   timed synthetic Sysmon store with a held-out canary
   unit/                fast tests, all I/O mocked
   integration/         real sigma-cli and the cached-LLM path, still offline
   fixtures/            project-authored Sigma rules and a synthetic HTML advisory
@@ -165,14 +170,18 @@ rules honest.
 
 ## Changing the generation prompts
 
-The templates are `forge/generate/prompts/generate_system.md`, `generate_user.md` and
-`repair_user.md`, filled by the same `fill()` as the extraction prompts. The model never
+The templates are `forge/generate/prompts/generate_system.md`, `generate_user.md`,
+`repair_user.md` and `dynamic_repair_user.md` (M4), filled by the same `fill()` as the extraction prompts. The model never
 writes YAML: change the `RuleDraft` schema ([ADR 0016](decisions/0016-rule-draft-schema.md))
 rather than asking for a new YAML construct in a prompt. Any prompt change changes every
 cache key, so re-run `uv run forge bench generation --model <tag>`, commit the new
 `bench/results/m3-generation-*.json` with the prompt change and update the numbers in
-[Evaluation](evaluation.md#rule-generation-m3) and the README. Keep the untrusted-data
-note in the system prompt: TTP descriptions come from reports.
+[Evaluation](evaluation.md#rule-generation-m3) and the README; for the first three
+templates also re-run `forge bench detection`, whose first drafts share those cache
+keys. Keep the untrusted-data notes: TTP descriptions come from reports, and the
+dynamic repair samples are dataset events. Never pass a held-out scorer to the
+generator; `tests/unit/test_dynamic_repair.py` and `tests/unit/test_cli_detection.py`
+fail if held-out events reach a prompt.
 
 ## Adding a validator check
 
