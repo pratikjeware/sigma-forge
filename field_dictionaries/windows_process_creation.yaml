@@ -1,0 +1,42 @@
+# Field dictionary for windows/process_creation: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: windows, category: process_creation}
+description: Process creation on Windows (Sysmon event ID 1 or Security event ID 4688 mapped to Sysmon names).
+sources:
+  - title: "SigmaHQ tests/logsource.json, category process_creation plus addon and common Windows fields"
+    url: https://github.com/SigmaHQ/sigma/blob/9688134317a26242bf6e3a1a047e2a4451fcd648/tests/logsource.json
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (all covered by the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - Channel
+  - CommandLine
+  - Company
+  - Computer
+  - CurrentDirectory
+  - Description
+  - EventID
+  - FileVersion
+  - GrandparentCommandLine
+  - GrandParentImage
+  - Hashes
+  - Image
+  - IntegrityLevel
+  - LogonGuid
+  - LogonId
+  - OriginalFileName
+  - ParentCommandLine
+  - ParentImage
+  - ParentProcessGuid
+  - ParentProcessId
+  - ParentUser
+  - ProcessGuid
+  - ProcessId
+  - Product
+  - Provider_Name
+  - Security_UserID
+  - TerminalSessionId
+  - User

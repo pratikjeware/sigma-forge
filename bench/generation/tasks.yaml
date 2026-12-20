@@ -1,0 +1,430 @@
+# Rule-generation tasks for `forge bench generation` (M3) and dynamic scoring (M4).
+#
+# One task per labelled dataset in datasets/manifest.yaml (same id). Each task is the TTP a
+# threat report would give the generator: the current ATT&CK technique and tactic (ATT&CK
+# 19.2), the target log source and a one- or two-sentence behaviour statement in an
+# analyst's words. Statements were drafted for this project with an AI coding assistant,
+# for maintainer review, from the upstream dataset's name and documentation (what was
+# run, with which tool); they never quote the labels (malicious_filter) or the
+# reference rule. See docs/evaluation.md for the method.
+# The dataset's reference rule is excluded from the SigmaHQ examples the generator sees.
+---
+version: 1
+tasks:
+  - id: t1003_001_atomic_red_team_createdump_windows_sysmon
+    technique_id: T1003.001
+    tactic: credential-access
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker dumped LSASS process memory with createdump.exe, the crash-dump utility
+      that ships with the .NET runtime, to harvest credentials offline.
+    observables:
+      - {type: process, value: createdump.exe}
+  - id: t1033_whoami_priv_whoami_priv_sysmon
+    technique_id: T1033
+    tactic: discovery
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      After gaining access the operator ran whoami /priv to list the privileges of the
+      current user.
+    observables:
+      - {type: command_line, value: whoami /priv}
+  - id: t1046_advanced_ip_port_scanner_advanced_ip_port_scanner
+    technique_id: T1046
+    tactic: discovery
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actors ran Advanced IP Scanner and Advanced Port Scanner on a compromised host to
+      find reachable hosts and open services on the internal network.
+    observables:
+      - {type: process, value: advanced_port_scanner.exe}
+  - id: t1055_001_rasautou_windows_sysmon
+    technique_id: T1055.001
+    tactic: stealth
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker abused rasautou.exe, the Windows remote access dialer, to load and run a
+      malicious DLL inside a signed Windows process.
+    observables:
+      - {type: process, value: rasautou.exe}
+  - id: t1059_001_soaphound_sysmon_soaphound
+    technique_id: T1059.001
+    tactic: execution
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The intruders ran SOAPHound, a .NET tool that queries Active Directory Web Services
+      to collect BloodHound data, from the command line.
+    observables:
+      - {type: process, value: SOAPHound.exe}
+  - id: t1059_007_node_execute_js_script_node_execute_js_script
+    technique_id: T1059.007
+    tactic: execution
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The malware used a portable Node.js runtime (node.exe) to execute a malicious
+      JavaScript file dropped on the host.
+    observables:
+      - {type: process, value: node.exe}
+  - id: t1068_drivers_sc_kernel
+    technique_id: T1068
+    tactic: privilege-escalation
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker used sc.exe create with type= kernel to register a vulnerable signed
+      driver as a kernel service, preparing a bring-your-own-vulnerable-driver attack.
+    observables:
+      - {type: process, value: sc.exe}
+  - id: t1069_002_ad_discovery_ldifde_windows_sysmon
+    technique_id: T1069.002
+    tactic: discovery
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actors exported Active Directory objects, including groups and their members, to
+      a file with the ldifde.exe directory export utility.
+    observables:
+      - {type: process, value: ldifde.exe}
+  - id: t1070_001_windows_pwh_log_cleared_wevtutil_clear_log
+    technique_id: T1685.005
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      Before leaving, the operators cleared the Windows event logs with wevtutil.exe cl to
+      remove evidence of their activity.
+    observables:
+      - {type: process, value: wevtutil.exe}
+  - id: t1071_finger_remote_host_finger_remote_host
+    technique_id: T1071
+    tactic: command-and-control
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The malware used the legacy finger.exe client to contact a remote host and download
+      its next-stage commands over the finger protocol.
+    observables:
+      - {type: process, value: finger.exe}
+  - id: t1090_003_windows_tor_client_execution_windows_sysmon
+    technique_id: T1090.003
+    tactic: command-and-control
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attackers installed and ran the Tor client on a compromised workstation to route
+      their command-and-control traffic through the Tor network.
+    observables:
+      - {type: process, value: tor.exe}
+  - id: t1112_atomic_red_team_safemode_windows_sysmon
+    technique_id: T1112
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The ransomware used reg.exe add to create entries under the SafeBoot registry key, so
+      its service would also start when the host was rebooted into safe mode.
+    observables:
+      - {type: process, value: reg.exe}
+  - id: t1140_atomic_red_team_expand_windows_sysmon
+    technique_id: T1140
+    tactic: stealth
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker used the built-in expand.exe utility to extract a payload from a cabinet
+      (.cab) archive into a writable directory.
+    observables:
+      - {type: process, value: expand.exe}
+  - id: t1185_headlessbrowser_headless_mockbin
+    technique_id: T1185
+    tactic: collection
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The malware launched a Chromium-based browser in headless mode and pointed it at a
+      mockbin-style request-capture site to exfiltrate data and receive commands.
+    observables:
+      - {type: process, value: msedge.exe}
+  - id: t1218_013_atomic_red_team_windows_sysmon
+    technique_id: T1218.013
+    tactic: stealth
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actor used mavinject.exe, the Microsoft Application Virtualization injector, to
+      inject a malicious DLL into a running process.
+    observables:
+      - {type: process, value: mavinject.exe}
+  - id: t1218_bitlockertogo_bitlockertogo_windows_sysmon
+    technique_id: T1218
+    tactic: stealth
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The malware ran the signed BitLockerToGo.exe binary and injected its payload into it
+      to blend in with legitimate Windows processes.
+    observables:
+      - {type: process, value: BitLockerToGo.exe}
+  - id: t1218_vip_aspnet_process_vip_aspnet_process
+    technique_id: T1218
+    tactic: stealth
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker abused aspnet_compiler.exe from the .NET Framework directory to compile
+      and execute attacker-supplied code.
+    observables:
+      - {type: process, value: aspnet_compiler.exe}
+  - id: t1490_atomic_red_team_windows_sysmon
+    technique_id: T1490
+    tactic: impact
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      Before encrypting files the ransomware ran bcdedit.exe to disable Windows recovery
+      and ignore boot failures, preventing system recovery.
+    observables:
+      - {type: process, value: bcdedit.exe}
+  - id: t1505_001_simulation_sqlservr_windows_sysmon
+    technique_id: T1505.001
+    tactic: persistence
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      Through malicious SQL stored procedures the attackers made the SQL Server process
+      (sqlservr.exe) spawn command shells and other tools.
+    observables:
+      - {type: process, value: sqlservr.exe}
+  - id: t1546_003_atomic_red_team_mofcomp
+    technique_id: T1546.003
+    tactic: persistence
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actor compiled a malicious MOF file with mofcomp.exe to register a WMI event
+      subscription that runs their payload.
+    observables:
+      - {type: process, value: mofcomp.exe}
+  - id: t1553_003_sip_sip_windows_sysmon
+    technique_id: T1553.003
+    tactic: defense-impairment
+    logsource: {product: windows, category: registry_set}
+    description: >-
+      The attacker registered a new Subject Interface Package (SIP) provider in the
+      registry, pointing the cryptography OID entries at a malicious DLL to subvert
+      signature checks.
+    observables:
+      - {type: registry, value: SOFTWARE\Microsoft\Cryptography\OID}
+  - id: t1556_disable_lsa_protection_new_lsa_reg_deletion_modificati
+    technique_id: T1556
+    tactic: defense-impairment
+    logsource: {product: windows, category: registry_set}
+    description: >-
+      The attacker turned off Credential Guard by setting the LsaCfgFlags registry values
+      under the LSA and DeviceGuard keys to 0.
+    observables:
+      - {type: registry, value: LsaCfgFlags}
+  - id: t1558_003_atomic_red_team_windows_sysmon_setspn
+    technique_id: T1558.003
+    tactic: credential-access
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      To find Kerberoastable accounts the operator listed service principal names in the
+      domain with setspn.exe -q.
+    observables:
+      - {type: process, value: setspn.exe}
+  - id: t1562_001_atomic_red_team_hvci_windows_sysmon
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, category: registry_set}
+    description: >-
+      The attacker disabled Hypervisor-Enforced Code Integrity (HVCI) by setting its
+      Enabled registry value under the DeviceGuard scenarios key to 0.
+    observables:
+      - {type: registry, value: HypervisorEnforcedCodeIntegrity}
+  - id: t1562_001_atomic_red_team_windows_sysmon_dism
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actors used dism.exe /online /remove-package to uninstall Windows Defender
+      packages from the host.
+    observables:
+      - {type: process, value: dism.exe}
+  - id: t1562_001_mpcmdrun_remove_mpcmdrun_remove
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The malware ran MpCmdRun.exe -RemoveDefinitions -All to delete Microsoft Defender's
+      signature definitions.
+    observables:
+      - {type: process, value: MpCmdRun.exe}
+  - id: t1562_001_unload_sysmon_windows_sysmon
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker unloaded the Sysmon minifilter driver with fltmc.exe unload to blind
+      endpoint logging.
+    observables:
+      - {type: process, value: fltmc.exe}
+  - id: t1562_002_auditpol_tampering_auditpol_tampering_sysmon
+    technique_id: T1685.001
+    tactic: defense-impairment
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The operators used auditpol.exe to disable or clear the Windows audit policy so that
+      security events would no longer be recorded.
+    observables:
+      - {type: process, value: auditpol.exe}
+  - id: t1563_002_rdphijack_tscon_windows_sysmon
+    technique_id: T1563.002
+    tactic: lateral-movement
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The attacker hijacked another user's disconnected RDP session with tscon.exe,
+      redirecting it to their own console session.
+    observables:
+      - {type: process, value: tscon.exe}
+  - id: t1566_002_atomic_red_team_windows_sysmon
+    technique_id: T1566.002
+    tactic: initial-access
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      Victims opened a document from a phishing link; the Microsoft Office application then
+      started command interpreters and scripting hosts to run the attacker's payload.
+    observables:
+      - {type: process, value: WINWORD.EXE}
+  - id: t1572_ngrok_windows_sysmon
+    technique_id: T1572
+    tactic: command-and-control
+    logsource: {product: windows, category: process_creation}
+    description: >-
+      The actors installed ngrok and ran it to tunnel RDP and other internal services out
+      to the internet.
+    observables:
+      - {type: process, value: ngrok.exe}
+  - id: t1003_006_impacket_windows_security_xml
+    technique_id: T1003.006
+    tactic: credential-access
+    logsource: {product: windows, service: security}
+    description: >-
+      Using Impacket's secretsdump from a compromised machine account, the attacker
+      performed DCSync, requesting directory replication of password data from a domain
+      controller.
+    observables:
+      - {type: auth, value: machine account requesting directory replication}
+  - id: t1071_004_kerberos_coercion_windows_xml
+    technique_id: T1071.004
+    tactic: command-and-control
+    logsource: {product: windows, service: security}
+    description: >-
+      The attacker created a crafted DNS record object in Active Directory, embedding
+      marshalled target information in its name, to coerce Kerberos authentication.
+    observables:
+      - {type: auth, value: DNS node object created in the MicrosoftDNS container}
+  - id: t1098_dsrm_account_windows_security_xml
+    technique_id: T1098
+    tactic: persistence
+    logsource: {product: windows, service: security}
+    description: >-
+      For persistence the attacker reset the password of the Directory Services Restore
+      Mode (DSRM) administrator account on a domain controller.
+    observables:
+      - {type: auth, value: DSRM account password change}
+  - id: t1187_petitpotam_windows_xml_1
+    technique_id: T1187
+    tactic: credential-access
+    logsource: {product: windows, service: security}
+    description: >-
+      After coercing a domain controller with PetitPotam and relaying its authentication,
+      the attacker requested a Kerberos TGT for the domain controller's machine account
+      using a certificate.
+    observables:
+      - {type: auth, value: certificate-based TGT request for a machine account}
+  - id: t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind
+    technique_id: T1558.003
+    tactic: credential-access
+    logsource: {product: windows, service: security}
+    description: >-
+      The operator Kerberoasted service accounts, requesting service tickets with the weak
+      RC4 encryption type so they could be cracked offline.
+    observables:
+      - {type: auth, value: Kerberos service ticket request with RC4 encryption}
+  - id: t1562_001_disable_gpo_windows_security_xml
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, service: security}
+    description: >-
+      The attacker changed the audit policy, removing success and failure auditing for
+      important subcategories such as logon and account management.
+    observables:
+      - {type: auth, value: audit policy change}
+  - id: t1685_edr_silencer_windows_security_xml
+    technique_id: T1685
+    tactic: defense-impairment
+    logsource: {product: windows, service: security}
+    description: >-
+      The actors ran EDRSilencer, which adds Windows Filtering Platform filters that block
+      the network traffic of EDR agents.
+    observables:
+      - {type: process, value: EDRSilencer.exe}
+  - id: t1078_aws_createaccesskey_aws_cloudtrail_events
+    technique_id: T1078
+    tactic: persistence
+    logsource: {product: aws, service: cloudtrail}
+    description: >-
+      With stolen credentials the attacker called the IAM CreateAccessKey API to create a
+      new access key for another IAM user, giving them a backdoor.
+    observables:
+      - {type: cloud_event, value: CreateAccessKey}
+  - id: t1078_aws_updateloginprofile_aws_cloudtrail_events
+    technique_id: T1078
+    tactic: persistence
+    logsource: {product: aws, service: cloudtrail}
+    description: >-
+      The attacker changed another IAM user's console password through the
+      UpdateLoginProfile API to take over the account.
+    observables:
+      - {type: cloud_event, value: UpdateLoginProfile}
+  - id: t1110_002_aws_rds_password_reset_aws_cloudtrail_events
+    technique_id: T1110.002
+    tactic: credential-access
+    logsource: {product: aws, service: cloudtrail}
+    description: >-
+      The attacker reset the master user password of an RDS database instance with
+      ModifyDBInstance to gain access to its data.
+    observables:
+      - {type: cloud_event, value: ModifyDBInstance}
+  - id: t1537_aws_snapshot_exfil_aws_cloudtrail_events
+    technique_id: T1537
+    tactic: exfiltration
+    logsource: {product: aws, service: cloudtrail}
+    description: >-
+      The attacker shared an EBS snapshot with an external AWS account by modifying the
+      snapshot's create-volume permissions, then copied the data there.
+    observables:
+      - {type: cloud_event, value: ModifySnapshotAttribute}
+  - id: t1078_004_okta_threatinsight_threat_detected_okta_threatinsi
+    technique_id: T1078.004
+    tactic: initial-access
+    logsource: {product: okta, service: okta}
+    description: >-
+      Password-spraying attempts against Okta accounts were flagged by Okta ThreatInsight,
+      which logged a security threat detection event.
+    observables:
+      - {type: auth, value: Okta ThreatInsight threat detected}
+  - id: t1098_001_okta_new_api_token_created_okta_new_api_token_crea
+    technique_id: T1098.001
+    tactic: persistence
+    logsource: {product: okta, service: okta}
+    description: >-
+      After compromising an Okta administrator the attacker created a new Okta API token to
+      keep access to the tenant.
+    observables:
+      - {type: auth, value: Okta API token created}
+  - id: t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled
+    technique_id: T1556.006
+    tactic: credential-access
+    logsource: {product: okta, service: okta}
+    description: >-
+      The attacker deactivated or reset the MFA factors of targeted Okta users so they
+      could sign in with stolen passwords alone.
+    observables:
+      - {type: auth, value: Okta MFA factor deactivated}
+  - id: t1556_okta_idp_okta
+    technique_id: T1556
+    tactic: persistence
+    logsource: {product: okta, service: okta}
+    description: >-
+      The attacker added a new identity provider to the Okta tenant, allowing them to sign
+      in as any user through a federation they control.
+    observables:
+      - {type: auth, value: Okta identity provider created}

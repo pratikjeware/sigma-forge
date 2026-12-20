@@ -26,6 +26,7 @@ dependencies = [
     "pysigma-backend-sqlite>=2.3,<3",
     "pysigma-pipeline-sysmon>=3,<4",
     "pyyaml>=6.0.2,<7",
+    "ruamel-yaml>=0.18,<0.20",
     "trafilatura>=2.0,<3",
     "typer>=0.15,<1",
 ]

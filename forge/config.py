@@ -78,6 +78,18 @@ class Settings(BaseSettings):
         think: Turn a reasoning model's thinking on or off for extraction calls; unset
             keeps the model's default.
         gold_ttps: Gold set read by ``forge bench extraction``.
+        field_dictionaries_dir: Directory of field dictionaries (``*.yaml``), one per
+            supported log source.
+        sigma_index: The SigmaHQ rule vector index (``forge sigma index``).
+        pysigma_cache_dir: Where pySigma caches the parsed ATT&CK data ``sigma check``
+            reads from FORGE_ATTACK_BUNDLE.
+        examples_k: SigmaHQ rules shown to the model as examples per generated rule
+            (0 generates without examples).
+        max_repairs: Static repair rounds after the first draft (the README caps it at 3).
+        generate_num_ctx: Context window (tokens) requested for generation calls; must
+            hold the instructions, field list, examples and the answer.
+        rule_author: ``author`` written into generated rules.
+        generation_tasks: Task file read by ``forge bench generation``.
         reports_cache_dir: Where fetched gold-set report snapshots are kept.
         log_level: Minimum log level.
         log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
@@ -120,6 +132,14 @@ class Settings(BaseSettings):
     think: bool | None = None
     gold_ttps: Path = Path("bench/gold/ttps.yaml")
     reports_cache_dir: Path = Path(".forge-cache/reports")
+    field_dictionaries_dir: Path = Path("field_dictionaries")
+    sigma_index: Path = Path(".forge-cache/sigma/sigma-index.npz")
+    pysigma_cache_dir: Path = Path(".forge-cache/pysigma")
+    examples_k: Annotated[int, Field(ge=0, le=10)] = 3
+    max_repairs: Annotated[int, Field(ge=0, le=3)] = 3
+    generate_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
+    rule_author: Annotated[str, Field(min_length=1, max_length=200)] = "Sigma Forge"
+    generation_tasks: Path = Path("bench/generation/tasks.yaml")
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT
 

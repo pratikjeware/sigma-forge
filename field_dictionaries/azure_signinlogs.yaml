@@ -1,0 +1,124 @@
+# Field dictionary for azure/signinlogs: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: azure, service: signinlogs}
+description: Microsoft Entra ID sign-in logs (the SigninLogs table).
+sources:
+  - title: "Azure Monitor table reference, SigninLogs (last updated 2026-08-27)"
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (6 not in the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - AADTenantId
+  - Agent
+  - Agent.*
+  - AlternateSignInName
+  - AppDisplayName
+  - AppId
+  - AppliedConditionalAccessPolicies
+  - AppliedEventListeners
+  - AppliedEventListeners.*
+  - AppOwnerTenantId
+  - AuthenticationAppDeviceDetails
+  - AuthenticationAppPolicyEvaluationDetails
+  - AuthenticationContextClassReferences
+  - AuthenticationDetails
+  - AuthenticationMethodsUsed
+  - AuthenticationProcessingDetails
+  - AuthenticationProtocol
+  - AuthenticationRequirement
+  - AuthenticationRequirementPolicies
+  - AuthenticatorAppLocation
+  - AutonomousSystemNumber
+  - Category
+  - ClientAppUsed
+  - ClientCredentialType
+  - ClientSessionId
+  - ConditionalAccessAudiences
+  - ConditionalAccessPolicies
+  - ConditionalAccessPolicies.*
+  - ConditionalAccessStatus
+  - CorrelationId
+  - CreatedDateTime
+  - CrossTenantAccessType
+  - DeviceDetail
+  - DeviceDetail.*
+  - DurationMs
+  - FederatedCredentialId
+  - FlaggedForReview
+  - GlobalSecureAccessIpAddress
+  - HomeTenantId
+  - HomeTenantName
+  - Id
+  - Identity
+  - IncomingTokenType
+  - IPAddress
+  - IPAddressFromResourceProvider
+  - IsInteractive
+  - IsRisky
+  - IsTenantRestricted
+  - IsThroughGlobalSecureAccess
+  - Level
+  - Location
+  - LocationDetails
+  - LocationDetails.*
+  - MfaDetail
+  - MfaDetail.*
+  - NetworkLocationDetails
+  - OperationName
+  - OperationVersion
+  - OriginalRequestId
+  - OriginalTransferMethod
+  - ProcessingTimeInMilliseconds
+  - Resource
+  - ResourceDisplayName
+  - ResourceGroup
+  - ResourceId
+  - ResourceIdentity
+  - ResourceOwnerTenantId
+  - ResourceProvider
+  - ResourceServicePrincipalId
+  - ResourceTenantId
+  - ResultDescription
+  - ResultSignature
+  - ResultType
+  - RiskDetail
+  - RiskEventTypes
+  - RiskEventTypes_V2
+  - RiskLevel
+  - RiskLevelAggregated
+  - RiskLevelDuringSignIn
+  - RiskState
+  - RootActorID
+  - ServicePrincipalId
+  - ServicePrincipalName
+  - SessionId
+  - SessionLifetimePolicies
+  - SignInIdentifier
+  - SignInIdentifierType
+  - SourceAppClientId
+  - SourceSystem
+  - Status
+  - Status.*
+  - TimeGenerated
+  - TokenIssuerName
+  - TokenIssuerType
+  - TokenProtectionStatusDetails
+  - TokenProtectionStatusDetails.*
+  - Type
+  - UniqueTokenIdentifier
+  - UserAgent
+  - UserDisplayName
+  - UserId
+  - UserPrincipalName
+  - UserType
+  # Used by SigmaHQ rules but not named by the sources above:
+  - ActivityDetails
+  - ClientApp
+  - Username
+  - conditionalAccessStatus
+  - properties.message
+  - userAgent

@@ -1,0 +1,83 @@
+# Field dictionary for okta/okta: the field names a generated Sigma rule may use.
+# Built with `forge fields suggest` from the sources below, then reviewed by hand; see
+# docs/reference/field-dictionaries.md and ADR 0014. A trailing `.*` allows any nested key.
+---
+logsource: {product: okta, service: okta}
+description: Okta System Log events (LogEvent objects).
+sources:
+  - title: "Okta System Log API, LogEvent object (Okta Java SDK 19.0.0 model)"
+    url: https://developer.okta.com/okta-sdk-java/apidocs/com/okta/sdk/resource/model/LogEvent.html
+    checked: 2026-12-20
+  - title: "Fields observed in the 4 Okta datasets of datasets/manifest.yaml"
+    url: https://github.com/pratikjeware/sigma-forge/blob/main/datasets/manifest.yaml
+    checked: 2026-12-20
+  - title: "Field names used by SigmaHQ rules for this log source (all covered by the sources above)"
+    url: https://github.com/SigmaHQ/sigma/tree/9688134317a26242bf6e3a1a047e2a4451fcd648/rules
+    checked: 2026-12-20
+fields:
+  - actor
+  - actor.alternateId
+  - actor.detailEntry
+  - actor.detailEntry.*
+  - actor.displayName
+  - actor.id
+  - actor.type
+  - authenticationContext
+  - authenticationContext.authenticationProvider
+  - authenticationContext.authenticationStep
+  - authenticationContext.credentialProvider
+  - authenticationContext.credentialType
+  - authenticationContext.externalSessionId
+  - authenticationContext.interface
+  - authenticationContext.issuer.id
+  - authenticationContext.issuer.type
+  - client
+  - client.device
+  - client.geographicalContext.city
+  - client.geographicalContext.country
+  - client.geographicalContext.geolocation.lat
+  - client.geographicalContext.geolocation.lon
+  - client.geographicalContext.postalCode
+  - client.geographicalContext.state
+  - client.id
+  - client.ipAddress
+  - client.userAgent.browser
+  - client.userAgent.os
+  - client.userAgent.rawUserAgent
+  - client.zone
+  - debugContext
+  - debugContext.debugData.*
+  - debugContext.debugData.concurrencyPercentage
+  - debugContext.debugData.dtHash
+  - debugContext.debugData.protocol
+  - debugContext.debugData.rateLimitPercentage
+  - debugContext.debugData.requestId
+  - debugContext.debugData.requestUri
+  - debugContext.debugData.threatDetections
+  - debugContext.debugData.threatSuspected
+  - debugContext.debugData.url
+  - displayMessage
+  - eventType
+  - legacyEventType
+  - outcome
+  - outcome.reason
+  - outcome.result
+  - published
+  - request
+  - request.ipChain
+  - securityContext
+  - securityContext.asNumber
+  - securityContext.asOrg
+  - securityContext.domain
+  - securityContext.isp
+  - securityContext.isProxy
+  - severity
+  - target
+  - target.*
+  - transaction
+  - transaction.detail
+  - transaction.detail.*
+  - transaction.id
+  - transaction.type
+  - uuid
+  - version
