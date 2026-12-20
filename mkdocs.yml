@@ -59,6 +59,9 @@ nav:
   - Development: development.md
   - Evaluation: evaluation.md
   - Backlog: backlog.md
+  - Publication:
+      - publication/blog-post.md
+      - publication/cfp.md
   - Decisions:
       - decisions/index.md
       - decisions/0001-record-architecture-decisions.md
@@ -85,6 +88,7 @@ nav:
       - decisions/0022-sigma-bench-ablation-grid.md
       - decisions/0023-promptfoo-prompt-regression-suite.md
       - decisions/0024-actionable-repair-feedback.md
+      - decisions/0025-streamlit-web-ui.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md
@@ -96,3 +100,4 @@ nav:
       - milestones/M4.md
       - milestones/M5.md
       - milestones/M6.md
+      - milestones/M7.md

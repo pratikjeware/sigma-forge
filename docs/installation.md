@@ -28,6 +28,9 @@ uv sync --project toolchains/kusto --locked   # creates toolchains/kusto/.venv (
 ```
 
 `forge convert` and `forge run` need it unless `--target` leaves KQL out.
+The web UI (`forge ui`) needs the `ui` extra (Streamlit), which `uv sync` installs with
+the dev group; for a runtime-only install use `uv sync --no-dev --extra ui` or
+`pip install 'sigma-forge[ui]'`.
 `forge run --pr` also needs `git` and the [GitHub CLI](https://cli.github.com/)
 signed in (`gh auth login`).
 

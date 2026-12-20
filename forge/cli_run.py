@@ -8,28 +8,21 @@ Typical flow::
     forge run https://example.org/report.html --out ../my-detections --pr
 """
 
-import datetime
 from pathlib import Path
 from typing import Annotated, Final
 
 import typer
 
 from forge.cli_datasets import read_rule
-from forge.cli_extract import extract_report
-from forge.cli_generate import ModelOption, generation_context
+from forge.cli_generate import ModelOption
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
 from forge.config import Settings
 from forge.convert.kusto import KustoSidecar
 from forge.convert.targets import Conversion, ConversionStatus, RuleConverter, Target
-from forge.datasets.manifest import load_manifest
 from forge.errors import ForgeError
-from forge.execute.loader import EventStore
-from forge.models import TTP
-from forge.output.emit import EmitResult, emit, slug
-from forge.output.pr import PullRequest, PullRequestPublisher
-from forge.output.record import RunRecord
-from forge.pipeline import DetectionPipeline, TTPOutcome
-from forge.runs import RunStore
+from forge.flow import pull_request, run_report
+from forge.output.emit import emit
+from forge.output.pr import PullRequestPublisher
 
 TargetOption = Annotated[
     list[Target] | None,
@@ -88,60 +81,6 @@ def convert(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
-def _print_outcome(outcome: TTPOutcome) -> None:
-    ttp = outcome.ttp
-    if outcome.record is None:
-        reason = outcome.not_emitted.reason if outcome.not_emitted else "unknown"
-        typer.echo(f"[--] {ttp.technique_id:<10} {reason}")
-        return
-    r = outcome.record
-    f1 = r.held_out.f1 if r.held_out is not None else None
-    score = f"held-out F1 {f1:.3f}" if f1 is not None else "not tested"
-    typer.echo(
-        f"[ok] {ttp.technique_id:<10} {r.logsource:<26} {score}; "
-        f"{r.converted}/{len(r.conversions)} conversions"
-    )
-
-
-def _generate(
-    settings: Settings, model: str, ttps: list[TTP], converter: RuleConverter
-) -> list[TTPOutcome]:
-    manifest = load_manifest(settings.datasets_manifest)
-    store = EventStore.open(settings.events_db)
-    runs = RunStore.open(settings.runs_db)
-    try:
-        with generation_context(settings) as context:
-            generator = context.generator(settings, model)
-            pipeline = DetectionPipeline(
-                generator, context.dictionaries, manifest, store, converter
-            )
-            run_id = runs.start("run", {"model": model, "ttps": len(ttps)})
-            outcomes = []
-            for i, ttp in enumerate(ttps):
-                outcome = pipeline.run(ttp)
-                _print_outcome(outcome)
-                if outcome.result is not None:
-                    held = outcome.record.held_out if outcome.record else None
-                    runs.record(
-                        run_id, f"{i:03d}-{ttp.technique_id}", outcome.result, {"final": held}
-                    )
-                outcomes.append(outcome)
-    finally:
-        runs.close()
-        store.close()
-    return outcomes
-
-
-def _pull_request(result: EmitResult, run: RunRecord) -> PullRequest:
-    source = slug(run.source.split("?")[0].rstrip("/").rsplit("/", 1)[-1], "-", "report")
-    return PullRequest(
-        branch=f"forge/{source[:40]}-{run.started:%Y%m%d%H%M%S}",
-        title=f"feat(detections): {len(run.rules)} Sigma rule(s) from {source[:60]}",
-        body=result.summary_text,
-        files=result.files(),
-    )
-
-
 def run(
     source: Annotated[str, typer.Argument(help="Report URL (http/https) or local file path.")],
     out: Annotated[
@@ -171,31 +110,21 @@ def run(
     """
     settings = load_cli_settings()
     tag = model or settings.model
-    started = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
     try:
         converter = make_converter(settings, target)
         publisher = PullRequestPublisher(out) if pr else None
         if publisher is not None:
             publisher.preflight()
-        extraction = extract_report(settings, source, tag)
-        ttps = [e.ttp for e in extraction.ttps]
-        typer.echo(f"{len(ttps)} TTP(s) extracted from {source}")
-        outcomes = _generate(settings, tag, ttps, converter)
-        record = RunRecord(
-            source=source,
-            model=tag,
-            started=started,
-            ttps=len(ttps),
-            rules=tuple(o.record for o in outcomes if o.record is not None),
-            not_emitted=tuple(o.not_emitted for o in outcomes if o.not_emitted is not None),
-        )
+        record = run_report(
+            settings, source, tag, converter, lambda e: typer.echo(e.message)
+        ).record
         if not record.rules:
             typer.echo("error: no rule passed validation; nothing written", err=True)
             raise typer.Exit(EXIT_CHECK_FAILED)
         result = emit(out, record)
         typer.echo(f"{len(record.rules)} rule(s) written to {out}; summary {out / result.summary}")
         if publisher is not None:
-            url = publisher.publish(_pull_request(result, record))
+            url = publisher.publish(pull_request(result, record))
             typer.echo(f"[ok] pull request: {url}")
     except ForgeError as exc:
         raise fail(exc) from exc

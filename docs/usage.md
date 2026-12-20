@@ -617,6 +617,47 @@ The lines above only show the output format. A run's held-out scores are not
 benchmark numbers: unlike `forge bench detection`, `forge run` lets the model see the
 dataset's SigmaHQ reference rule as an example.
 
+## `forge ui`
+
+Serves the web UI (M7, [ADR 0025](decisions/0025-streamlit-web-ui.md)) at
+`http://127.0.0.1:<port>` until you press Ctrl+C. It listens on the loopback address
+only; the address is not an option, because the app can call the model, write files
+and open pull requests with your `gh` sign-in and has no sign-in of its own. Needs the
+`ui` extra (installed by `uv sync` with the dev group, or `uv sync --extra ui`) and the
+same setup as `forge run`. Exits 2 when Streamlit is not installed and 1 when it
+exits with an error.
+
+| Option | Effect |
+|---|---|
+| `--port N` | Port on 127.0.0.1, 1024 to 65535; default 8501 |
+
+```console
+$ uv run forge ui
+Sigma Forge UI on http://127.0.0.1:8501 (Ctrl+C to stop)
+```
+
+The sidebar switches between two pages:
+
+- **New run.** Enter a report URL or a local path, the model (default `FORGE_MODEL`),
+  the query languages and the output directory, then press **Run**. The steps appear
+  live, the same lines `forge run` prints: the number of TTPs extracted, then one line
+  per TTP. Each TTP then has a panel with its evidence quote, its dev and held-out
+  scores and four tabs: **Rule** (the final YAML), **Iterations** (every attempt with
+  its validation findings, its dev score and a unified diff against the previous
+  attempt), **Conversions** (each query language, its pipeline and the query) and
+  **Test events** (the positive and negative fixtures). **Write files to the output
+  directory** writes exactly what `forge run --out` writes; then **Download the files
+  (zip)** gives the same files as an archive and **Open a pull request** runs the
+  `forge run --pr` workflow on the repository holding the output directory and shows
+  the pull request URL (or the reason it could not be opened).
+- **Past runs.** Pick any run recorded in `FORGE_RUNS_DB` (`forge run`, the UI itself,
+  `forge bench detection` and `forge bench ablation`) and one of its tasks to see the
+  held-out scores per stage and every attempt with its diff. The database is opened
+  read-only.
+
+Text from reports and models is shown as plain text or code, never rendered as
+Markdown, so a report cannot make the page load remote images or links.
+
 ## Executor cross-check (developer script)
 
 `scripts/zircolite_crosscheck.py` runs the 20 pairs in `datasets/crosscheck.yaml`

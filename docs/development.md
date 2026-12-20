@@ -12,7 +12,7 @@ uv sync --project toolchains/kusto --locked   # KQL sidecar, needed by its integ
 uv run pre-commit install     # run the hooks on every commit
 ```
 
-## Repository layout (M6)
+## Repository layout (M7)
 
 ```text
 forge/                 package (see Architecture for the module map)
@@ -23,6 +23,9 @@ forge/                 package (see Architecture for the module map)
                        and `forge bench generation`
   cli_detection.py     `forge score`, `forge bench reference` and `forge bench detection`
   cli_run.py           `forge convert` and `forge run`
+  cli_ui.py            `forge ui`: serves the web UI on 127.0.0.1 (M7)
+  flow.py              the `forge run` flow with step events, shared by the CLI and the UI
+  ui/                  Streamlit app (app.py, layout only) and its view functions (views.py)
   cli_bench.py         `forge bench ablation|report|prompts` and `forge bench --cached` (M6)
   pipeline.py          one TTP to an emittable rule record (M5)
   proc.py              the one place that runs programs (git, gh, the KQL sidecar)
@@ -126,6 +129,18 @@ before pushing:
   the CLI's cached-LLM path; they need no network.
 - Each feature needs positive, negative and edge-case tests. Coverage must stay ≥ 85%
   overall and ≥ 95% on detection and scoring code once it exists.
+
+## Changing the web UI
+
+`forge/ui/app.py` only lays things out; put anything that computes what is shown in
+`forge/ui/views.py` and unit-test it there. Test the page with
+`streamlit.testing.v1.AppTest` as `tests/unit/test_ui.py` does: the `ready` fixture
+gives a mocked model, an event store and indexes, so a test can press **Run** and
+inspect `at.text`, `at.code`, `at.status` and the buttons. Show report or model text
+with `st.text`, `st.code`, `st.json` or `st.dataframe`; where a Markdown-rendering
+element (a label, heading or alert) must show it, wrap it in `plain()`. The test
+`test_untrusted_text_reaches_markdown_only_through_plain` fails otherwise. To look at
+the page in a browser, run `uv run forge ui` and open `http://127.0.0.1:8501`.
 
 ## Adding a CLI command
 

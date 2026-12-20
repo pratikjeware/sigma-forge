@@ -6,8 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
+Milestone M7 (UI, docs and publication). The v1.0.0 release and the demo wait for the
+acceptance runs.
+
+### Added
+
+- Web UI: `forge ui [--port]` serves a Streamlit app on 127.0.0.1 only. **New run**
+  shows the pipeline steps live and, per TTP, the evidence, dev and held-out scores,
+  the final rule, every iteration with its findings, dev score and diff, the
+  conversions and the test events; it writes the files, offers them as a zip and opens
+  the pull request. **Past runs** browses `FORGE_RUNS_DB` read-only
+  ([ADR 0025](docs/decisions/0025-streamlit-web-ui.md)).
+- `forge.flow`: `run_report()` with step events and `pull_request()`, shared by
+  `forge run` and the UI.
+- `RunStore.open(read_only=True)`, `RunStore.runs()`, `attempts()` and `held_out()`.
+- Optional dependency extra `ui` (Streamlit 1.68), included in the dev group.
+- Docs: ADR 0025, `forge ui` in usage, the UI in architecture and the threat model,
+  README limitations, a draft blog post and CFP abstract, and the
+  [M7 report](docs/milestones/M7.md).
+
 ### Changed
 
+- `forge run` delegates to `forge.flow`; its output is unchanged.
 - pySigma findings are written for a reader and the repair turn: `sigma.condition`
   lists the rule's selections, and issue details use rule syntax
   (`detection_item='Image|all: a.exe'`) instead of Python reprs
@@ -278,7 +300,8 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...v0.5.0
