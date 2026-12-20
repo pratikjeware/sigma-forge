@@ -1,0 +1,21 @@
+title: EDRSilencer - Windows Filtering Platform Filter Blocking EDR Agents
+id: 77fe9ea9-7f22-458f-924c-93aaec0db82c
+status: experimental
+description: Detects the use of EDRSilencer to add Windows Filtering Platform filters that block network traffic of EDR agents.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 5157
+    Application|contains: EDRSilencer.exe
+    NewValue|contains: EDRSilencer
+  condition: 1 of selection
+falsepositives:
+  - Administrative actions that require network blocking rules.
+level: high

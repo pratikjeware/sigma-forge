@@ -1,0 +1,22 @@
+title: DSRM Account Password Reset - Persistence
+id: 12f9bae4-0e70-410a-afbf-07898c45b529
+status: experimental
+description: Detects the resetting of the DSRM account password on a domain controller, which is a technique used for persistence.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: windows
+  service: security
+detection:
+  password_change:
+    EventID: 4724
+    ObjectClass: user
+    ObjectDN: CN=Directory Services Restore Mode,CN=Users,DC=domain,DC=com
+    NewValue: password
+  condition: 1 of password_change
+falsepositives:
+  - Administrative password changes for DSRM account during routine maintenance or updates.
+level: high

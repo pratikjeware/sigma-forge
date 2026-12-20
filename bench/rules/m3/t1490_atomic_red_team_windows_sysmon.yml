@@ -1,0 +1,26 @@
+title: Disable Windows Recovery via Bcdedit.exe
+id: df84fdd3-25d4-44ad-a16d-d9527b83d201
+status: experimental
+description: Detects the execution of bcdedit.exe with specific command-line arguments that disable Windows recovery and ignore boot failures.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.impact
+  - attack.t1490
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \bcdedit.exe
+  selection_cli:
+    CommandLine|contains:
+      - delete
+      - deletevalue
+      - import
+      - safeboot
+      - network
+  condition: all of selection_*
+falsepositives:
+  - Legitimate system maintenance and troubleshooting may use these commands.
+level: high

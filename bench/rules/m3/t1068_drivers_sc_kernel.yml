@@ -1,0 +1,23 @@
+title: Potential Privilege Escalation via SC.EXE Create Kernel Service
+id: 62aeb2cc-aecb-4e21-88da-8e0cd6e3ce42
+status: experimental
+description: Detects the use of sc.exe to create a kernel service with a vulnerable signed driver, indicative of a bring-your-own-vulnerable-driver attack.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \sc.exe
+  selection_commandline:
+    CommandLine|contains|all:
+      - create
+      - type=kernel
+  condition: all of selection_*
+falsepositives:
+  - Administrative tasks that require creating kernel services may generate similar logs.
+level: high

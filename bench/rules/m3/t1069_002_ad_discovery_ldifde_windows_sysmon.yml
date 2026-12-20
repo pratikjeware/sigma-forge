@@ -1,0 +1,22 @@
+title: Export Active Directory Objects Using Ldifde.exe
+id: 7071b665-9cb3-47fe-9c65-c8a2affed2dc
+status: experimental
+description: Detects the use of ldifde.exe to export Active Directory objects, including groups and their members.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.discovery
+  - attack.t1069.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \ldifde.exe
+    OriginalFileName: ldifde.exe
+  selection_cli:
+    CommandLine|contains: -f
+  condition: all of selection_*
+falsepositives:
+  - Backup operations, legitimate administrative tasks
+level: medium

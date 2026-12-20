@@ -1,0 +1,24 @@
+title: Ransomware SafeBoot Registry Key Modification via reg.exe
+id: 46ad8767-bd50-4616-9937-da75db6b39fd
+status: experimental
+description: Detects the use of reg.exe to modify the SafeBoot registry key, which is a common technique used by ransomware to ensure persistence.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.defense-impairment
+  - attack.t1112
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \reg.exe
+    OriginalFileName: reg.exe
+  selection_path:
+    CommandLine|contains:
+      - ' delete '
+      - \SYSTEM\CurrentControlSet\Control\SafeBoot
+  condition: all of selection_*
+falsepositives:
+  - Legitimate system maintenance and updates may use reg.exe to modify the SafeBoot registry key.
+level: high

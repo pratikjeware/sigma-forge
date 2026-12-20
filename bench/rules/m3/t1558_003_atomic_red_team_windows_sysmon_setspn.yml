@@ -1,0 +1,20 @@
+title: Kerberoasting Activity via setspn.exe
+id: 28076181-ea9c-417b-9e94-da32fb8cfc66
+status: experimental
+description: Detects the use of setspn.exe to list service principal names, which is indicative of Kerberoasting activity.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.credential-access
+  - attack.t1558.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: \setspn.exe
+    CommandLine|contains: setspn.exe -q
+  condition: all of selection
+falsepositives:
+  - Administrative tasks that require listing SPNs may be legitimate and not indicative of malicious activity.
+level: medium

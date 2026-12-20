@@ -1,0 +1,22 @@
+title: Malware Using Finger.exe for Command and Control
+id: 8344ade8-839c-4edd-a2d3-2ec17d93d398
+status: experimental
+description: Detects the use of the legacy finger.exe client to contact a remote host and download next-stage commands.
+author: Sigma Forge
+date: 2026-12-20
+tags:
+  - attack.command-and-control
+  - attack.t1071
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \finger.exe
+    OriginalFileName: finger.exe
+  selection_cli:
+    CommandLine|contains: finger
+  condition: all of selection_*
+falsepositives:
+  - Legitimate use of finger.exe for non-malicious purposes, such as network diagnostics or testing.
+level: high
