@@ -9,7 +9,7 @@ import yaml
 from typer.testing import CliRunner
 
 from forge.cli import app
-from forge.cli_generate import _slug
+from forge.cli_generate import model_slug
 from tests.attack_factories import write_bundle
 from tests.factories import entry, manifest_yaml
 from tests.generation_factories import draft, ttp
@@ -236,4 +236,4 @@ def test_bench_generation_task_without_dictionary(env: Path, mocks: respx.MockRo
 
 
 def test_slug() -> None:
-    assert _slug("Qwen2.5:7B-Instruct") == "qwen2.5-7b-instruct"
+    assert model_slug("Qwen2.5:7B-Instruct") == "qwen2.5-7b-instruct"

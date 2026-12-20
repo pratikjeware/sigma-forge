@@ -1,4 +1,4 @@
-"""The generator node and its static repair loop (README M3).
+"""The generator node and its static and dynamic repair loop (README M3 and M4).
 
 For one TTP and target log source:
 
@@ -9,10 +9,19 @@ For one TTP and target log source:
 3. render the draft to Sigma YAML in code and run the validator chain;
 4. while errors remain and fewer than ``max_repairs`` repairs were made, send the
    errors back as the next user turn (after the model's previous answer) and validate
-   the corrected draft.
+   the corrected draft;
+5. with a tester (M4), run each statically valid rule on the **dev** split of its
+   dataset; while it misses too much or matches benign events
+   (:class:`~forge.generate.dynamic.DynamicCriteria`) and fewer than
+   ``max_dynamic_repairs`` dynamic repairs were made, send the results and samples back.
+   A dynamic repair that breaks static validation goes through static repair again,
+   from the same static budget.
 
-Every attempt is kept with its findings, so evaluation can report the single-shot pass
-rate, the field-hallucination rate of first drafts and the repair gain. Calls run at
+Every attempt is kept with its findings and dev test, so evaluation can report the
+single-shot pass rate, the field-hallucination rate of first drafts and the repair
+gain. The final rule is the statically valid attempt with the best dev F1 (the
+earliest on ties), so a repair that makes the rule worse on dev is never kept; without
+a tester it is the last attempt, as in M3. Calls run at
 temperature 0 with JSON-schema output, so they are cached and reproducible. A model
 answer that does not match the schema, or a generation the server aborted, ends the
 loop for that TTP (asking again would return the same cached answer); connection and
@@ -23,13 +32,15 @@ import datetime
 import logging
 import uuid
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from enum import StrEnum
 from importlib import resources
 from typing import Final, Protocol
 
 from forge.extract.extractor import StructuredChat, fill
 from forge.fields.dictionary import FieldDictionary
 from forge.generate.draft import DraftError, RuleDraft, RuleMetadata, render_rule
+from forge.generate.dynamic import DynamicCriteria, RuleTester, dynamic_repair_messages
 from forge.llm.client import (
     ChatMessage,
     GenerationOptions,
@@ -38,6 +49,7 @@ from forge.llm.client import (
 )
 from forge.models import TTP
 from forge.rag.sigma_index import SigmaRuleDoc
+from forge.score import RuleTest
 from forge.validate.attack_tags import ExpectedAttack
 from forge.validate.chain import RuleValidator
 from forge.validate.findings import Finding, error
@@ -72,7 +84,9 @@ class GeneratorConfig:
         model: Chat model tag.
         options: Sampling options (temperature 0 for evaluation).
         examples_k: SigmaHQ examples shown to the model (0 disables retrieval).
-        max_repairs: Repair rounds after the first draft (README: at most 3).
+        max_repairs: Static repair rounds over the whole loop (README: at most 3).
+        max_dynamic_repairs: Dynamic repair rounds when a tester is given (at most 3).
+        criteria: The dev-split bar that triggers a dynamic repair.
         author: ``author`` written into generated rules.
     """
 
@@ -80,7 +94,23 @@ class GeneratorConfig:
     options: GenerationOptions = field(default_factory=GenerationOptions)
     examples_k: int = 3
     max_repairs: int = 3
+    max_dynamic_repairs: int = 3
+    criteria: DynamicCriteria = field(default_factory=DynamicCriteria)
     author: str = "Sigma Forge"
+
+
+class AttemptKind(StrEnum):
+    """Why an attempt was made."""
+
+    FIRST = "first"
+    STATIC = "static-repair"
+    DYNAMIC = "dynamic-repair"
+
+
+@dataclass(slots=True)
+class _Budget:
+    static: int
+    dynamic: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +124,8 @@ class Attempt:
         failure: Why the model call failed, if it did.
         eval_count: Tokens generated (0 for a cached or failed call).
         cached: Whether the answer came from the response cache.
+        kind: First draft, static repair or dynamic repair.
+        test: The dev-split test of a statically valid rule (M4), if a tester was given.
     """
 
     draft: RuleDraft | None
@@ -102,6 +134,8 @@ class Attempt:
     failure: str | None = None
     eval_count: int = 0
     cached: bool = False
+    kind: AttemptKind = AttemptKind.FIRST
+    test: RuleTest | None = None
 
     @property
     def passed(self) -> bool:
@@ -118,17 +152,24 @@ class GenerationResult:
         logsource: The target log source label, e.g. ``windows/process_creation``.
         example_ids: SigmaHQ rule IDs shown as examples.
         attempts: The first draft followed by each repair, in order.
+        selected: Index of the final attempt (see the module docstring); ``-1`` is the last.
     """
 
     ttp: TTP
     logsource: str
     example_ids: tuple[str, ...]
     attempts: tuple[Attempt, ...]
+    selected: int = -1
+
+    @property
+    def final(self) -> Attempt:
+        """The attempt whose rule is emitted (or the last one, if none passed)."""
+        return self.attempts[self.selected]
 
     @property
     def passed(self) -> bool:
-        """Whether the last attempt passed static validation."""
-        return bool(self.attempts) and self.attempts[-1].passed
+        """Whether the final attempt passed static validation."""
+        return bool(self.attempts) and self.final.passed
 
     @property
     def passed_first(self) -> bool:
@@ -136,14 +177,54 @@ class GenerationResult:
         return bool(self.attempts) and self.attempts[0].passed
 
     @property
+    def static_final(self) -> Attempt:
+        """Where static repair alone ended: the first valid attempt, else the last one.
+
+        This is the M3 rule, before any dynamic repair.
+        """
+        return next((a for a in self.attempts if a.passed), self.attempts[-1])
+
+    @property
     def repairs(self) -> int:
         """Repair rounds used."""
         return max(len(self.attempts) - 1, 0)
 
     @property
+    def dynamic_repairs(self) -> int:
+        """Dynamic repair rounds used."""
+        return sum(a.kind is AttemptKind.DYNAMIC for a in self.attempts)
+
+    @property
     def rule_yaml(self) -> str | None:
         """The final rule when it passed, else ``None`` (failing rules are never emitted)."""
-        return self.attempts[-1].rule_yaml if self.passed else None
+        return self.final.rule_yaml if self.passed else None
+
+
+def dev_quality(attempt: Attempt) -> float:
+    """How good an attempt's dev test was, for choosing the final rule.
+
+    The dev F1; ``1.0`` when the dev split has nothing to find and the rule matched
+    nothing; ``-1.0`` when the rule could not run or was not tested.
+    """
+    score = attempt.test.score if attempt.test is not None else None
+    if score is None:
+        return -1.0
+    return score.f1 if score.f1 is not None else 1.0
+
+
+def select_final(attempts: Sequence[Attempt]) -> int:
+    """Index of the final attempt: the valid, tested one with the best dev quality.
+
+    Ties go to the earliest attempt. Without any tested attempt it is the last one.
+
+    Example:
+        >>> select_final([Attempt(None, None, ()), Attempt(None, None, ())])
+        1
+    """
+    tested = [i for i, a in enumerate(attempts) if a.passed and a.test is not None]
+    if not tested:
+        return len(attempts) - 1
+    return max(tested, key=lambda i: (dev_quality(attempts[i]), -i))
 
 
 def _prompt(name: str) -> str:
@@ -247,7 +328,11 @@ class RuleGenerator:
         )
 
     def generate(
-        self, ttp: TTP, dictionary: FieldDictionary, exclude_ids: Collection[str] = ()
+        self,
+        ttp: TTP,
+        dictionary: FieldDictionary,
+        exclude_ids: Collection[str] = (),
+        tester: RuleTester | None = None,
     ) -> GenerationResult:
         """Draft, validate and repair a rule for ``ttp`` in ``dictionary``'s log source.
 
@@ -255,29 +340,55 @@ class RuleGenerator:
             ttp: The behaviour to detect.
             dictionary: The target log source and its fields.
             exclude_ids: SigmaHQ rule IDs never to show as examples.
+            tester: Tests valid rules on the dev split for dynamic repair; ``None``
+                stops at static validation (M3).
 
         Returns:
-            The attempts; ``result.rule_yaml`` is set only if the last one passed.
+            The attempts; ``result.rule_yaml`` is set only if the final one passed.
         """
         examples = self._retrieve(ttp, dictionary, exclude_ids)
         first = generation_messages(ttp, dictionary, examples)
         expected = ExpectedAttack(ttp.technique_id, ttp.tactic)
+        budget = _Budget(
+            static=self._config.max_repairs,
+            dynamic=self._config.max_dynamic_repairs if tester is not None else 0,
+        )
         attempts: list[Attempt] = []
-        messages = first
-        for _ in range(self._config.max_repairs + 1):
-            attempt = self._attempt(messages, dictionary, expected)
+        step: tuple[list[ChatMessage], AttemptKind] | None = (first, AttemptKind.FIRST)
+        while step is not None:
+            attempt = self._attempt(step[0], dictionary, expected, step[1])
+            if attempt.passed and attempt.rule_yaml is not None and tester is not None:
+                attempt = replace(attempt, test=tester.test(attempt.rule_yaml))
             attempts.append(attempt)
-            if attempt.passed or attempt.draft is None:
-                break
-            messages = repair_messages(
-                first, attempt.draft, [f for f in attempt.findings if f.blocking]
-            )
+            step = self._next_step(first, attempt, budget)
         return GenerationResult(
             ttp=ttp,
             logsource=dictionary.logsource.label,
             example_ids=tuple(e.id for e in examples),
             attempts=tuple(attempts),
+            selected=select_final(attempts),
         )
+
+    def _next_step(
+        self, first: list[ChatMessage], attempt: Attempt, budget: _Budget
+    ) -> tuple[list[ChatMessage], AttemptKind] | None:
+        """The next call to make after ``attempt``, or ``None`` to stop."""
+        if attempt.draft is None:
+            return None
+        if not attempt.passed:
+            if budget.static == 0:
+                return None
+            budget.static -= 1
+            errors = [f for f in attempt.findings if f.blocking]
+            return repair_messages(first, attempt.draft, errors), AttemptKind.STATIC
+        if attempt.test is None or budget.dynamic == 0:
+            return None
+        problems = self._config.criteria.problems(attempt.test)
+        if not problems:
+            return None
+        budget.dynamic -= 1
+        messages = dynamic_repair_messages(first, attempt.draft, problems, attempt.test)
+        return messages, AttemptKind.DYNAMIC
 
     def _retrieve(
         self, ttp: TTP, dictionary: FieldDictionary, exclude_ids: Collection[str]
@@ -289,7 +400,11 @@ class RuleGenerator:
         )
 
     def _attempt(
-        self, messages: list[ChatMessage], dictionary: FieldDictionary, expected: ExpectedAttack
+        self,
+        messages: list[ChatMessage],
+        dictionary: FieldDictionary,
+        expected: ExpectedAttack,
+        kind: AttemptKind,
     ) -> Attempt:
         try:
             answer = self._llm.chat_structured(
@@ -300,7 +415,7 @@ class RuleGenerator:
                 FAILURE_ABORTED if isinstance(exc, LLMGenerationAbortedError) else FAILURE_SCHEMA
             )
             logger.warning("unusable rule draft", extra={"reason": failure, "error": str(exc)})
-            return Attempt(draft=None, rule_yaml=None, findings=(), failure=failure)
+            return Attempt(draft=None, rule_yaml=None, findings=(), failure=failure, kind=kind)
         draft = answer.value
         try:
             rule_yaml = render_rule(draft, dictionary.logsource.as_sigma(), self._stamp())
@@ -311,6 +426,7 @@ class RuleGenerator:
                 findings=(error("draft.structure", str(exc)),),
                 eval_count=answer.eval_count,
                 cached=answer.cached,
+                kind=kind,
             )
         report = self._validator.validate(rule_yaml, expected)
         return Attempt(
@@ -319,4 +435,5 @@ class RuleGenerator:
             findings=report.findings,
             eval_count=answer.eval_count,
             cached=answer.cached,
+            kind=kind,
         )
