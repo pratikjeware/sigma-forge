@@ -10,7 +10,6 @@ Typical flow::
 
 import datetime
 import hashlib
-from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Final
 
@@ -45,29 +44,12 @@ from forge.config import Settings
 from forge.datasets.manifest import Manifest, load_manifest
 from forge.errors import ForgeError
 from forge.execute.loader import EventStore
-from forge.execute.split import Split, TableSplit, split_table
+from forge.execute.split import Split
 from forge.generate.generator import GenerationResult
 from forge.runs import RunStore
-from forge.score import DatasetScorer, RuleTest, Score, ScoringError
+from forge.score import RuleTest, Score, SplitScorers
 
 REFERENCE_RESULT: Final = DEFAULT_RESULTS_DIR / "m4-reference.json"
-
-
-class _Splits:
-    """Splits each table once per command."""
-
-    def __init__(self, store: EventStore) -> None:
-        self._store = store
-        self._tables: dict[str, TableSplit] = {}
-
-    def scorer(self, dataset_id: str, which: Split, keep: Callable[[str], bool]) -> DatasetScorer:
-        table = self._store.loaded().get(dataset_id)
-        if table is None:
-            msg = f"Dataset {dataset_id!r} is not loaded; run `forge datasets load` first."
-            raise ScoringError(msg)
-        if table not in self._tables:
-            self._tables[table] = split_table(self._store, table)
-        return DatasetScorer(self._store, dataset_id, self._tables[table], which, keep)
 
 
 def _no_fields(_field: str) -> bool:
@@ -114,7 +96,7 @@ def score(
         text = read_rule(rule)
         store = EventStore.open(settings.events_db)
         try:
-            splits = _Splits(store)
+            splits = SplitScorers(store)
             tests = [
                 (which, splits.scorer(dataset, which, _no_fields).test(text))
                 for which in split or list(Split)
@@ -170,7 +152,7 @@ def bench_reference(
         manifest = load_manifest(settings.datasets_manifest)
         store = EventStore.open(settings.events_db)
         try:
-            splits = _Splits(store)
+            splits = SplitScorers(store)
             outcomes = [
                 _reference(settings, splits, entry.id, entry.reference_rule)
                 for entry in manifest.datasets
@@ -193,7 +175,9 @@ def bench_reference(
     _write(record, out)
 
 
-def _reference(settings: Settings, splits: _Splits, dataset_id: str, path: str) -> ReferenceOutcome:
+def _reference(
+    settings: Settings, splits: SplitScorers, dataset_id: str, path: str
+) -> ReferenceOutcome:
     text = read_rule(settings.sigma_rules_dir / path)
     dev = splits.scorer(dataset_id, Split.DEV, _no_fields).test(text)
     held = splits.scorer(dataset_id, Split.HELD_OUT, _no_fields).test(text)
@@ -236,7 +220,7 @@ class _DetectionRun:
         model: str,
         context: GenerationContext,
         manifest: Manifest,
-        splits: _Splits,
+        splits: SplitScorers,
     ) -> None:
         self._today = datetime.date.today()
         self._settings = settings
@@ -330,7 +314,7 @@ def _run_detection(
         with generation_context(settings, cache_only=cached) as context:
             config = _detection_config(settings, tag, context)
             run_id = runs.start("bench detection", config.model_dump())
-            run = _DetectionRun(settings, tag, context, manifest, _Splits(store))
+            run = _DetectionRun(settings, tag, context, manifest, SplitScorers(store))
             outcomes: list[DetectionOutcome] = []
             for task in tasks:
                 result, stages = run(task)

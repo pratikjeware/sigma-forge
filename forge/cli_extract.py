@@ -60,7 +60,9 @@ ModelOption = Annotated[
 
 
 @dataclass(frozen=True)
-class _Pipeline:
+class ExtractionPipeline:
+    """The ATT&CK catalogue and the TTP extractor of one command."""
+
     catalog: AttackCatalog
     extractor: TTPExtractor
 
@@ -91,7 +93,10 @@ def _catalog(settings: Settings) -> AttackCatalog:
 
 
 @contextmanager
-def _pipeline(settings: Settings, model: str, *, cache_only: bool = False) -> Iterator[_Pipeline]:
+def extraction_pipeline(
+    settings: Settings, model: str, *, cache_only: bool = False
+) -> Iterator[ExtractionPipeline]:
+    """Open the ATT&CK catalogue and index and an extractor for ``model``."""
     catalog = _catalog(settings)
     embedding = _embedding(settings)
     index = VectorIndex.load(settings.attack_index, attack_index_meta(catalog, embedding))
@@ -114,7 +119,7 @@ def _pipeline(settings: Settings, model: str, *, cache_only: bool = False) -> It
             ),
         )
         retriever = AttackRetriever(catalog, index, client, embedding)
-        yield _Pipeline(catalog, TTPExtractor(client, retriever, catalog, config))
+        yield ExtractionPipeline(catalog, TTPExtractor(client, retriever, catalog, config))
 
 
 @attack_app.command("download")
@@ -180,20 +185,29 @@ def extract(
         forge extract report.pdf --model llama3.1:8b --json
     """
     settings = load_cli_settings()
-    limits = IngestLimits(settings.ingest_max_bytes, settings.ingest_max_pdf_pages)
     try:
-        with _web_http(settings) as web:
-            report = load_report(source, limits, web)
-        chunks = chunk_text(
-            behaviour_text(report.text),
-            max_tokens=settings.chunk_tokens,
-            overlap_tokens=settings.chunk_overlap_tokens,
-        )
-        with _pipeline(settings, model or settings.model) as pipeline:
-            result = pipeline.extractor.extract(chunks)
+        result = extract_report(settings, source, model or settings.model)
     except ForgeError as exc:
         raise fail(exc) from exc
     _print_extraction(result, as_json=as_json)
+
+
+def extract_report(settings: Settings, source: str, model: str) -> ExtractionResult:
+    """Fetch or read a report, chunk its behaviour sections and extract its TTPs.
+
+    Raises:
+        ForgeError: If the report cannot be loaded or the model cannot be reached.
+    """
+    limits = IngestLimits(settings.ingest_max_bytes, settings.ingest_max_pdf_pages)
+    with _web_http(settings) as web:
+        report = load_report(source, limits, web)
+    chunks = chunk_text(
+        behaviour_text(report.text),
+        max_tokens=settings.chunk_tokens,
+        overlap_tokens=settings.chunk_overlap_tokens,
+    )
+    with extraction_pipeline(settings, model) as pipeline:
+        return pipeline.extractor.extract(chunks)
 
 
 def _print_extraction(result: ExtractionResult, *, as_json: bool) -> None:
@@ -255,7 +269,10 @@ def bench_extraction(
     tag = model or settings.model
     try:
         reports = load_gold(settings.gold_ttps).select(only or (), split)
-        with _web_http(settings) as web, _pipeline(settings, tag, cache_only=cached) as pipeline:
+        with (
+            _web_http(settings) as web,
+            extraction_pipeline(settings, tag, cache_only=cached) as pipeline,
+        ):
             config = _bench_config(settings, tag)
             scores = []
             for score in score_reports(

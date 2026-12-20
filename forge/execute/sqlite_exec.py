@@ -149,6 +149,31 @@ def compile_rule(rule_yaml: str) -> CompiledRule:
     )
 
 
+def logsource_table(logsource: dict[str, str]) -> str | None:
+    """The table rules with this log source run on, or ``None`` if none is routed.
+
+    Uses the same pipelines as :func:`compile_rule`, on a one-condition probe rule,
+    so the answer can never disagree with where a real rule of the log source runs.
+
+    Example:
+        >>> logsource_table({"product": "windows", "category": "process_creation"})
+        'windows_sysmon'
+        >>> logsource_table({"product": "gcp", "service": "gcp.audit"}) is None
+        True
+    """
+    probe = yaml.safe_dump(
+        {
+            "title": "Sigma Forge log source probe",
+            "logsource": logsource,
+            "detection": {"selection": {"probe": "probe"}, "condition": "selection"},
+        }
+    )
+    try:
+        return compile_rule(probe).table
+    except ExecutorError:
+        return None
+
+
 class SigmaExecutor:
     """Runs compiled rules on an :class:`~forge.execute.loader.EventStore`."""
 

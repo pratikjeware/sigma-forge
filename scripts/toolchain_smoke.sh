@@ -6,7 +6,8 @@
 #                shallow-cloned at the pinned commit into vendor/sigma (git-ignored).
 #
 # The pinned commit makes the result reproducible; bump it deliberately and record
-# the change in CHANGELOG.md. Requires `uv sync` (toolchain dependency group).
+# the change in CHANGELOG.md. Requires `uv sync` (toolchain dependency group) and, for the
+# KQL conversion, `uv sync --project toolchains/kusto --locked` (ADR 0020).
 set -euo pipefail
 
 SIGMAHQ_COMMIT="9688134317a26242bf6e3a1a047e2a4451fcd648"  # SigmaHQ/sigma main, 2026-12-02
@@ -31,4 +32,7 @@ convert -t splunk -p splunk_windows "${rules}/windows/process_creation/proc_crea
 convert -t splunk --without-pipeline "${rules}/cloud/aws/cloudtrail/aws_cloudtrail_bucket_block_public_access_weakened.yml"
 convert -t lucene -p ecs_windows "${rules}/windows/process_creation/proc_creation_win_7zip_password_compression.yml"
 convert -t sqlite --without-pipeline "${rules}/windows/process_creation/proc_creation_win_7zip_password_compression.yml"
+echo "::group::forge convert (SPL, Lucene, ES|QL, KQL)"
+uv run --frozen forge convert "${rules}/windows/process_creation/proc_creation_win_7zip_password_compression.yml"
+echo "::endgroup::"
 echo "toolchain smoke test passed"

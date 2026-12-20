@@ -97,6 +97,8 @@ class Settings(BaseSettings):
         rule_author: ``author`` written into generated rules.
         generation_tasks: Task file read by ``forge bench generation``.
         reports_cache_dir: Where fetched gold-set report snapshots are kept.
+        kusto_toolchain_dir: The isolated KQL conversion environment (ADR 0020), set up
+            with ``uv sync --project toolchains/kusto --locked``.
         log_level: Minimum log level.
         log_format: ``text`` for humans, ``json`` for machine-readable structured logs.
     """
@@ -150,6 +152,7 @@ class Settings(BaseSettings):
     generate_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
     rule_author: Annotated[str, Field(min_length=1, max_length=200)] = "Sigma Forge"
     generation_tasks: Path = Path("bench/generation/tasks.yaml")
+    kusto_toolchain_dir: Path = Path("toolchains/kusto")
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT
 
