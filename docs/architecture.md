@@ -30,7 +30,7 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_detection`, `forge.cli_run`, `forge.cli_bench`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), `score`, `bench reference` and `bench detection` (M4), `convert` and `run` (`cli_run`, M5), `bench ablation`, `bench report`, `bench prompts` and `bench --cached` (`cli_bench`, M6), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔, M4 ✔, M5 ✔, M6 ✔ |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_detection`, `forge.cli_run`, `forge.cli_bench`, `forge.cli_ui`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), `score`, `bench reference` and `bench detection` (M4), `convert` and `run` (`cli_run`, M5), `bench ablation`, `bench report`, `bench prompts` and `bench --cached` (`cli_bench`, M6), `ui` (`cli_ui`, M7), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔, M4 ✔, M5 ✔, M6 ✔, M7 ✔ |
 | `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
 | `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
 | `forge.ingest` | Bounded fetching (`fetch`), HTML/PDF/Markdown to text (`convert`, trafilatura and pypdfium2), behaviour-section filter (`sections`), estimated-token chunking (`chunk`) | M2 ✔ |
@@ -48,10 +48,12 @@ flowchart LR
 | `forge.execute.evaluate` | Recall and false-positive counts of a rule against one dataset's labels | M1 ✔ |
 | `forge.execute.split` | Dev/held-out split of every dataset by event time, per label ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)) | M4 ✔ |
 | `forge.score` | Event-level scoring of a rule on one dataset split: TP, FP, FN, precision, recall, F1, zero-hit, noise, rendered FN/FP samples; the scorer is bound to one split when built | M4 ✔ |
-| `forge.runs` | Append-only SQLite record of benchmark runs, every attempt and the held-out scores | M4 ✔ |
+| `forge.runs` | Append-only SQLite record of benchmark runs, every attempt and the held-out scores; read-only reader for the UI | M4 ✔, M7 ✔ |
 | `forge.convert` | Conversion to Splunk SPL, Elastic Lucene and ES\|QL in process (`targets`) and to KQL through the isolated pySigma 1.x sidecar (`kusto`), pipelines chosen by log source ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)) | M5 ✔ |
 | `forge.pipeline` | One TTP to an emittable record: dictionary, dataset lookup, generation with dev-split repair, held-out score, conversions, test events. Not a graph framework: stages are plain Python ([ADR 0019](decisions/0019-plain-python-orchestration.md)) | M5 ✔ |
 | `forge.output` | Rule and run records (`record`, the README's `RuleArtifact`), test events from the event store (`samples`), Markdown reports and the score table (`report`), the file layout (`emit`) and the git/gh pull request workflow (`pr`) ([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)) | M5 ✔ |
+| `forge.flow` | The `forge run` flow as observable steps (`run_report`, `pull_request`), shared by the CLI and the web UI ([ADR 0024](decisions/0024-streamlit-web-ui.md)) | M7 ✔ |
+| `forge.ui`, `forge.cli_ui` | Streamlit web UI: layout (`app`), view functions such as attempt diffs, score rows and the zip bundle (`views`); `forge ui` serves it on 127.0.0.1 only | M7 ✔ |
 | `forge.proc` | The one place that starts programs (git, gh, the KQL sidecar): absolute paths, argument lists, no shell, timeouts, bounded output | M5 ✔ |
 
 ## Design principles
@@ -344,12 +346,38 @@ sequenceDiagram
     G-->>CLI: pull request URL
 ```
 
+## Sequence: a run in the web UI (M7)
+
+```mermaid
+sequenceDiagram
+    actor U as Browser on this machine
+    participant S as Streamlit (127.0.0.1)
+    participant A as forge/ui/app.py
+    participant F as forge.flow
+    participant R as RunStore
+    U->>S: report URL, Run
+    S->>A: re-run the script
+    A->>F: run_report(source, model, converter, observer)
+    F-->>A: RunEvent "N TTP(s) extracted"
+    A-->>U: step line in the status box
+    loop each TTP
+        F->>R: record every attempt
+        F-->>A: RunEvent with the TTPOutcome
+        A-->>U: step line
+    end
+    F-->>A: RunResult
+    A-->>U: rule, iterations with diffs, scores, conversions, test events
+    U->>A: Write files / Download / Open a pull request
+    A->>A: emit(), bundle(), PullRequestPublisher
+```
+
 ## Trust boundaries
 
 ```mermaid
 flowchart TB
     subgraph Host["Developer machine (trusted code)"]
         CLI[forge CLI and pipeline]
+        UI[forge ui: Streamlit on 127.0.0.1]
         Cache[(LLM cache, SQLite runs)]
     end
     subgraph Local["Local services (semi-trusted)"]
@@ -374,7 +402,11 @@ flowchart TB
     CLI --> Cache
     CLI -- argument list, rule on stdin, timeout, bounded JSON --> Kusto
     CLI -- new branch, only the written files, body on stdin --> GH
+    UI -- same flow and checks as the CLI --> CLI
 ```
+
+The browser talks to the UI over the loopback interface only; report and model text
+is shown as plain text, never as Markdown or HTML.
 
 The [threat model](threat-model.md) lists the assets, actors and mitigations for each
 boundary.

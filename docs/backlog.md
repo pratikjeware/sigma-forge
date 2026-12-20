@@ -156,8 +156,15 @@ the other benchmark work; it moved there.
 
 - [ ] Latency beyond generation time: cache prompt-processing time with each answer.
 
-## M7 — UI, docs & publication
+## M7 — UI, docs & publication (see the [M7 report](milestones/M7.md))
 
-- [ ] Streamlit app showing pipeline steps, iteration diffs, scores and conversions.
-- [ ] README results, limitations, quickstart; blog post.
-- Acceptance: v1.0.0 release and demo.
+- [x] Streamlit app showing pipeline steps, iteration diffs, scores and conversions,
+      with download and pull request (`forge ui`, [ADR 0024](decisions/0024-streamlit-web-ui.md)).
+- [x] README quickstart and limitations (results block generated with the M6 runs).
+- [ ] Blog post and CFP: drafts in `docs/publication/`; results and submission after the runs.
+- [ ] Acceptance: v1.0.0 release and a demo GIF recorded from a real run.
+
+### Carried over from M7
+
+- [ ] Per-call progress in the UI (an observer inside the generator).
+- [ ] Show an earlier run's conversions and test events in Past runs.

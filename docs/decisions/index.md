@@ -29,3 +29,4 @@ editing it.
 | [0021](0021-output-layout-and-pull-request-workflow.md) | Output layout, test fixtures and the pull request workflow | Accepted |
 | [0022](0022-sigma-bench-ablation-grid.md) | Sigma-Bench: an ablation grid of detection runs, stages as the repair ablation | Accepted |
 | [0023](0023-promptfoo-prompt-regression-suite.md) | promptfoo prompt suite through Python hooks, and a prompt-fingerprint gate in CI | Accepted |
+| [0024](0024-streamlit-web-ui.md) | A local Streamlit UI over the `forge run` flow, bound to loopback | Accepted |
