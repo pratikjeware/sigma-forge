@@ -1,0 +1,24 @@
+# Sigma-Bench (M6) experiment grid. See docs/evaluation.md ("Sigma-Bench ablations").
+#
+# Every model is run with every context variant: one cell = one `forge bench detection`
+# run over all generation tasks. Each run also scores its single-shot, static-repair and
+# static + dynamic repair rules, which is the repair ablation.
+# Models: the three candidates measured in M0 (docs/milestones/M0.md).
+version: 1
+models:
+  - qwen2.5:7b-instruct
+  - llama3.1:8b
+  - qwen2.5-coder:7b
+variants:
+  - id: no-rag
+    description: No examples, no field list
+    examples_k: 0
+    show_fields: false
+  - id: examples
+    description: SigmaHQ examples
+    examples_k: 3
+    show_fields: false
+  - id: examples-fields
+    description: SigmaHQ examples + field dictionary
+    examples_k: 3
+    show_fields: true

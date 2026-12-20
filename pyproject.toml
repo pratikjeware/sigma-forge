@@ -1,6 +1,6 @@
 [project]
 name = "sigma-forge"
-version = "0.6.0"
+version = "0.7.0"
 description = "An evaluated LLM pipeline from threat intel to tested, multi-SIEM Sigma detections."
 readme = "README.md"
 license = "MIT"
@@ -17,6 +17,7 @@ classifiers = [
 dependencies = [
     "defusedxml>=0.7.1,<1",
     "httpx>=0.28,<1",
+    "matplotlib>=3.10,<4",
     "numpy>=2.1,<3",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",

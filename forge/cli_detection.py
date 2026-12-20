@@ -37,6 +37,7 @@ from forge.cli_generate import (
     ModelOption,
     TaskSetupError,
     generation_context,
+    generator_config,
     model_slug,
 )
 from forge.cli_support import EXIT_CHECK_FAILED, fail, load_cli_settings
@@ -45,7 +46,7 @@ from forge.datasets.manifest import Manifest, load_manifest
 from forge.errors import ForgeError
 from forge.execute.loader import EventStore
 from forge.execute.split import Split
-from forge.generate.generator import GenerationResult
+from forge.generate.generator import GenerationResult, GeneratorConfig
 from forge.runs import RunStore
 from forge.score import RuleTest, Score, SplitScorers
 
@@ -111,20 +112,28 @@ def score(
         raise typer.Exit(EXIT_CHECK_FAILED)
 
 
-def _check_reproduced[T: BaseModel](result: T, target: Path, kind: type[T]) -> None:
-    """Exit 1 unless ``result`` equals the committed result file ``target``."""
+def reproduces[T: BaseModel](result: T, target: Path, kind: type[T]) -> bool:
+    """Whether ``result`` equals the committed result file ``target`` (printing the verdict)."""
     try:
         committed = kind.model_validate_json(target.read_bytes())
     except (OSError, ValidationError) as exc:
         typer.echo(f"Cannot read the committed result {target}: {exc}", err=True)
-        raise typer.Exit(EXIT_CHECK_FAILED) from exc
+        return False
     if committed != result:
         typer.echo(f"[--] this run does not reproduce {target}", err=True)
-        raise typer.Exit(EXIT_CHECK_FAILED)
+        return False
     typer.echo(f"[ok] reproduced {target}")
+    return True
 
 
-def _write(result: BaseModel, target: Path) -> None:
+def _check_reproduced[T: BaseModel](result: T, target: Path, kind: type[T]) -> None:
+    """Exit 1 unless ``result`` equals the committed result file ``target``."""
+    if not reproduces(result, target, kind):
+        raise typer.Exit(EXIT_CHECK_FAILED)
+
+
+def write_result(result: BaseModel, target: Path) -> None:
+    """Write a result record as indented JSON."""
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
     typer.echo(f"results written to {target}")
@@ -172,7 +181,7 @@ def bench_reference(
     if check:
         _check_reproduced(record, out, ReferenceResult)
         return
-    _write(record, out)
+    write_result(record, out)
 
 
 def _reference(
@@ -211,25 +220,35 @@ def _detection_config(
     )
 
 
-class _DetectionRun:
-    """Runs one task: generate against dev, then score each stage on held-out."""
+class DetectionRun:
+    """Runs one task: generate against dev, then score each stage on held-out.
+
+    Shared by ``forge bench detection`` (M4) and ``forge bench ablation`` (M6), which
+    passes its own generator settings for each experiment.
+    """
 
     def __init__(
         self,
         settings: Settings,
-        model: str,
         context: GenerationContext,
         manifest: Manifest,
         splits: SplitScorers,
+        config: GeneratorConfig,
     ) -> None:
+        """Bind a run to its settings, context, datasets and generator settings."""
         self._today = datetime.date.today()
         self._settings = settings
-        self._model = model
         self._context = context
         self._manifest = manifest
         self._splits = splits
+        self._config = config
 
     def __call__(self, task: GenerationTask) -> tuple[GenerationResult, dict[Stage, Score | None]]:
+        """Generate the task's rule with dev-split repair and score each stage on held-out.
+
+        Raises:
+            TaskSetupError: If the task's log source has no field dictionary.
+        """
         dictionary = self._context.dictionaries.for_logsource(task.logsource.as_sigma())
         if dictionary is None:
             msg = f"Task {task.id}: no field dictionary for {task.logsource.label}"
@@ -237,7 +256,7 @@ class _DetectionRun:
         reference = self._manifest.get(task.id).reference_rule
         exclude = [self._context.corpus.id_of_path(reference)] if reference else []
         stamp = task_stamp(task.id, self._settings.rule_author, self._today)
-        generator = self._context.generator(self._settings, self._model, stamp)
+        generator = self._context.generator(self._settings, self._config.model, stamp, self._config)
         dev = self._splits.scorer(task.id, Split.DEV, dictionary.allows)
         result = generator.generate(
             task_ttp(task, self._context.catalog), dictionary, [i for i in exclude if i], dev
@@ -300,7 +319,7 @@ def bench_detection(
     if cached:
         _check_reproduced(record, target, DetectionBenchResult)
         return
-    _write(record, target)
+    write_result(record, target)
 
 
 def _run_detection(
@@ -314,7 +333,9 @@ def _run_detection(
         with generation_context(settings, cache_only=cached) as context:
             config = _detection_config(settings, tag, context)
             run_id = runs.start("bench detection", config.model_dump())
-            run = _DetectionRun(settings, tag, context, manifest, SplitScorers(store))
+            run = DetectionRun(
+                settings, context, manifest, SplitScorers(store), generator_config(settings, tag)
+            )
             outcomes: list[DetectionOutcome] = []
             for task in tasks:
                 result, stages = run(task)

@@ -124,14 +124,37 @@ the other benchmark work; it moved there.
       pipeline cannot pick a table) and for non-Windows log sources.
 - [ ] A test runner for the emitted `tests/<id>/*.json` fixtures in a detection repository.
 
-## M6 — Sigma-Bench
+## M6 — Sigma-Bench (see the [M6 report](milestones/M6.md))
 
-- [ ] 30–50 curated public reports with gold TTPs and gold rules.
-- [ ] Experiments: models, RAG variants, repair variants.
-- [ ] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
-- [ ] Charts committed to `bench/results/`.
-- [ ] promptfoo regression suite for the extraction and generation prompts (moved from M3).
-- Acceptance: results table and charts in the README.
+- [ ] 30–50 curated public reports with gold TTPs and gold rules (15 from M2; the
+      expansion needs pinned report snapshots).
+- [x] Experiments: models, RAG variants, repair variants (`forge bench ablation`,
+      [ADR 0022](decisions/0022-sigma-bench-ablation-grid.md)).
+- [x] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
+- [ ] Charts committed to `bench/results/` (drawn by `forge bench report`; committed with the runs).
+- [x] promptfoo regression suite for the extraction and generation prompts (moved from M3),
+      with a CI gate on prompt changes ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
+- [ ] First recorded prompt-suite run (`scripts/prompt_suite.sh`) and its `baseline.json`.
+- [ ] Acceptance: results table and charts in the README. Needs the 9 ablation runs.
+
+### Carried over from M6
+
+- [ ] Static repair cannot fix some drafts: pySigma's messages for `sigma.condition` and
+      `sigma.invalid_modifier_combinations` do not say how to fix the rule (no list of
+      selection names; a long object repr), the model returns the same draft, and the
+      next repair turn is then the same request, so it is answered from the cache.
+      Seen in the prompt suite's CloudTrail and Okta cases. Changes the repair requests
+      of M3 and M4, so those runs must be redone with it.
+- [ ] Prompt-suite known failures to fix (see `bench/promptfoo/baseline.json`): the
+      Windows behaviour excerpt (llama3.1:8b quotes only "whoami /priv", too short to
+      count as evidence) and `whoami /priv` mapped to T1069.001 instead of T1033.
+
+- [ ] Candidate summaries in the mapping prompt (`forge.extract.extractor._summary`) cut
+      the first sentence only at ". ", so 59 of 697 active techniques (T1561.001, for
+      one) show a paragraph break and a word cut at 200 characters. Fixing it changes
+      the mapping prompt, so the M2 extraction results must be re-run with it.
+
+- [ ] Latency beyond generation time: cache prompt-processing time with each answer.
 
 ## M7 — UI, docs & publication
 

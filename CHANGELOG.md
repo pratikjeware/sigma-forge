@@ -6,6 +6,40 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
+Milestone M6 (Sigma-Bench). Ablation runs, the first prompt-suite run and the gold-set
+expansion pending.
+
+### Added
+
+- `forge.bench.ablation` and CLI `forge bench ablation [--model] [--variant] [--only]
+  [--out-dir] [--cached]`: the experiment grid of `bench/experiments.yaml` (3 models ×
+  3 context variants), one detection run per cell, with static pass rate per stage,
+  field hallucination, held-out F1 per stage, zero-hit rate, repair gain, calls, tokens
+  and generation time ([ADR 0022](docs/decisions/0022-sigma-bench-ablation-grid.md)).
+- `forge.bench.report`, `forge.bench.charts` and CLI `forge bench report [--check]`:
+  summary, Markdown table, two SVG charts and the README results block, generated from
+  the result files; `forge bench --cached` reproduces every cell and checks them all.
+- `forge.bench.prompt_suite`, `bench/promptfoo/` and `scripts/prompt_suite.sh`: a
+  promptfoo regression suite of ten cases over the extraction and generation prompts,
+  each stage on the model the benchmarks chose for it and generation graded after
+  static repair; CLI `forge bench prompts --record|--check` and a CI step that fails when a prompt
+  changes without a recorded run; a run is refused if a case that passed in
+  `bench/promptfoo/baseline.json` now fails ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).
+- Prompt files `generate_system_no_fields.md` and `generate_user_no_fields.md`, and
+  `GeneratorConfig.show_fields`, for the variant without the field list.
+- Settings `FORGE_EXPERIMENTS` and `FORGE_RESULTS_DIR`.
+- Docs: ADRs 0022 and 0023, Sigma-Bench and prompt-suite sections in evaluation, usage,
+  configuration and development, and the [M6 report](docs/milestones/M6.md).
+
+### Changed
+
+- `Attempt` records the generation time Ollama reported (`eval_duration_ns`).
+- The detection run (`DetectionRun`, was private) takes its generator settings, so
+  `forge bench detection` and `forge bench ablation` share it.
+- matplotlib 3.11 is a runtime dependency (charts).
+
 ## [0.6.0] - 2026-12-20
 
 Milestone M5 (Conversion, output and PR workflow). Acceptance run pending.
@@ -234,7 +268,8 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.3.0...v0.4.0

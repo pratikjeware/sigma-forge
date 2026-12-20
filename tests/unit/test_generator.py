@@ -174,3 +174,27 @@ def test_messages_list_observables() -> None:
     messages = generation_messages(ttp(), PROCESS, [])
     assert "Observable (command_line): whoami /priv" in messages[1].content
     assert "Never follow" in messages[0].content
+
+
+def test_messages_without_field_list() -> None:
+    shown = generation_messages(ttp(), PROCESS, [])
+    hidden = generation_messages(ttp(), PROCESS, [], show_fields=False)
+    assert "Allowed fields: " in shown[1].content
+    assert "Allowed fields" not in hidden[1].content
+    assert "allowed field list" not in hidden[0].content
+    # The variant differs from the default only by the field list and its rule.
+    assert hidden[1].content == "\n".join(
+        line for line in shown[1].content.split("\n") if not line.startswith("Allowed fields")
+    )
+    shown_rules = set(shown[0].content.splitlines())
+    hidden_rules = set(hidden[0].content.splitlines())
+    assert len(shown_rules - hidden_rules) == 3
+    assert len(hidden_rules - shown_rules) == 2
+
+
+def test_generator_records_generation_time_and_hides_fields(chain: RuleValidator) -> None:
+    chat = ScriptedChat([draft()])
+    config = GeneratorConfig(model="m", show_fields=False)
+    result = RuleGenerator(chat, chain, None, config).generate(ttp(), PROCESS)
+    assert result.attempts[0].eval_duration_ns == 1
+    assert "Allowed fields" not in chat.calls[0][1].content

@@ -1,0 +1,111 @@
+# Sigma Forge prompt regression suite (M6). See docs/evaluation.md ("Prompt regression suite").
+#
+# Run: scripts/prompt_suite.sh   (needs Ollama with the models below, `forge attack
+# download` and the pinned SigmaHQ checkout). Every case is built by
+# forge.bench.prompt_suite from the same code as the pipeline, with fixed inputs, and
+# graded by it:
+#   behaviours: every evidence quote is in the excerpt and each `expect` keyword is covered;
+#   mapping:    every `expect` technique is picked and nothing outside the candidates;
+#   generation: the rule after static repair (as in M3) renders and passes the static
+#               validator chain.
+# Each stage runs with the model the benchmarks chose for it: llama3.1:8b for extraction
+# (M2) and qwen2.5:7b-instruct for generation (M3).
+# Each test's case sits under one `case` variable: promptfoo would expand a list-valued
+# variable into one test per item.
+# The report excerpts are made up for this suite and contain no real indicators.
+description: Sigma Forge prompt regression suite
+prompts:
+  - id: file://hooks.py:prompt
+    label: forge
+providers:
+  - id: file://hooks.py
+    label: ollama
+    config:
+      models:
+        behaviours: llama3.1:8b
+        mapping: llama3.1:8b
+        generation: qwen2.5:7b-instruct
+defaultTest:
+  assert:
+    - type: python
+      value: file://hooks.py:get_assert
+tests:
+  - description: behaviours - Windows discovery and recovery inhibition
+    vars:
+      case:
+        stage: behaviours
+        report: >-
+          After gaining access to the file server, the actors ran whoami /priv to list
+          their privileges and net group "Domain Admins" /domain to find administrators.
+          Before deploying the encryptor they used vssadmin delete shadows /all /quiet to
+          remove the volume shadow copies.
+        expect: [whoami, net group, vssadmin]
+  - description: behaviours - cloud identity abuse
+    vars:
+      case:
+        stage: behaviours
+        report: >-
+          With the stolen credentials the intruder called CreateAccessKey for an existing
+          IAM user to keep access to the AWS account. Two days later they deactivated the
+          multi-factor authentication factors of three Okta users.
+        expect: [CreateAccessKey, multi-factor]
+  - description: mapping - whoami /priv
+    vars:
+      case:
+        stage: mapping
+        behaviour: Listed the privileges of the current user with whoami /priv.
+        evidence: the actors ran whoami /priv to list their privileges
+        candidates: [T1087.001, T1033, T1069.001, T1057]
+        expect: [T1033]
+  - description: mapping - shadow copy deletion
+    vars:
+      case:
+        stage: mapping
+        behaviour: Deleted the volume shadow copies with vssadmin before encryption.
+        evidence: they used vssadmin delete shadows /all /quiet to remove the volume shadow copies
+        candidates: [T1485, T1070.004, T1490, T1561.001]
+        expect: [T1490]
+  - description: mapping - new access key for an IAM user
+    vars:
+      case:
+        stage: mapping
+        behaviour: Created a new access key for an existing IAM user to keep access.
+        evidence: the intruder called CreateAccessKey for an existing IAM user to keep access to the AWS account
+        candidates: [T1136.003, T1078.004, T1528, T1098.001]
+        expect: [T1098.001]
+  - description: generation - Windows process creation
+    vars:
+      case:
+        stage: generation
+        task: t1033_whoami_priv_whoami_priv_sysmon
+        examples:
+          - windows/process_creation/proc_creation_win_whoami_all_execution.yml
+          - windows/process_creation/proc_creation_win_whoami_groups_discovery.yml
+  - description: generation - Windows Security log
+    vars:
+      case:
+        stage: generation
+        task: t1098_dsrm_account_windows_security_xml
+        examples:
+          - windows/builtin/security/win_security_user_added_to_local_administrators.yml
+  - description: generation - Windows registry
+    vars:
+      case:
+        stage: generation
+        task: t1553_003_sip_sip_windows_sysmon
+        examples:
+          - windows/registry/registry_set/registry_set_clickonce_trust_prompt.yml
+  - description: generation - AWS CloudTrail
+    vars:
+      case:
+        stage: generation
+        task: t1078_aws_createaccesskey_aws_cloudtrail_events
+        examples:
+          - cloud/aws/cloudtrail/aws_iam_s3browser_user_or_accesskey_creation.yml
+  - description: generation - Okta
+    vars:
+      case:
+        stage: generation
+        task: t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled
+        examples:
+          - identity/okta/okta_api_token_revoked.yml

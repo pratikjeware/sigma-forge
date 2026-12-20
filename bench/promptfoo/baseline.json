@@ -1,0 +1,34 @@
+{
+  "models": {
+    "behaviours": "llama3.1:8b",
+    "generation": "qwen2.5:7b-instruct",
+    "mapping": "llama3.1:8b"
+  },
+  "passed": [
+    "behaviours - cloud identity abuse",
+    "mapping - shadow copy deletion",
+    "mapping - new access key for an IAM user",
+    "generation - Windows process creation",
+    "generation - Windows Security log",
+    "generation - Windows registry"
+  ],
+  "known_failures": {
+    "behaviours - Windows discovery and recovery inhibition": "not covered: whoami; 1 quote(s) not in the excerpt",
+    "mapping - whoami /priv": "missed T1033",
+    "generation - AWS CloudTrail": "validation errors: sigma.condition",
+    "generation - Okta": "validation errors: sigma.invalid_modifier_combinations"
+  },
+  "prompts": {
+    "forge/extract/prompts/behaviours_system.md": "5360af2fc9b047d6c3a15060e78dea7786117e90c70c352a6cd1cd15fdc98b76",
+    "forge/extract/prompts/behaviours_user.md": "0796bc857df666abc0b2bd7ae73fa23c46c46bd22ab3ad90b3fb054f22c2d284",
+    "forge/extract/prompts/mapping_system.md": "4254779140746c68f2f2c088c5e3ae26de2340b5ecc09797d20e943401623147",
+    "forge/extract/prompts/mapping_user.md": "8f0574892c04240075490fed3ecfe6f1b6f44e628c9f5a8e0f1f39db0aa04f06",
+    "forge/generate/prompts/dynamic_repair_user.md": "424166edbbd4938905503786f08cfc978ab0f183b971e72cda4a6c548231f5d1",
+    "forge/generate/prompts/generate_system.md": "21e28baf3c68cc7c81a2eed29774ef472eb54527603b306e30c8c93917a05e79",
+    "forge/generate/prompts/generate_system_no_fields.md": "420b8cd71b2da851bdb845a8d9cb188d89ee38e5308dbac53a19f71978f69d20",
+    "forge/generate/prompts/generate_user.md": "01fd8d538cf8b0892de9561b9caa459df63287acc02aecb4df16ac3db357893f",
+    "forge/generate/prompts/generate_user_no_fields.md": "517b0e80e13037e4eb9bcc95e30e081def2278c103b31ebd73c0e570e2ea497d",
+    "forge/generate/prompts/repair_user.md": "8c6e6eed6f976829bb7dca3a15aec7af79d0b864e969128a7c2e36bde30d50db",
+    "bench/promptfoo/promptfooconfig.yaml": "71e179492c76fdbbb687c2c9656c56fc52830cab46332a5802a79eebaadd441c"
+  }
+}

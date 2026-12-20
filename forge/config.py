@@ -96,6 +96,9 @@ class Settings(BaseSettings):
             hold the instructions, field list, examples and the answer.
         rule_author: ``author`` written into generated rules.
         generation_tasks: Task file read by ``forge bench generation``.
+        experiments: The M6 experiment grid (models and context variants) read by
+            ``forge bench ablation`` and ``forge bench report``.
+        results_dir: Where benchmark results and charts are written and checked.
         reports_cache_dir: Where fetched gold-set report snapshots are kept.
         kusto_toolchain_dir: The isolated KQL conversion environment (ADR 0020), set up
             with ``uv sync --project toolchains/kusto --locked``.
@@ -152,6 +155,8 @@ class Settings(BaseSettings):
     generate_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
     rule_author: Annotated[str, Field(min_length=1, max_length=200)] = "Sigma Forge"
     generation_tasks: Path = Path("bench/generation/tasks.yaml")
+    experiments: Path = Path("bench/experiments.yaml")
+    results_dir: Path = Path("bench/results")
     kusto_toolchain_dir: Path = Path("toolchains/kusto")
     log_level: LogLevel = LogLevel.INFO
     log_format: LogFormat = LogFormat.TEXT
