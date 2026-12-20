@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- pySigma findings are written for a reader and the repair turn: `sigma.condition`
+  lists the rule's selections, and issue details use rule syntax
+  (`detection_item='Image|all: a.exe'`) instead of Python reprs
+  ([ADR 0024](docs/decisions/0024-actionable-repair-feedback.md)).
+- The generator stops repairing when a repair returns the draft it was asked to fix,
+  since the next request would be identical. M3 and M4 repair requests change, so
+  those benchmarks need a re-run.
+
 ## [0.7.0] - 2026-12-20
 
 Milestone M6 (Sigma-Bench). Ablation runs, the first prompt-suite run and the gold-set

@@ -29,3 +29,4 @@ editing it.
 | [0021](0021-output-layout-and-pull-request-workflow.md) | Output layout, test fixtures and the pull request workflow | Accepted |
 | [0022](0022-sigma-bench-ablation-grid.md) | Sigma-Bench: an ablation grid of detection runs, stages as the repair ablation | Accepted |
 | [0023](0023-promptfoo-prompt-regression-suite.md) | promptfoo prompt suite through Python hooks, and a prompt-fingerprint gate in CI | Accepted |
+| [0024](0024-actionable-repair-feedback.md) | Actionable pySigma findings for repair, and stop when a repair repeats the draft | Accepted |
