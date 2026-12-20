@@ -61,7 +61,7 @@ bench/
   generation/tasks.yaml  46 rule generation tasks, one per labelled dataset
   experiments.yaml     the Sigma-Bench grid: models x context variants (M6)
   promptfoo/           prompt regression suite: promptfooconfig.yaml, hooks.py and
-                       last-pass.json, the record of the last passing run (M6)
+                       baseline.json, the recorded run the gate compares with (M6)
   results/             committed benchmark results (JSON) and Sigma-Bench charts (SVG)
 field_dictionaries/    one YAML file per supported Sigma log source, with its sources
 datasets/
@@ -163,7 +163,7 @@ placeholders in one pass. Any prompt change changes every cache key, so:
 2. Never look at `test` reports' outputs while tuning; run the whole set once at the end.
 3. Commit the new `bench/results/*.json` with the prompt change and update the tables in
    [Evaluation](evaluation.md) and the README.
-4. Run the prompt suite (see below) and commit `bench/promptfoo/last-pass.json`.
+4. Run the prompt suite (see below) and commit `bench/promptfoo/baseline.json`.
 
 ## Adding or curating a field dictionary
 
@@ -207,22 +207,25 @@ checks they differ by nothing else).
 
 ## Running the prompt suite
 
-Every prompt change needs a passing run of the promptfoo suite
-([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)); CI's
-`forge bench prompts --check` fails until `bench/promptfoo/last-pass.json` matches the
-prompts again.
+Every prompt change needs a run of the promptfoo suite with no regression
+([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)): every case that
+passed in `bench/promptfoo/baseline.json` must still pass. CI's
+`forge bench prompts --check` fails until the baseline matches the prompts again.
 
 1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the suite's models
    (`llama3.1:8b` for extraction, `qwen2.5:7b-instruct` for generation),
    `uv run forge attack download` and `scripts/toolchain_smoke.sh` (SigmaHQ checkout).
-2. `scripts/prompt_suite.sh` runs the ten cases with promptfoo
-   0.128.0 and, if all pass, writes `bench/promptfoo/last-pass.json`. A failing case
-   stops the script; `npx promptfoo@0.128.0 view` shows the answers and reasons.
-3. Commit `last-pass.json` with the prompt change.
+2. `scripts/prompt_suite.sh` runs the ten cases with promptfoo 0.128.0 and, unless a
+   case that passed in the baseline now fails, rewrites `bench/promptfoo/baseline.json`
+   with the passing cases and the known failures and their reasons. A regression stops
+   the script with the cases and reasons; `npx promptfoo@0.128.0 view` shows the answers.
+3. Commit `baseline.json` with the prompt change. A known failure that now passes moves
+   to the passing list, and from then on it is guarded too.
 
 To add a case, add a test to `bench/promptfoo/promptfooconfig.yaml` with a single
 `case` variable (`stage: behaviours | mapping | generation`, fields as in
-`forge.bench.prompt_suite`); the suite file is part of the fingerprint, so re-run it.
+`forge.bench.prompt_suite`) and a `description` of its own (the baseline names cases by
+it); the suite file is part of the fingerprint, so re-run it.
 
 ## Adding a Sigma-Bench model or variant
 

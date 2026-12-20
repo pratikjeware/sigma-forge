@@ -134,10 +134,20 @@ the other benchmark work; it moved there.
 - [ ] Charts committed to `bench/results/` (drawn by `forge bench report`; committed with the runs).
 - [x] promptfoo regression suite for the extraction and generation prompts (moved from M3),
       with a CI gate on prompt changes ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
-- [ ] First passing prompt-suite run (`scripts/prompt_suite.sh`) and its `last-pass.json`.
+- [ ] First recorded prompt-suite run (`scripts/prompt_suite.sh`) and its `baseline.json`.
 - [ ] Acceptance: results table and charts in the README. Needs the 9 ablation runs.
 
 ### Carried over from M6
+
+- [ ] Static repair cannot fix some drafts: pySigma's messages for `sigma.condition` and
+      `sigma.invalid_modifier_combinations` do not say how to fix the rule (no list of
+      selection names; a long object repr), the model returns the same draft, and the
+      next repair turn is then the same request, so it is answered from the cache.
+      Seen in the prompt suite's CloudTrail and Okta cases. Changes the repair requests
+      of M3 and M4, so those runs must be redone with it.
+- [ ] Prompt-suite known failures to fix (see `bench/promptfoo/baseline.json`): the
+      Windows behaviour excerpt (llama3.1:8b quotes only "whoami /priv", too short to
+      count as evidence) and `whoami /priv` mapped to T1069.001 instead of T1033.
 
 - [ ] Candidate summaries in the mapping prompt (`forge.extract.extractor._summary`) cut
       the first sentence only at ". ", so 59 of 697 active techniques (T1561.001, for

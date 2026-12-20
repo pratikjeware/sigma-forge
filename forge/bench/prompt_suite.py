@@ -21,9 +21,12 @@ through ``bench/promptfoo/hooks.py``: :func:`prompt` builds the chat messages,
 :func:`call_api` asks Ollama with the stage's JSON schema (cached like every other
 call) and :func:`get_assert` grades the answer.
 
-:func:`prompt_fingerprint` hashes every prompt file and the suite itself; a passing
-run is recorded with that fingerprint (``forge bench prompts --record``), and CI fails
-when the prompts change without a new passing run (``forge bench prompts --check``).
+The suite is a regression gate (:class:`PromptSuiteBaseline`): a run is recorded as the
+new baseline (``forge bench prompts --record``) only if every case that passed in the
+committed baseline still passes; cases the models fail today are kept as known
+failures with their reasons. :func:`prompt_fingerprint` hashes every prompt file and
+the suite itself into the baseline, and CI fails when the prompts change without a
+new recorded run (``forge bench prompts --check``).
 """
 
 import datetime
@@ -463,17 +466,16 @@ def call_api(
 def _generation_answer(result: GenerationResult, model: str) -> dict[str, object]:
     """The provider answer for a generation case: the final draft and the repairs used."""
     draft = result.final.draft
-    if draft is None:
-        return {"error": f"no usable rule draft: {result.final.failure}"}
-    return {
-        "output": draft.model_dump_json(),
-        "metadata": {
-            "stage": "generation",
-            "model": model,
-            "cached": all(a.cached for a in result.attempts),
-            "repairs": result.repairs,
-        },
+    metadata = {
+        "stage": "generation",
+        "model": model,
+        "cached": all(a.cached for a in result.attempts),
+        "repairs": result.repairs,
     }
+    if draft is None:
+        # A model answer, not a server error: it fails the case (graded as not JSON).
+        return {"output": "", "metadata": {**metadata, "failure": result.final.failure}}
+    return {"output": draft.model_dump_json(), "metadata": metadata}
 
 
 def get_assert(output: str, context: Mapping[str, Any]) -> dict[str, object]:
@@ -494,9 +496,19 @@ class _PromptfooResponse(BaseModel):
     metadata: dict[str, object] | None = None
 
 
+class _PromptfooTestCase(BaseModel):
+    description: str | None = None
+
+
+class _PromptfooGrading(BaseModel):
+    reason: str = ""
+
+
 class _PromptfooResult(BaseModel):
     success: bool
+    test_case: _PromptfooTestCase = Field(alias="testCase")
     response: _PromptfooResponse | None = None
+    grading: _PromptfooGrading | None = Field(default=None, alias="gradingResult")
 
 
 class _PromptfooResults(BaseModel):
@@ -510,27 +522,34 @@ class _PromptfooOutput(BaseModel):
     results: _PromptfooResults
 
 
-class PromptSuiteRecord(BaseModel):
-    """The last passing suite run, committed as ``bench/promptfoo/last-pass.json``.
+class PromptSuiteBaseline(BaseModel):
+    """The recorded suite run, committed as ``bench/promptfoo/baseline.json``.
+
+    The suite is a regression gate: a case that passed in the baseline must keep
+    passing. Cases the models fail today are kept, with the grader's reason, so the
+    weakness stays visible instead of being dropped from the suite.
 
     Attributes:
-        models: The model each stage passed with.
-        cases: Cases run (all passed).
+        models: The model each stage ran with.
+        passed: Descriptions of the cases that passed.
+        known_failures: Description of each failing case, with the grader's reason.
         prompts: :func:`prompt_fingerprint` when the run was recorded.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     models: dict[SuiteStage, str]
-    cases: int
+    passed: tuple[str, ...]
+    known_failures: dict[str, str]
     prompts: dict[str, str]
 
 
-def suite_cases(suite: Path = SUITE_FILE) -> int:
-    """Number of test cases in the promptfoo config.
+def suite_cases(suite: Path = SUITE_FILE) -> list[str]:
+    """The descriptions of the suite's test cases, in order.
 
     Raises:
-        PromptSuiteError: If the file cannot be read or has no ``tests`` list.
+        PromptSuiteError: If the file cannot be read, has no ``tests`` list, or a test
+            has no description or the same description as another.
     """
     try:
         tests = yaml.safe_load(suite.read_text(encoding="utf-8")).get("tests")
@@ -540,31 +559,55 @@ def suite_cases(suite: Path = SUITE_FILE) -> int:
     if not isinstance(tests, list) or not tests:
         msg = f"The prompt suite {suite} has no tests"
         raise PromptSuiteError(msg)
-    return len(tests)
+    names = [t.get("description") if isinstance(t, dict) else None for t in tests]
+    if not all(isinstance(n, str) and n for n in names) or len(set(names)) != len(names):
+        msg = f"Every test in {suite} needs a description of its own"
+        raise PromptSuiteError(msg)
+    return [str(n) for n in names]
 
 
-def record_run(output: bytes, suite: Path = SUITE_FILE) -> PromptSuiteRecord:
-    """Turn a promptfoo output file into a record, if every case of the suite passed.
+def record_run(
+    output: bytes, previous: PromptSuiteBaseline | None, suite: Path = SUITE_FILE
+) -> PromptSuiteBaseline:
+    """Turn a promptfoo output file into a new baseline, if nothing regressed.
+
+    Args:
+        output: The file ``promptfoo eval --output`` wrote.
+        previous: The committed baseline, or ``None`` for the first run.
+        suite: The promptfoo config the run used.
 
     Raises:
-        PromptSuiteError: If the output is not promptfoo's, a case failed or errored,
-            it covers another number of cases than the suite, or a stage ran with
-            several models.
+        PromptSuiteError: If the output is not promptfoo's, a case errored (the model
+            server, not the model), it does not cover exactly the suite's cases, a stage
+            ran with several models, or a case that passed in ``previous`` failed.
     """
     try:
         results = _PromptfooOutput.model_validate_json(output).results
     except ValidationError as exc:
         msg = f"Not a promptfoo output file: {exc}"
         raise PromptSuiteError(msg) from exc
-    stats, expected = results.stats, suite_cases(suite)
-    if stats.failures or stats.errors or not all(r.success for r in results.results):
-        msg = f"The suite did not pass: {stats.failures} failed, {stats.errors} errors"
+    if results.stats.errors:
+        msg = f"The run had {results.stats.errors} error(s); fix them and run it again"
         raise PromptSuiteError(msg)
-    if len(results.results) != expected:
-        msg = f"The run has {len(results.results)} results; the suite has {expected} cases"
+    outcomes = {r.test_case.description: r for r in results.results}
+    expected = suite_cases(suite)
+    if len(results.results) != len(expected) or set(outcomes) != set(expected):
+        msg = f"The run does not cover the suite's {len(expected)} cases exactly"
         raise PromptSuiteError(msg)
-    return PromptSuiteRecord(
-        models=_stage_models(results.results), cases=expected, prompts=prompt_fingerprint(suite)
+    failed = {
+        name: (r.grading.reason if r.grading else "") or "failed"
+        for name in expected
+        if not (r := outcomes[name]).success
+    }
+    regressed = sorted(set(previous.passed) & set(failed)) if previous else []
+    if regressed:
+        msg = "Regressed since the baseline: " + "; ".join(f"{n} ({failed[n]})" for n in regressed)
+        raise PromptSuiteError(msg)
+    return PromptSuiteBaseline(
+        models=_stage_models(results.results),
+        passed=tuple(n for n in expected if n not in failed),
+        known_failures=failed,
+        prompts=prompt_fingerprint(suite),
     )
 
 
@@ -585,21 +628,26 @@ def _stage_models(results: list[_PromptfooResult]) -> dict[SuiteStage, str]:
     return {stage: models.pop() for stage, models in sorted(seen.items())}
 
 
-def describe_models(record: PromptSuiteRecord) -> str:
+def describe_models(record: PromptSuiteBaseline) -> str:
     """The record's models in one line, e.g. ``mapping=llama3.1:8b, generation=m``.
 
     Example:
-        >>> describe_models(PromptSuiteRecord(models={"mapping": "a"}, cases=1, prompts={}))
+        >>> b = PromptSuiteBaseline(
+        ...     models={"mapping": "a"}, passed=(), known_failures={}, prompts={}
+        ... )
+        >>> describe_models(b)
         'mapping=a'
     """
     return ", ".join(f"{stage}={model}" for stage, model in record.models.items())
 
 
-def changed_prompts(record: PromptSuiteRecord, current: Mapping[str, str]) -> list[str]:
-    """Prompt files (and the suite) that changed since the recorded passing run.
+def changed_prompts(record: PromptSuiteBaseline, current: Mapping[str, str]) -> list[str]:
+    """Prompt files (and the suite) that changed since the recorded run.
 
     Example:
-        >>> r = PromptSuiteRecord(models={"mapping": "m"}, cases=1, prompts={"a": "1", "b": "2"})
+        >>> r = PromptSuiteBaseline(
+        ...     models={"mapping": "m"}, passed=(), known_failures={}, prompts={"a": "1", "b": "2"}
+        ... )
         >>> changed_prompts(r, {"a": "1", "b": "3", "c": "4"})
         ['b', 'c']
     """

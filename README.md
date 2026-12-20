@@ -448,7 +448,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
   2. No-RAG vs RAG (SigmaHQ examples) vs RAG + field dictionary
   3. Single-shot vs static repair vs static + dynamic repair *(the three scored stages of every run)*
 - [x] Metrics: extraction F1, static pass rate, dynamic F1 (held-out), field-hallucination rate, zero-hit rate, avg iterations, latency, tokens. *(Latency is Ollama's generation time, cached with each answer so `--cached` reproduces it.)*
-- [x] **promptfoo** suite to catch prompt regressions in CI (small fixed set, runs on local model in CI is heavy — run nightly locally or with a tiny model). *(Ten cases run locally with `scripts/prompt_suite.sh`; CI checks no prompt changed since the last passing run ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).)*
+- [x] **promptfoo** suite to catch prompt regressions in CI (small fixed set, runs on local model in CI is heavy — run nightly locally or with a tiny model). *(Ten cases run locally with `scripts/prompt_suite.sh`; a run is recorded as the baseline unless a passing case regressed, and CI checks no prompt changed since that run ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).)*
 - [ ] Charts (matplotlib) committed to `bench/results/`. *(`forge bench report` draws them with the table; they are committed with the ablation results.)*
 
 **Acceptance:** results table + charts in README showing which design choices matter. *Pending the ablation runs on the maintainer's Mac ([M6 report](docs/milestones/M6.md)).*

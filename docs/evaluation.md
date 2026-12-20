@@ -400,8 +400,10 @@ prompts or the models. Each stage runs with the model the benchmarks chose for i
 llama3.1:8b for the extraction prompts (M2) and qwen2.5:7b-instruct for generation (M3).
 Generation is graded after static repair because that is the pipeline's bar (M3); a
 first draft that needs a repair still passes, and the repairs used are in each answer's
-metadata. `scripts/prompt_suite.sh` records a passing run in
-`bench/promptfoo/last-pass.json` with a SHA-256 of every prompt file; CI's
+metadata. The suite is a regression gate: `scripts/prompt_suite.sh` records a run in
+`bench/promptfoo/baseline.json` (passing cases, known failures with the grader's
+reasons, a SHA-256 of every prompt file) and refuses it if a case that passed in the
+committed baseline now fails; CI's
 `forge bench prompts --check` fails when a prompt changed after that run.
 
 ## Metrics

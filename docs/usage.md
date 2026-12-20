@@ -520,20 +520,23 @@ before a subcommand is a usage error (exit 2).
 
 The gate for the promptfoo prompt suite ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
 `scripts/prompt_suite.sh` runs the suite (`bench/promptfoo/`) against local models,
-one per stage as the suite's provider `config.models` names them, and, when every case
-passes, records it; CI checks that no prompt changed since.
+one per stage as the suite's provider `config.models` names them, and records the run
+as the new baseline unless a case that passed before now fails; CI checks that no
+prompt changed since.
 
 | Option | Effect |
 |---|---|
-| `--record PATH` | Read a promptfoo output file (`promptfoo eval --output`); if every case of the suite passed, with one model per stage, write `bench/promptfoo/last-pass.json` with those models and a SHA-256 of every prompt file and of the suite |
+| `--record PATH` | Read a promptfoo output file (`promptfoo eval --output`) that covers every case of the suite, with one model per stage and no errors; exit 1 if a case that passed in `bench/promptfoo/baseline.json` now fails, otherwise rewrite that baseline with the models, the passing cases, the known failures with their reasons and a SHA-256 of every prompt file and of the suite |
 | `--check` | Exit 1 if a prompt file or the suite changed since the recorded run (CI runs this) |
 
 ```console
 $ scripts/prompt_suite.sh
 ...
-[ok] 10 cases passed with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b
+[ok] baseline recorded with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b: 6 passing, 4 known failures
+[--] behaviours - Windows discovery and recovery inhibition: not covered: whoami; 1 quote(s) not in the excerpt
+...
 $ uv run forge bench prompts --check
-[ok] prompts unchanged since the passing run with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b
+[ok] prompts unchanged since the recorded run with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b (6 passing, 4 known failures)
 ```
 
 ## `forge convert`

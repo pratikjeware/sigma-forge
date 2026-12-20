@@ -30,7 +30,7 @@ from forge.bench.detection import ReferenceResult
 from forge.bench.extraction import BenchResult as ExtractionResult
 from forge.bench.generation import GenerationTask, load_tasks
 from forge.bench.prompt_suite import (
-    PromptSuiteRecord,
+    PromptSuiteBaseline,
     changed_prompts,
     describe_models,
     prompt_fingerprint,
@@ -52,7 +52,7 @@ MAX_RESULT_BYTES: Final = 64 * 1024 * 1024
 SUMMARY_FILE: Final = "m6-summary.json"
 TABLE_FILE: Final = "m6-results.md"
 DEFAULT_README: Final = Path("README.md")
-LAST_PASS: Final = Path("bench/promptfoo/last-pass.json")
+BASELINE: Final = Path("bench/promptfoo/baseline.json")
 
 
 class ResultFileError(ForgeError):
@@ -316,20 +316,22 @@ def bench_main(
 def bench_prompts(
     record: Annotated[
         Path | None,
-        typer.Option(help="promptfoo output file of a passing run to record."),
+        typer.Option(help="promptfoo output file of a run to record as the new baseline."),
     ] = None,
     check: Annotated[
         bool,
-        typer.Option("--check", help="Exit 1 if a prompt changed since the recorded passing run."),
+        typer.Option("--check", help="Exit 1 if a prompt changed since the recorded run."),
     ] = False,
 ) -> None:
-    """Record a passing prompt-suite run, or check the prompts have not changed since.
+    """Record a prompt-suite run as the baseline, or check the prompts have not changed since.
 
     scripts/prompt_suite.sh runs the promptfoo suite (bench/promptfoo) against local
     models (one per stage, named in the suite) and then calls `forge bench prompts
-    --record <output>`, which writes bench/promptfoo/last-pass.json with the model of
-    each stage and a SHA-256 of every prompt file and of the suite. CI runs `forge bench
-    prompts --check`, so a prompt change cannot be merged without a new passing run.
+    --record <output>`. That refuses the run if a case that passed in the committed
+    baseline now fails; otherwise it writes bench/promptfoo/baseline.json with the
+    model of each stage, the passing cases, the known failures with their reasons and
+    a SHA-256 of every prompt file and of the suite. CI runs `forge bench prompts
+    --check`, so a prompt change cannot be merged without a new recorded run.
 
     Examples:
         forge bench prompts --check
@@ -340,19 +342,32 @@ def bench_prompts(
         raise typer.Exit(EXIT_USAGE)
     try:
         if record is not None:
-            entry = record_run(read_bounded_file(record, MAX_RESULT_BYTES))
-            write_result(entry, LAST_PASS)
-            typer.echo(f"[ok] {entry.cases} cases passed with {describe_models(entry)}")
+            previous = _read(BASELINE, PromptSuiteBaseline) if BASELINE.exists() else None
+            entry = record_run(read_bounded_file(record, MAX_RESULT_BYTES), previous)
+            write_result(entry, BASELINE)
+            _print_baseline(entry)
             return
-        recorded = _read(LAST_PASS, PromptSuiteRecord)
+        recorded = _read(BASELINE, PromptSuiteBaseline)
         changed = changed_prompts(recorded, prompt_fingerprint())
     except ForgeError as exc:
         raise fail(exc) from exc
     if changed:
         typer.echo(
-            f"[--] changed since the last passing prompt-suite run: {', '.join(changed)}; "
-            "run scripts/prompt_suite.sh and commit bench/promptfoo/last-pass.json",
+            f"[--] changed since the recorded prompt-suite run: {', '.join(changed)}; "
+            "run scripts/prompt_suite.sh and commit bench/promptfoo/baseline.json",
             err=True,
         )
         raise typer.Exit(EXIT_CHECK_FAILED)
-    typer.echo(f"[ok] prompts unchanged since the passing run with {describe_models(recorded)}")
+    typer.echo(
+        f"[ok] prompts unchanged since the recorded run with {describe_models(recorded)} "
+        f"({len(recorded.passed)} passing, {len(recorded.known_failures)} known failures)"
+    )
+
+
+def _print_baseline(baseline: PromptSuiteBaseline) -> None:
+    typer.echo(
+        f"[ok] baseline recorded with {describe_models(baseline)}: "
+        f"{len(baseline.passed)} passing, {len(baseline.known_failures)} known failures"
+    )
+    for name, reason in baseline.known_failures.items():
+        typer.echo(f"[--] {name}: {reason}")
