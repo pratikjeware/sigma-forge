@@ -30,12 +30,15 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli`, `forge.cli_datasets`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute`, shared exit codes | M0 ✔, M1 ✔ (grows each milestone) |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), shared exit codes | M0 ✔, M1 ✔, M2 ✔ (grows each milestone) |
 | `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
 | `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
-| `forge.ingest` | HTML / PDF to clean, chunked text | M2 |
-| `forge.rag` | ATT&CK and SigmaHQ indexes (Chroma) | M2–M3 |
-| `forge.models` | Pydantic models: `TTP`, `RuleDraft`, `TestResults`, `RuleArtifact` | M2–M3 |
+| `forge.ingest` | Bounded fetching (`fetch`), HTML/PDF/Markdown to text (`convert`, trafilatura and pypdfium2), behaviour-section filter (`sections`), estimated-token chunking (`chunk`) | M2 ✔ |
+| `forge.attack` | ATT&CK STIX catalogue (`catalog`), pinned bundle download (`download`), technique validators (`validate`) | M2 ✔ |
+| `forge.rag` | Exact numpy vector index (`vector_index`) and the ATT&CK technique retriever (`attack_index`); SigmaHQ index in M3 | M2 ✔, M3 |
+| `forge.extract` | Two-step TTP extractor (behaviours, then per-behaviour mapping) and its prompts | M2 ✔ |
+| `forge.bench` | Gold sets, snapshot fetching, metrics and the extraction benchmark | M2 ✔ (grows in M6) |
+| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); `RuleDraft`, `TestResults`, `RuleArtifact` (M3–M4) | M2 ✔, M3 |
 | `forge.validate` | `sigma check`, field dictionary and ATT&CK tag validators | M3 |
 | `forge.execute.parse` | Bounded parsers: Windows XML events (defusedxml), JSON lines, JSON record files; flattening to Sigma field names | M1 ✔ |
 | `forge.execute.loader` | SQLite event store: one table per log source, labels, idempotent loads | M1 ✔ |
@@ -144,6 +147,56 @@ sequenceDiagram
     CLI-->>U: [ok]/[--] line
 ```
 
+## Data flow: TTP extraction (M2)
+
+```mermaid
+flowchart LR
+    U[URL or file] --> F[fetch / read<br/>http(s) only, 20 MiB cap]
+    F --> C[convert<br/>trafilatura · pypdfium2]
+    C --> S[sections<br/>drop IOCs, guidance, boilerplate]
+    S --> K[chunk<br/>600 est. tokens, 60 overlap]
+    K --> B[Step 1: behaviours<br/>LLM, JSON schema]
+    B --> Q{evidence quote<br/>in chunk?}
+    Q -- no --> RJ[rejected, with reason]
+    Q -- yes --> RT[retrieve top-10<br/>techniques per behaviour]
+    AI[(ATT&CK index<br/>numpy .npz)] -.-> RT
+    RT --> M[Step 2: mapping<br/>LLM, one call per behaviour]
+    M --> V{validators<br/>candidate · exists · revoked→current<br/>deprecated · tactic · confidence}
+    V -- fail --> RJ
+    V -- ok --> D[merge by technique ID]
+    D --> T[TTP list]
+```
+
+## Sequence: `forge extract` (M2)
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant CLI as forge extract
+    participant W as fetch / convert
+    participant X as TTPExtractor
+    participant R as AttackRetriever
+    participant O as Ollama
+    U->>CLI: forge extract URL
+    CLI->>W: load_report(URL, limits)
+    W-->>CLI: ReportText (format, text, sha256)
+    CLI->>CLI: behaviour_text, chunk_text
+    loop each chunk
+        X->>O: /api/chat BehaviourAnswer schema (cached at temperature 0)
+        O-->>X: behaviours with evidence quotes
+        X->>R: candidates_many(behaviour + quote, k)
+        R->>O: /api/embed (cached)
+        R-->>X: candidates per behaviour
+        loop each grounded behaviour
+            X->>O: /api/chat MappingAnswer schema
+            O-->>X: chosen technique(s), tactic, confidence
+            X->>X: validate, keep or reject with reason
+        end
+    end
+    X-->>CLI: ExtractionResult (TTPs, rejections)
+    CLI-->>U: table or JSON
+```
+
 ## Trust boundaries
 
 ```mermaid
@@ -159,8 +212,10 @@ flowchart TB
         Reports[Threat reports]
         Datasets[Attack datasets]
         Sigma[SigmaHQ rules]
+        ATTACK
     end
-    Reports -- text only, size-bounded --> CLI
+    Reports -- http(s) only, size-, page- and time-bounded; parsed without scripts --> CLI
+    ATTACK[ATT&CK STIX bundle] -- pinned release, SHA-256 verified --> CLI
     Datasets -- HTTPS, checksummed, parsed as data, never executed --> CLI
     Sigma -- YAML parsed by pySigma --> CLI
     CLI -- HTTP, timeout, size cap --> Ollama

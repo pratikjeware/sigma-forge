@@ -72,6 +72,17 @@ uv run forge datasets verify        # score each reference rule
 Downloads go to `media.githubusercontent.com` (splunk/attack_data at a pinned commit).
 Behind a proxy, set `HTTPS_PROXY` as usual; `httpx` honours it.
 
+## Fetch ATT&CK and build the technique index (M2)
+
+```bash
+uv run forge attack download        # ATT&CK Enterprise 19.2 STIX bundle (54 MB), SHA-256 checked
+uv run forge attack index           # embeds 697 techniques with nomic-embed-text (about 20 s)
+```
+
+The bundle comes from `raw.githubusercontent.com` (mitre-attack/attack-stix-data); both
+files go to `.forge-cache/attack/`. `forge bench extraction` also downloads the 15
+gold-set report snapshots from `web.archive.org` on first use (about 2 MB).
+
 !!! warning "Keep Ollama on loopback"
     The default `FORGE_OLLAMA_URL` is `http://127.0.0.1:11434`. Do not set
     `OLLAMA_HOST=0.0.0.0` on a shared network: the Ollama API has no authentication.
@@ -90,4 +101,8 @@ Behind a proxy, set `HTTPS_PROXY` as usual; `httpx` honours it.
 | `Cannot load dataset ...: No such file or directory` | Run `forge datasets download` (for that `--only` id) before `load` |
 | `Dataset '...' is not loaded` | Run `forge datasets load` before `verify` or `execute --dataset` |
 | `Cannot read rule file vendor/sigma/rules/...` | Run `scripts/toolchain_smoke.sh` or point `FORGE_SIGMA_RULES_DIR` at a SigmaHQ `rules/` checkout |
+| `Cannot read the ATT&CK bundle ...` | Run `forge attack download` |
+| `Cannot read index ...` or `Index ... was built for ...` | Run `forge attack index` (again after changing the embedding model, prefixes or ATT&CK release) |
+| `Snapshot of ... has SHA-256 ...` | A cached snapshot is corrupt (delete the named file) or the archive changed the bytes (the gold entry needs review) |
+| Extraction is very slow (a few tokens/s) | The Mac went to sleep or another model is loaded at the same time; check `ollama ps`, keep the machine awake during benchmarks |
 | `sigma check` fails fetching MITRE D3FEND data | `sigma check` downloads reference data; it needs internet access to `github.com` |

@@ -30,12 +30,15 @@ class CachedResponse(BaseModel):
         content: Raw assistant message content (a JSON document for structured calls).
         eval_count: Number of generated tokens reported by the server.
         eval_duration_ns: Generation time reported by the server, in nanoseconds.
+        aborted: Whether the server aborted the generation (the model repeated itself),
+            so a cached run fails the same call the same way.
     """
 
     model: str
     content: str
     eval_count: int
     eval_duration_ns: int
+    aborted: bool = False
 
 
 class ResponseCache(Protocol):

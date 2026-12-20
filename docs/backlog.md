@@ -38,14 +38,24 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 - [ ] Typed comparisons (`|gt`, `|lt`, `|gte`, `|lte`) compare text in the event store;
       store numbers as numbers or cast in the pipeline before a rule needs them.
 
-## M2 — Ingestion & TTP extraction
+## M2 — Ingestion & TTP extraction (see the [M2 report](milestones/M2.md))
 
-- [ ] HTML (trafilatura) and PDF (pymupdf) ingestion with size limits; ~1500-token chunks with overlap.
-- [ ] ATT&CK RAG index (name, description, detection notes, data sources).
-- [ ] TTP extractor with JSON-schema output; dedupe across chunks.
-- [ ] Hand-labelled gold TTPs for 15 reports; precision / recall / F1.
-- [ ] Technique validators: exists, not deprecated, tactic matches.
-- Acceptance: extraction F1 ≥ 0.6 on the gold set with the best model.
+- [x] HTML (trafilatura) and PDF (pypdfium2, [ADR 0010](decisions/0010-report-ingestion-libraries.md)) ingestion with size limits; 600-token chunks with overlap.
+- [x] ATT&CK RAG index (name, description, detection analytics, log sources).
+- [x] TTP extractor with JSON-schema output; dedupe across chunks ([ADR 0013](decisions/0013-two-step-ttp-extraction.md)).
+- [x] Gold TTPs for 15 reports (authors' ATT&CK tables); precision / recall / F1.
+- [x] Technique validators: exists, not deprecated, tactic matches (plus revoked-ID mapping and pre-compromise filter).
+- Acceptance: extraction F1 ≥ 0.6 on the gold set with the best model. Met: held-out F1 0.632 with llama3.1:8b (all 15 reports 0.622).
+
+### Carried over from M2
+
+- [ ] Recall on compound sentences: split sentences that list several actions before
+      the behaviour step, or try a larger model when the hardware allows.
+- [ ] Faster extraction: batch the per-behaviour mapping calls or run them concurrently.
+- [ ] A small committed LLM cache (or a cached integration test over a synthetic report)
+      so CI exercises `forge extract` end to end without Ollama.
+- [ ] Revisit the trafilatura import-time warning filter when urllib3 or trafilatura
+      changes (issue #13).
 
 ## M3 — Rule generation & static validation
 
