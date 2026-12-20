@@ -167,7 +167,7 @@ def test_run_fails_fast_and_without_rules(ready: Path, monkeypatch: pytest.Monke
     DRAFTS.extend([draft(field_name="CommandLineX")] * 4)
     nothing = runner.invoke(app, ["run", REPORT_URL, "--target", "splunk"])
     assert nothing.exit_code == 1
-    assert "[--] T1033      failed static validation after 3 repair(s)" in nothing.output
+    assert "[--] T1033      failed static validation after 1 repair(s)" in nothing.output
     assert "no rule passed validation" in nothing.output
 
 

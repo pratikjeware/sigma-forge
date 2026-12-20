@@ -187,7 +187,8 @@ so no tasks.
 2. Ask the model (temperature 0, fixed seed) for a `RuleDraft`; render it to YAML.
 3. Run the validator chain ([reference](reference/validators.md)). If any error remains,
    send the errors back and ask for a corrected draft, at most `FORGE_MAX_REPAIRS` (3)
-   times.
+   times. A repair that returns the same draft ends the loop
+   ([ADR 0024](decisions/0024-actionable-repair-feedback.md)).
 4. A task passes when its final rule has no error. Warnings do not count.
 
 ### Metrics

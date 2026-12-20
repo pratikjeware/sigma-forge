@@ -84,6 +84,7 @@ nav:
       - decisions/0021-output-layout-and-pull-request-workflow.md
       - decisions/0022-sigma-bench-ablation-grid.md
       - decisions/0023-promptfoo-prompt-regression-suite.md
+      - decisions/0024-actionable-repair-feedback.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

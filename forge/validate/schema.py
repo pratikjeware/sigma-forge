@@ -28,8 +28,9 @@ import yaml
 from sigma.collection import SigmaCollection
 from sigma.data import mitre_attack
 from sigma.exceptions import SigmaError
+from sigma.modifiers import reverse_modifier_mapping
 from sigma.plugins import InstalledSigmaPlugins
-from sigma.rule import SigmaRule
+from sigma.rule import SigmaDetectionItem, SigmaRule
 from sigma.validators.base import SigmaRuleValidator, SigmaValidationIssue
 
 from forge.errors import ForgeError
@@ -159,20 +160,51 @@ def _parse(rule_yaml: str) -> tuple[SigmaRule | None, list[Finding]]:
 
 
 def _condition_errors(rule: SigmaRule) -> list[Finding]:
+    # pySigma names the bad identifier but not the ones that exist; listing them makes
+    # the message actionable for a reader and for the repair turn.
+    names = ", ".join(rule.detection.detections) or "none"
     findings = []
     for condition in rule.detection.parsed_condition:
         try:
             condition.parse()
         except SigmaError as exc:
-            findings.append(error("sigma.condition", f"Condition {condition.condition!r}: {exc}"))
+            message = f"Condition {condition.condition!r}: {exc}. The rule's selections: {names}"
+            findings.append(error("sigma.condition", message))
     return findings
 
 
 def _issue_finding(validator_name: str, issue: SigmaValidationIssue) -> Finding:
     details = ", ".join(
-        f"{f.name}={getattr(issue, f.name)}"
+        f"{f.name}={_detail(getattr(issue, f.name))}"
         for f in dataclasses.fields(issue)
         if f.name not in {"rules", "severity", "description"}
     )
     message = issue.description + (f" ({details})" if details else "")
     return error(f"sigma.{validator_name}", message)
+
+
+def _detail(value: object) -> str:
+    """An issue attribute as it is written in a rule, not as a Python object repr.
+
+    Example:
+        >>> from sigma.modifiers import SigmaAllModifier
+        >>> from sigma.types import SigmaString
+        >>> item = SigmaDetectionItem("eventType", [SigmaAllModifier], [SigmaString("x")])
+        >>> _detail(item)
+        "'eventType|all: x'"
+        >>> _detail({SigmaAllModifier})
+        'all'
+    """
+    if isinstance(value, SigmaDetectionItem):
+        key = "|".join([value.field or "(keyword)", *map(_modifier_name, value.modifiers)])
+        values = ", ".join(str(v) for v in value.value)
+        return repr(f"{key}: {values}")
+    if isinstance(value, set | frozenset):
+        return ", ".join(
+            sorted(_modifier_name(v) if isinstance(v, type) else str(v) for v in value)
+        )
+    return str(value)
+
+
+def _modifier_name(modifier: type) -> str:
+    return reverse_modifier_mapping.get(modifier.__name__, modifier.__name__)

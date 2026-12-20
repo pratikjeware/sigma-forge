@@ -107,13 +107,24 @@ def test_repair_fixes_unknown_field(chain: RuleValidator) -> None:
 
 
 def test_gives_up_after_max_repairs(chain: RuleValidator) -> None:
-    bad = draft(tags=["attack.execution", "attack.t1033"])
-    generator, chat = make(chain, [bad, bad, bad], max_repairs=2)
+    bad: list[dict[str, object] | LLMError] = [
+        draft(field_name=name) for name in ("CmdLine", "Cmd", "Command")
+    ]
+    generator, chat = make(chain, bad, max_repairs=2)
     result = generator.generate(ttp(), PROCESS)
     assert not result.passed
     assert result.repairs == 2
     assert len(chat.calls) == 3
     assert result.rule_yaml is None
+
+
+def test_repair_that_repeats_the_draft_ends_the_loop(chain: RuleValidator) -> None:
+    bad = draft(tags=["attack.execution", "attack.t1033"])
+    generator, chat = make(chain, [bad, bad, draft()], max_repairs=3)
+    result = generator.generate(ttp(), PROCESS)
+    assert not result.passed
+    assert result.repairs == 1
+    assert len(chat.calls) == 2
 
 
 def test_render_error_is_repaired(chain: RuleValidator) -> None:

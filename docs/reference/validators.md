@@ -20,9 +20,12 @@ validators, run in process and offline against the pinned ATT&CK release.
 |---|---|---|---|
 | `sigma.size` | error | The rule is larger than 64 KiB | Write a smaller rule |
 | `sigma.parse` | error | Not valid YAML, not exactly one Sigma detection rule, or pySigma reported parsing errors (unknown modifier, missing detection, bad field types) | Fix the reported structure |
-| `sigma.condition` | error | The condition does not parse or names a missing selection | Reference only defined selection names |
+| `sigma.condition` | error | The condition does not parse or names a missing selection; the message lists the rule's selections | Reference only defined selection names |
 | `draft.structure` | error | The model's `RuleDraft` could not be rendered (duplicate selection name or duplicate field condition) | Merge the duplicates ([ADR 0016](../decisions/0016-rule-draft-schema.md)) |
 | `sigma.<validator>` | error | An issue from one pySigma rule validator, named after it | See the validator list below |
+
+Issue details are written as in a rule, e.g. `(detection_item='Image|all: a.exe')`
+([ADR 0024](../decisions/0024-actionable-repair-feedback.md)).
 
 Every issue a pySigma validator reports is an error, as with SigmaHQ's
 `sigma check --fail-on-issues`. The validators that run are every installed one except
