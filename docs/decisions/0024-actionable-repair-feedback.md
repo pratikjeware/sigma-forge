@@ -41,5 +41,11 @@ attribute types (`str`, `UUID`, `SigmaDetectionItem`, `SigmaRuleTag`, `SigmaStri
   M3 generation and M4 detection benchmarks must be re-run with this change before
   their results are compared with earlier ones.
 - Fewer wasted calls: a stuck repair costs one call, not `FORGE_MAX_REPAIRS`.
-- Whether qwen2.5 now fixes the CloudTrail and Okta cases is measured by the prompt
-  suite, not assumed; its baseline is re-recorded with this change.
+- Measured with the prompt suite (2026-12-20, maintainer's Mac): the baseline is
+  unchanged, 6 passing and 4 known failures. The CloudTrail case now stops after 1
+  repair (was 3) with the same draft; the Okta case changed its condition on the first
+  repair and stopped after 2, still with a lone `all` modifier. Clearer feedback alone
+  does not get qwen2.5:7b-instruct to fix these drafts; it saves calls and makes the
+  findings readable. Rewriting the model's condition or modifiers in code was not
+  done: it would silently change what the model wrote, which the repair loop and the
+  benchmarks are meant to measure.
