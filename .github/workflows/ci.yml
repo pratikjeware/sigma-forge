@@ -47,6 +47,8 @@ jobs:
         run: uv run deptry .
       - name: Tests with coverage
         run: uv run pytest -q --cov=forge --cov-report=term-missing --cov-fail-under=85
+      - name: Prompt suite passed on the current prompts (scripts/prompt_suite.sh, M6)
+        run: uv run forge bench prompts --check
 
   security:
     name: Security scans

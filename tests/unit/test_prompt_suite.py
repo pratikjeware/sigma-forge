@@ -1,0 +1,244 @@
+import json
+from collections.abc import Iterator
+from pathlib import Path
+
+import httpx
+import pytest
+import respx
+import yaml
+from typer.testing import CliRunner
+
+from forge.bench import prompt_suite
+from forge.bench.prompt_suite import (
+    BehavioursCase,
+    GenerationCase,
+    MappingCase,
+    PromptSuiteError,
+    PromptSuiteRecord,
+    Resources,
+    call_api,
+    case_messages,
+    changed_prompts,
+    get_assert,
+    grade,
+    parse_case,
+    prompt,
+    prompt_fingerprint,
+    record_run,
+    suite_cases,
+)
+from forge.cli import app
+from forge.config import load_settings
+from tests.generation_factories import draft
+from tests.unit.test_cli_generate import OLLAMA, TASK_ID, env
+
+__all__ = ["env"]  # fixture used by name
+
+runner = CliRunner()
+REPORT = "The actors ran whoami /priv on the server. Later they cleared the logs."
+BEHAVIOURS = {"stage": "behaviours", "report": REPORT, "expect": ["whoami"]}
+MAPPING = {
+    "stage": "mapping",
+    "behaviour": "Listed privileges.",
+    "evidence": "ran whoami /priv",
+    "candidates": ["T1059", "T1033"],
+    "expect": ["T1033"],
+}
+GENERATION = {"stage": "generation", "task": TASK_ID, "examples": ["windows/ref.yml"]}
+SUITE = {"tests": [{"vars": {"case": BEHAVIOURS}}, {"vars": {"case": MAPPING}}]}
+
+
+def behaviour(quote: str, text: str = "Ran whoami.") -> dict[str, object]:
+    return {
+        "behaviour": text,
+        "evidence_quote": quote,
+        "platform": "windows",
+        "suggested_logsource": {"product": "windows"},
+        "observables": [],
+        "technique_hint": "",
+    }
+
+
+def mapping(*ids: str) -> str:
+    picks = [{"technique_id": i, "tactic": "discovery", "confidence": 0.9} for i in ids]
+    return json.dumps({"techniques": picks})
+
+
+@pytest.fixture
+def res(env: Path) -> Iterator[Resources]:
+    prompt_suite._default_resources.cache_clear()
+    yield Resources(load_settings())
+    prompt_suite._default_resources.cache_clear()
+
+
+@pytest.fixture
+def suite(tmp_path: Path) -> Path:
+    path = tmp_path / "bench" / "promptfoo" / "promptfooconfig.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text(yaml.safe_dump(SUITE))
+    return path
+
+
+def test_parse_case() -> None:
+    assert isinstance(parse_case(BEHAVIOURS), BehavioursCase)
+    assert isinstance(parse_case(MAPPING), MappingCase)
+    assert isinstance(parse_case(GENERATION), GenerationCase)
+    with pytest.raises(PromptSuiteError, match="Invalid prompt-suite case"):
+        parse_case({"stage": "other"})
+    with pytest.raises(PromptSuiteError, match="Invalid"):
+        parse_case({**MAPPING, "candidates": ["not-an-id"]})
+
+
+def test_case_messages(res: Resources) -> None:
+    first = case_messages(parse_case(BEHAVIOURS), res)
+    assert REPORT in first[1].content
+    second = case_messages(parse_case(MAPPING), res)
+    assert "- T1033 System Owner/User Discovery (discovery)" in second[1].content
+    third = case_messages(parse_case(GENERATION), res)
+    assert "Allowed fields: Image, CommandLine, ParentImage" in third[1].content
+    assert "Whoami" in third[1].content  # the example rule
+    with pytest.raises(PromptSuiteError, match="not a current ATT&CK technique"):
+        case_messages(parse_case({**MAPPING, "candidates": ["T1089"]}), res)
+    with pytest.raises(PromptSuiteError, match=r"not in the SigmaHQ corpus: nope\.yml"):
+        case_messages(parse_case({**GENERATION, "examples": ["nope.yml"]}), res)
+
+
+def test_case_for_log_source_without_dictionary(res: Resources, env: Path) -> None:
+    tasks = yaml.safe_load((env / "tasks.yaml").read_text())
+    tasks["tasks"][0]["logsource"] = {"product": "linux", "service": "auditd"}
+    (env / "tasks.yaml").write_text(yaml.safe_dump(tasks))
+    with pytest.raises(PromptSuiteError, match="no field dictionary"):
+        case_messages(parse_case(GENERATION), res)
+
+
+def test_grade_behaviours(res: Resources) -> None:
+    case = parse_case(BEHAVIOURS)
+    good = json.dumps({"behaviours": [behaviour("ran whoami /priv on the server")]})
+    assert grade(case, good, res).passed
+    invented = json.dumps(
+        {"behaviours": [behaviour("ran whoami /priv"), behaviour("dumped LSASS memory")]}
+    )
+    result = grade(case, invented, res)
+    assert not result.passed
+    assert result.score == 1.0
+    assert "1 quote(s) not in the excerpt" in result.reason
+    missed = grade(case, json.dumps({"behaviours": []}), res)
+    assert (missed.passed, missed.score, missed.reason) == (False, 0.0, "not covered: whoami")
+    assert "does not match the schema" in grade(case, "{}", res).reason
+
+
+def test_grade_mapping(res: Resources) -> None:
+    case = parse_case(MAPPING)
+    assert grade(case, mapping("T1033"), res).reason == "picked T1033"
+    wrong = grade(case, mapping("T1059", "T9999"), res)
+    assert not wrong.passed
+    assert wrong.reason == "missed T1033; picked non-candidates T9999"
+
+
+def test_grade_generation(res: Resources) -> None:
+    case = parse_case(GENERATION)
+    assert grade(case, json.dumps(draft()), res).passed
+    unknown = grade(case, json.dumps(draft(field_name="CommandLin")), res)
+    assert unknown.reason == "validation errors: fields.unknown"
+    condition = draft()
+    condition["condition"] = "selection and missing"
+    assert grade(case, json.dumps(condition), res).reason == "validation errors: sigma.condition"
+    same: dict[str, object] = {
+        "name": "s",
+        "conditions": [{"field": "Image", "modifiers": [], "values": ["a"]}],
+    }
+    duplicate = draft(selections=[same, same])
+    assert "cannot be rendered" in grade(case, json.dumps(duplicate), res).reason
+
+
+@pytest.fixture
+def ollama() -> Iterator[respx.MockRouter]:
+    def chat(request: httpx.Request) -> httpx.Response:
+        content = mapping("T1033")
+        reply = {"model": "m", "message": {"content": content}, "eval_count": 1}
+        return httpx.Response(200, json=reply)
+
+    with respx.mock(assert_all_called=False) as router:
+        router.post(f"{OLLAMA}/api/chat").mock(side_effect=chat)
+        yield router
+
+
+def test_promptfoo_entry_points(res: Resources, ollama: respx.MockRouter) -> None:
+    context = {"vars": {"case": MAPPING}}
+    messages = json.loads(prompt(context))
+    assert [m["role"] for m in messages] == ["system", "user"]
+    answer = call_api("ignored", {"config": {"model": "x"}}, context)
+    assert answer["metadata"] == {"model": "x", "cached": False}
+    request = json.loads(ollama.calls[0].request.content)
+    assert request["format"]["title"] == "MappingAnswer"
+    assert request["options"]["num_ctx"] == 8192
+    assert get_assert(str(answer["output"]), context) == {
+        "pass": True,
+        "score": 1.0,
+        "reason": "picked T1033",
+    }
+    assert "no `case` variable" in str(call_api("p", {}, {"vars": {}})["error"])
+    failed = get_assert("{}", {})
+    assert failed["pass"] is False
+    with pytest.raises(PromptSuiteError):
+        prompt({})
+
+
+def test_fingerprint_and_changes(suite: Path) -> None:
+    hashes = prompt_fingerprint(suite)
+    assert "forge/generate/prompts/generate_system_no_fields.md" in hashes
+    assert "forge/extract/prompts/mapping_user.md" in hashes
+    assert suite.as_posix() in hashes
+    record = PromptSuiteRecord(model="m", cases=2, prompts=hashes)
+    assert changed_prompts(record, hashes) == []
+    with pytest.raises(PromptSuiteError, match="Cannot read the prompt suite"):
+        prompt_fingerprint(suite.parent / "missing.yaml")
+
+
+def promptfoo_output(*results: tuple[bool, str], failures: int = 0) -> bytes:
+    rows = [{"success": ok, "response": {"metadata": {"model": m}}} for ok, m in results]
+    stats = {"successes": sum(ok for ok, _ in results), "failures": failures, "errors": 0}
+    return json.dumps({"results": {"stats": stats, "results": rows}}).encode()
+
+
+def test_record_run(suite: Path) -> None:
+    record = record_run(promptfoo_output((True, "m"), (True, "m")), suite)
+    assert (record.model, record.cases) == ("m", 2)
+    with pytest.raises(PromptSuiteError, match="did not pass: 1 failed"):
+        record_run(promptfoo_output((True, "m"), (False, "m"), failures=1), suite)
+    with pytest.raises(PromptSuiteError, match="1 results; the suite has 2"):
+        record_run(promptfoo_output((True, "m")), suite)
+    with pytest.raises(PromptSuiteError, match="one model"):
+        record_run(promptfoo_output((True, "a"), (True, "b")), suite)
+    with pytest.raises(PromptSuiteError, match="Not a promptfoo output"):
+        record_run(b"{}", suite)
+
+
+def test_suite_cases(suite: Path) -> None:
+    assert suite_cases(suite) == 2
+    suite.write_text("tests: []\n")
+    with pytest.raises(PromptSuiteError, match="has no tests"):
+        suite_cases(suite)
+    suite.write_text("- a list\n")
+    with pytest.raises(PromptSuiteError, match="Cannot read"):
+        suite_cases(suite)
+
+
+def test_bench_prompts_command(suite: Path, tmp_path: Path) -> None:
+    usage = runner.invoke(app, ["bench", "prompts"])
+    assert usage.exit_code == 2
+    missing = runner.invoke(app, ["bench", "prompts", "--check"])
+    assert missing.exit_code == 1
+    output = tmp_path / "out.json"
+    output.write_bytes(promptfoo_output((True, "m"), (True, "m")))
+    recorded = runner.invoke(app, ["bench", "prompts", "--record", str(output)])
+    assert recorded.exit_code == 0, recorded.output
+    assert "[ok] 2 cases passed with m" in recorded.output
+    checked = runner.invoke(app, ["bench", "prompts", "--check"])
+    assert checked.exit_code == 0, checked.output
+    suite.write_text(yaml.safe_dump({"tests": [*SUITE["tests"], {"vars": {}}]}))
+    changed = runner.invoke(app, ["bench", "prompts", "--check"])
+    assert changed.exit_code == 1
+    assert "bench/promptfoo/promptfooconfig.yaml" in changed.output
+    failed = runner.invoke(app, ["bench", "prompts", "--record", str(output)])
+    assert failed.exit_code == 1

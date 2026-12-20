@@ -16,6 +16,7 @@ import httpx
 import typer
 
 from forge import __version__
+from forge.cli_bench import bench_ablation, bench_main, bench_prompts, bench_report
 from forge.cli_datasets import datasets_app, execute
 from forge.cli_detection import bench_detection, bench_reference, score
 from forge.cli_extract import attack_app, bench_app, extract
@@ -50,6 +51,10 @@ bench_app.command("generation")(bench_generation)
 app.command()(score)
 bench_app.command("detection")(bench_detection)
 bench_app.command("reference")(bench_reference)
+bench_app.command("ablation")(bench_ablation)
+bench_app.command("report")(bench_report)
+bench_app.command("prompts")(bench_prompts)
+bench_app.callback(invoke_without_command=True)(bench_main)
 app.command()(convert)
 app.command()(run)
 

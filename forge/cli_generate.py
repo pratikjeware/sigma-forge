@@ -115,12 +115,25 @@ class GenerationContext:
         return self.validator.dictionaries
 
     def generator(
-        self, settings: Settings, model: str, stamp: Callable[[], RuleMetadata] | None = None
+        self,
+        settings: Settings,
+        model: str,
+        stamp: Callable[[], RuleMetadata] | None = None,
+        config: GeneratorConfig | None = None,
     ) -> RuleGenerator:
-        """A generator for ``model`` with the retriever and validator of this context."""
+        """A generator with the retriever and validator of this context.
+
+        Args:
+            settings: Supplies the embedding settings, and the generator settings for
+                ``model`` unless ``config`` is given.
+            model: Chat model tag.
+            stamp: Source of each rule's ``id``, ``date`` and ``author``.
+            config: Generator settings to use instead of those from ``settings`` (the
+                M6 ablation varies examples and the field list per run).
+        """
         retriever = SigmaRetriever(self.corpus, self.index, self.client, _embedding(settings))
-        config = generator_config(settings, model)
-        return RuleGenerator(self.client, self.validator, retriever, config, stamp)
+        chosen = config or generator_config(settings, model)
+        return RuleGenerator(self.client, self.validator, retriever, chosen, stamp)
 
 
 def generator_config(settings: Settings, model: str) -> GeneratorConfig:

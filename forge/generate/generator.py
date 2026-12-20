@@ -84,6 +84,9 @@ class GeneratorConfig:
         model: Chat model tag.
         options: Sampling options (temperature 0 for evaluation).
         examples_k: SigmaHQ examples shown to the model (0 disables retrieval).
+        show_fields: Whether the prompt lists the log source's allowed fields (the
+            field dictionary). Off only for the M6 ablation; the validator checks the
+            fields either way.
         max_repairs: Static repair rounds over the whole loop (README: at most 3).
         max_dynamic_repairs: Dynamic repair rounds when a tester is given (at most 3).
         criteria: The dev-split bar that triggers a dynamic repair.
@@ -93,6 +96,7 @@ class GeneratorConfig:
     model: str
     options: GenerationOptions = field(default_factory=GenerationOptions)
     examples_k: int = 3
+    show_fields: bool = True
     max_repairs: int = 3
     max_dynamic_repairs: int = 3
     criteria: DynamicCriteria = field(default_factory=DynamicCriteria)
@@ -122,7 +126,10 @@ class Attempt:
         rule_yaml: The rendered rule, or ``None`` if the draft could not be rendered.
         findings: Validation findings (a ``draft.structure`` error if rendering failed).
         failure: Why the model call failed, if it did.
-        eval_count: Tokens generated (0 for a cached or failed call).
+        eval_count: Tokens generated, as the server reported them (cached with the
+            answer; 0 for a failed call).
+        eval_duration_ns: Generation time the server reported, in nanoseconds (cached
+            with the answer, so reproducible; 0 for a failed call).
         cached: Whether the answer came from the response cache.
         kind: First draft, static repair or dynamic repair.
         test: The dev-split test of a statically valid rule (M4), if a tester was given.
@@ -135,6 +142,7 @@ class Attempt:
     eval_count: int = 0
     cached: bool = False
     kind: AttemptKind = AttemptKind.FIRST
+    eval_duration_ns: int = 0
     test: RuleTest | None = None
 
     @property
@@ -264,12 +272,25 @@ def ttp_text(ttp: TTP) -> str:
 
 
 def generation_messages(
-    ttp: TTP, dictionary: FieldDictionary, examples: Sequence[SigmaRuleDoc]
+    ttp: TTP,
+    dictionary: FieldDictionary,
+    examples: Sequence[SigmaRuleDoc],
+    *,
+    show_fields: bool = True,
 ) -> list[ChatMessage]:
-    """The system and user messages for a first draft."""
+    """The system and user messages for a first draft.
+
+    Args:
+        ttp: The behaviour to detect.
+        dictionary: The target log source and its allowed fields.
+        examples: SigmaHQ rules shown as style references.
+        show_fields: List the allowed fields. Without them the prompt files ending in
+            ``_no_fields`` are used, which differ only by that list and the rule about it.
+    """
+    suffix = "" if show_fields else "_no_fields"
     shown = "\n".join(f"---\n{e.example.strip()}" for e in examples) or NO_EXAMPLES
     user = fill(
-        _prompt("generate_user.md"),
+        _prompt(f"generate_user{suffix}.md"),
         logsource=_flow(dictionary.logsource.as_sigma()),
         fields=", ".join(dictionary.fields),
         examples=shown,
@@ -277,7 +298,7 @@ def generation_messages(
         tags=", ".join(ExpectedAttack(ttp.technique_id, ttp.tactic).tags),
     )
     return [
-        ChatMessage(role="system", content=_prompt("generate_system.md")),
+        ChatMessage(role="system", content=_prompt(f"generate_system{suffix}.md")),
         ChatMessage(role="user", content=user),
     ]
 
@@ -347,7 +368,7 @@ class RuleGenerator:
             The attempts; ``result.rule_yaml`` is set only if the final one passed.
         """
         examples = self._retrieve(ttp, dictionary, exclude_ids)
-        first = generation_messages(ttp, dictionary, examples)
+        first = generation_messages(ttp, dictionary, examples, show_fields=self._config.show_fields)
         expected = ExpectedAttack(ttp.technique_id, ttp.tactic)
         budget = _Budget(
             static=self._config.max_repairs,
@@ -425,6 +446,7 @@ class RuleGenerator:
                 rule_yaml=None,
                 findings=(error("draft.structure", str(exc)),),
                 eval_count=answer.eval_count,
+                eval_duration_ns=answer.eval_duration_ns,
                 cached=answer.cached,
                 kind=kind,
             )
@@ -434,6 +456,7 @@ class RuleGenerator:
             rule_yaml=rule_yaml,
             findings=report.findings,
             eval_count=answer.eval_count,
+            eval_duration_ns=answer.eval_duration_ns,
             cached=answer.cached,
             kind=kind,
         )
