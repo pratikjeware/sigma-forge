@@ -32,6 +32,7 @@ from forge.bench.generation import GenerationTask, load_tasks
 from forge.bench.prompt_suite import (
     PromptSuiteRecord,
     changed_prompts,
+    describe_models,
     prompt_fingerprint,
     record_run,
 )
@@ -324,11 +325,11 @@ def bench_prompts(
 ) -> None:
     """Record a passing prompt-suite run, or check the prompts have not changed since.
 
-    scripts/prompt_suite.sh runs the promptfoo suite (bench/promptfoo) against a local
-    model and then calls `forge bench prompts --record <output>`, which writes
-    bench/promptfoo/last-pass.json with the model and a SHA-256 of every prompt file
-    and of the suite. CI runs `forge bench prompts --check`, so a prompt change cannot
-    be merged without a new passing run.
+    scripts/prompt_suite.sh runs the promptfoo suite (bench/promptfoo) against local
+    models (one per stage, named in the suite) and then calls `forge bench prompts
+    --record <output>`, which writes bench/promptfoo/last-pass.json with the model of
+    each stage and a SHA-256 of every prompt file and of the suite. CI runs `forge bench
+    prompts --check`, so a prompt change cannot be merged without a new passing run.
 
     Examples:
         forge bench prompts --check
@@ -341,7 +342,7 @@ def bench_prompts(
         if record is not None:
             entry = record_run(read_bounded_file(record, MAX_RESULT_BYTES))
             write_result(entry, LAST_PASS)
-            typer.echo(f"[ok] {entry.cases} cases passed with {entry.model}")
+            typer.echo(f"[ok] {entry.cases} cases passed with {describe_models(entry)}")
             return
         recorded = _read(LAST_PASS, PromptSuiteRecord)
         changed = changed_prompts(recorded, prompt_fingerprint())
@@ -354,4 +355,4 @@ def bench_prompts(
             err=True,
         )
         raise typer.Exit(EXIT_CHECK_FAILED)
-    typer.echo(f"[ok] prompts unchanged since the passing run with {recorded.model}")
+    typer.echo(f"[ok] prompts unchanged since the passing run with {describe_models(recorded)}")

@@ -139,6 +139,11 @@ the other benchmark work; it moved there.
 
 ### Carried over from M6
 
+- [ ] Candidate summaries in the mapping prompt (`forge.extract.extractor._summary`) cut
+      the first sentence only at ". ", so 59 of 697 active techniques (T1561.001, for
+      one) show a paragraph break and a word cut at 200 characters. Fixing it changes
+      the mapping prompt, so the M2 extraction results must be re-run with it.
+
 - [ ] Latency beyond generation time: cache prompt-processing time with each answer.
 
 ## M7 — UI, docs & publication

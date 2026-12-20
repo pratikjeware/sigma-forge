@@ -22,8 +22,9 @@ expansion pending.
   summary, Markdown table, two SVG charts and the README results block, generated from
   the result files; `forge bench --cached` reproduces every cell and checks them all.
 - `forge.bench.prompt_suite`, `bench/promptfoo/` and `scripts/prompt_suite.sh`: a
-  promptfoo regression suite of ten cases over the extraction and generation prompts;
-  CLI `forge bench prompts --record|--check` and a CI step that fails when a prompt
+  promptfoo regression suite of ten cases over the extraction and generation prompts,
+  each stage on the model the benchmarks chose for it and generation graded after
+  static repair; CLI `forge bench prompts --record|--check` and a CI step that fails when a prompt
   changes without a passing run ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).
 - Prompt files `generate_system_no_fields.md` and `generate_user_no_fields.md`, and
   `GeneratorConfig.show_fields`, for the variant without the field list.

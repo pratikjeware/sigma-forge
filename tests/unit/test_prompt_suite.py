@@ -19,12 +19,14 @@ from forge.bench.prompt_suite import (
     call_api,
     case_messages,
     changed_prompts,
+    describe_models,
     get_assert,
     grade,
     parse_case,
     prompt,
     prompt_fingerprint,
     record_run,
+    stage_model,
     suite_cases,
 )
 from forge.cli import app
@@ -168,7 +170,7 @@ def test_promptfoo_entry_points(res: Resources, ollama: respx.MockRouter) -> Non
     messages = json.loads(prompt(context))
     assert [m["role"] for m in messages] == ["system", "user"]
     answer = call_api("ignored", {"config": {"model": "x"}}, context)
-    assert answer["metadata"] == {"model": "x", "cached": False}
+    assert answer["metadata"] == {"stage": "mapping", "model": "x", "cached": False}
     request = json.loads(ollama.calls[0].request.content)
     assert request["format"]["title"] == "MappingAnswer"
     assert request["options"]["num_ctx"] == 8192
@@ -189,27 +191,37 @@ def test_fingerprint_and_changes(suite: Path) -> None:
     assert "forge/generate/prompts/generate_system_no_fields.md" in hashes
     assert "forge/extract/prompts/mapping_user.md" in hashes
     assert suite.as_posix() in hashes
-    record = PromptSuiteRecord(model="m", cases=2, prompts=hashes)
+    record = PromptSuiteRecord(models={"mapping": "m"}, cases=2, prompts=hashes)
     assert changed_prompts(record, hashes) == []
     with pytest.raises(PromptSuiteError, match="Cannot read the prompt suite"):
         prompt_fingerprint(suite.parent / "missing.yaml")
 
 
-def promptfoo_output(*results: tuple[bool, str], failures: int = 0) -> bytes:
-    rows = [{"success": ok, "response": {"metadata": {"model": m}}} for ok, m in results]
-    stats = {"successes": sum(ok for ok, _ in results), "failures": failures, "errors": 0}
+def promptfoo_output(*results: tuple[bool, str, str], failures: int = 0) -> bytes:
+    rows = [
+        {"success": ok, "response": {"metadata": {"stage": stage, "model": m}}}
+        for ok, stage, m in results
+    ]
+    stats = {"successes": sum(ok for ok, _, _ in results), "failures": failures, "errors": 0}
     return json.dumps({"results": {"stats": stats, "results": rows}}).encode()
 
 
+PASSED = ((True, "behaviours", "a"), (True, "mapping", "m"))
+
+
 def test_record_run(suite: Path) -> None:
-    record = record_run(promptfoo_output((True, "m"), (True, "m")), suite)
-    assert (record.model, record.cases) == ("m", 2)
+    record = record_run(promptfoo_output(*PASSED), suite)
+    assert (record.models, record.cases) == ({"behaviours": "a", "mapping": "m"}, 2)
+    assert describe_models(record) == "behaviours=a, mapping=m"
+    failed = (False, "mapping", "m")
     with pytest.raises(PromptSuiteError, match="did not pass: 1 failed"):
-        record_run(promptfoo_output((True, "m"), (False, "m"), failures=1), suite)
+        record_run(promptfoo_output(PASSED[0], failed, failures=1), suite)
     with pytest.raises(PromptSuiteError, match="1 results; the suite has 2"):
-        record_run(promptfoo_output((True, "m")), suite)
-    with pytest.raises(PromptSuiteError, match="one model"):
-        record_run(promptfoo_output((True, "a"), (True, "b")), suite)
+        record_run(promptfoo_output(PASSED[0]), suite)
+    with pytest.raises(PromptSuiteError, match="one model per stage"):
+        record_run(promptfoo_output((True, "mapping", "a"), (True, "mapping", "b")), suite)
+    with pytest.raises(PromptSuiteError, match="no stage and model metadata"):
+        record_run(promptfoo_output(PASSED[0], (True, "other", "m")), suite)
     with pytest.raises(PromptSuiteError, match="Not a promptfoo output"):
         record_run(b"{}", suite)
 
@@ -230,10 +242,10 @@ def test_bench_prompts_command(suite: Path, tmp_path: Path) -> None:
     missing = runner.invoke(app, ["bench", "prompts", "--check"])
     assert missing.exit_code == 1
     output = tmp_path / "out.json"
-    output.write_bytes(promptfoo_output((True, "m"), (True, "m")))
+    output.write_bytes(promptfoo_output(*PASSED))
     recorded = runner.invoke(app, ["bench", "prompts", "--record", str(output)])
     assert recorded.exit_code == 0, recorded.output
-    assert "[ok] 2 cases passed with m" in recorded.output
+    assert "[ok] 2 cases passed with behaviours=a, mapping=m" in recorded.output
     checked = runner.invoke(app, ["bench", "prompts", "--check"])
     assert checked.exit_code == 0, checked.output
     suite.write_text(yaml.safe_dump({"tests": [*SUITE["tests"], {"vars": {}}]}))
@@ -242,3 +254,43 @@ def test_bench_prompts_command(suite: Path, tmp_path: Path) -> None:
     assert "bench/promptfoo/promptfooconfig.yaml" in changed.output
     failed = runner.invoke(app, ["bench", "prompts", "--record", str(output)])
     assert failed.exit_code == 1
+
+
+def chat_replies(*contents: str) -> Iterator[httpx.Response]:
+    for content in contents:
+        reply = {"model": "m", "message": {"content": content}, "eval_count": 1}
+        yield httpx.Response(200, json=reply)
+
+
+def test_generation_case_runs_static_repair(res: Resources) -> None:
+    context = {"vars": {"case": GENERATION}}
+    bad = json.dumps(draft(field_name="CommandLin"))
+    with respx.mock() as router:
+        route = router.post(f"{OLLAMA}/api/chat")
+        route.side_effect = chat_replies(bad, json.dumps(draft()))
+        answer = call_api("ignored", {"config": {"model": "x"}}, context)
+        first = json.loads(router.calls[0].request.content)
+    meta = {"stage": "generation", "model": "x", "cached": False, "repairs": 1}
+    assert answer["metadata"] == meta
+    assert first["messages"] == [m.model_dump() for m in case_messages(parse_case(GENERATION), res)]
+    assert get_assert(str(answer["output"]), context)["pass"] is True
+
+
+def test_generation_case_without_usable_draft(res: Resources) -> None:
+    context = {"vars": {"case": GENERATION}}
+    with respx.mock() as router:
+        router.post(f"{OLLAMA}/api/chat").side_effect = chat_replies("not json")
+        answer = call_api("ignored", {"config": {"model": "x"}}, context)
+    assert "no usable rule draft" in str(answer["error"])
+
+
+def test_stage_model(res: Resources) -> None:
+    settings = res.settings
+    models = {"models": {"mapping": "llama3.1:8b"}, "model": "m"}
+    assert stage_model(models, "mapping", settings) == "llama3.1:8b"
+    assert stage_model(models, "generation", settings) == "m"
+    assert stage_model({}, "behaviours", settings) == settings.model
+    with pytest.raises(PromptSuiteError, match="must map stages"):
+        stage_model({"models": {"extraction": "m"}}, "mapping", settings)
+    error = call_api("p", {"config": {"models": ["m"]}}, {"vars": {"case": MAPPING}})
+    assert "must map stages" in str(error["error"])

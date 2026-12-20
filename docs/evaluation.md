@@ -392,11 +392,15 @@ against a local model ([ADR 0023](decisions/0023-promptfoo-prompt-regression-sui
 |---|---|---|
 | `behaviours` (extraction step 1) | 2 authored excerpts (Windows; AWS and Okta) | Every evidence quote is in the excerpt and every expected keyword is covered |
 | `mapping` (extraction step 2) | 3 behaviours with 4 fixed candidates each | Every expected technique is picked, and nothing outside the candidates |
-| `generation` (first rule draft) | 5 tasks, one per log source, with fixed SigmaHQ examples | The draft renders and passes the whole static validator chain |
+| `generation` (rule generator, static repair as in M3) | 5 tasks, one per log source, with fixed SigmaHQ examples | The final draft (first draft plus up to `FORGE_MAX_REPAIRS` static repairs) renders and passes the whole static validator chain |
 
 The messages are built by the pipeline's own code and the answers graded by its own
 checks (`forge.bench.prompt_suite`), with no retrieval, so results change only with the
-prompts or the model. `scripts/prompt_suite.sh` records a passing run in
+prompts or the models. Each stage runs with the model the benchmarks chose for it:
+llama3.1:8b for the extraction prompts (M2) and qwen2.5:7b-instruct for generation (M3).
+Generation is graded after static repair because that is the pipeline's bar (M3); a
+first draft that needs a repair still passes, and the repairs used are in each answer's
+metadata. `scripts/prompt_suite.sh` records a passing run in
 `bench/promptfoo/last-pass.json` with a SHA-256 of every prompt file; CI's
 `forge bench prompts --check` fails when a prompt changed after that run.
 

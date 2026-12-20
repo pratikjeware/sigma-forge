@@ -7,8 +7,13 @@ prompt Sigma Forge sends, built by the same code as the pipeline:
   quote must be found in the excerpt and every expected keyword covered;
 * ``mapping``: extraction step 2 on one behaviour with fixed candidates; the expected
   techniques must be picked and nothing outside the candidates;
-* ``generation``: a first rule draft for a generation task with fixed SigmaHQ
-  examples; the rendered rule must pass the whole static validator chain.
+* ``generation``: the rule generator on a generation task with fixed SigmaHQ examples,
+  first draft and static repair as in M3; the rendered rule must pass the whole static
+  validator chain.
+
+Each stage runs with the model the provider names for it (:func:`stage_model`): the
+suite uses the models the benchmarks chose, llama3.1:8b for extraction (M2) and
+qwen2.5:7b-instruct for generation (M3).
 
 Inputs are fixed (no retrieval), so a change in results comes from the prompts or the
 model, not the indexes. promptfoo calls the three functions at the end of this module
@@ -26,7 +31,7 @@ import functools
 import hashlib
 import json
 import uuid
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
@@ -40,14 +45,25 @@ from forge.attack.catalog import AttackCatalog
 from forge.bench.generation import TaskFile, load_tasks, task_ttp
 from forge.config import Settings, load_settings
 from forge.errors import ForgeError
-from forge.extract.extractor import Behaviour, behaviour_messages, mapping_messages, quote_in_text
-from forge.fields.dictionary import load_dictionaries
+from forge.extract.extractor import (
+    Behaviour,
+    StructuredChat,
+    behaviour_messages,
+    mapping_messages,
+    quote_in_text,
+)
+from forge.fields.dictionary import FieldDictionary, load_dictionaries
 from forge.generate.draft import DraftError, RuleDraft, RuleMetadata, render_rule
-from forge.generate.generator import generation_messages
+from forge.generate.generator import (
+    GenerationResult,
+    GeneratorConfig,
+    RuleGenerator,
+    generation_messages,
+)
 from forge.llm.cache import FileResponseCache
 from forge.llm.client import ChatMessage, GenerationOptions, OllamaClient
-from forge.models import BehaviourAnswer, LogSource, MappingAnswer, RawBehaviour
-from forge.rag.sigma_index import SigmaCorpus
+from forge.models import TTP, BehaviourAnswer, LogSource, MappingAnswer, RawBehaviour
+from forge.rag.sigma_index import SigmaCorpus, SigmaRuleDoc
 from forge.validate.attack_tags import ExpectedAttack
 from forge.validate.chain import RuleValidator
 from forge.validate.schema import SigmaChecker
@@ -189,7 +205,14 @@ def _behaviour(case: MappingCase, catalog: AttackCatalog) -> Behaviour:
     return Behaviour(raw=raw, candidates=tuple(candidates))
 
 
-def _generation(case: GenerationCase, res: Resources) -> list[ChatMessage]:
+@dataclass(frozen=True, slots=True)
+class _GenerationInputs:
+    ttp: TTP
+    dictionary: FieldDictionary
+    examples: tuple[SigmaRuleDoc, ...]
+
+
+def _generation_inputs(case: GenerationCase, res: Resources) -> _GenerationInputs:
     task = res.tasks.select([case.task])[0]
     dictionary = res.validator.dictionaries.for_logsource(task.logsource.as_sigma())
     if dictionary is None:
@@ -200,8 +223,53 @@ def _generation(case: GenerationCase, res: Resources) -> list[ChatMessage]:
     if missing:
         msg = f"Example rule(s) not in the SigmaHQ corpus: {', '.join(missing)}"
         raise PromptSuiteError(msg)
-    examples = [by_path[p] for p in case.examples]
-    return generation_messages(task_ttp(task, res.catalog), dictionary, examples)
+    examples = tuple(by_path[p] for p in case.examples)
+    return _GenerationInputs(task_ttp(task, res.catalog), dictionary, examples)
+
+
+def _generation(case: GenerationCase, res: Resources) -> list[ChatMessage]:
+    inputs = _generation_inputs(case, res)
+    return generation_messages(inputs.ttp, inputs.dictionary, inputs.examples)
+
+
+@dataclass(frozen=True, slots=True)
+class _FixedExamples:
+    """An example source that always returns the case's examples (no retrieval)."""
+
+    docs: tuple[SigmaRuleDoc, ...]
+
+    def examples(
+        self,
+        text: str,
+        logsource: Mapping[str, object],
+        k: int,
+        exclude_ids: Collection[str] = (),
+    ) -> list[SigmaRuleDoc]:
+        """The fixed examples, at most ``k``."""
+        return list(self.docs[:k])
+
+
+def generate_with_repair(
+    case: GenerationCase, res: Resources, llm: StructuredChat, model: str
+) -> GenerationResult:
+    """Run the pipeline's generator on a case, with static repair as in M3.
+
+    The generator drafts once, then makes up to FORGE_MAX_REPAIRS static
+    repairs. There is no dynamic repair: the suite has no event store.
+    The first call sends exactly the messages of :func:`case_messages`.
+    """
+    inputs = _generation_inputs(case, res)
+    config = GeneratorConfig(
+        model=model,
+        options=case_options("generation", res.settings),
+        examples_k=len(inputs.examples),
+        max_repairs=res.settings.max_repairs,
+        max_dynamic_repairs=0,
+    )
+    generator = RuleGenerator(
+        llm, res.validator, _FixedExamples(inputs.examples), config, lambda: _STAMP
+    )
+    return generator.generate(inputs.ttp, inputs.dictionary)
 
 
 def case_messages(case: AnyCase, res: Resources) -> list[ChatMessage]:
@@ -328,6 +396,31 @@ def prompt(context: Mapping[str, Any]) -> str:
     return json.dumps([m.model_dump() for m in messages])
 
 
+def stage_model(config: Mapping[str, Any], stage: SuiteStage, settings: Settings) -> str:
+    """The model for a stage: ``config.models[stage]``, else ``config.model``, else FORGE_MODEL.
+
+    The suite names a model per stage, as the project chose them in its benchmarks
+    (extraction in M2, generation in M3), so each prompt is checked with the model it
+    is used with.
+
+    Raises:
+        PromptSuiteError: If ``models`` is not a mapping of stage names to model tags.
+
+    Example:
+        >>> from forge.config import Settings
+        >>> s = Settings(ollama_url="http://127.0.0.1:11434")
+        >>> stage_model({"models": {"mapping": "llama3.1:8b"}}, "mapping", s)
+        'llama3.1:8b'
+        >>> stage_model({"model": "m"}, "generation", s)
+        'm'
+    """
+    models = config.get("models") or {}
+    if not isinstance(models, Mapping) or not set(models) <= set(_SCHEMAS):
+        msg = f"The provider's `models` must map stages {sorted(_SCHEMAS)} to model tags"
+        raise PromptSuiteError(msg)
+    return str(models.get(stage) or config.get("model") or settings.model)
+
+
 def call_api(
     _prompt: str,  # promptfoo's rendered prompt; the messages are rebuilt from the vars
     options: Mapping[str, Any],
@@ -335,15 +428,15 @@ def call_api(
 ) -> dict[str, object]:
     """Answer as the promptfoo provider: ask the model for the case, with the stage's JSON schema.
 
-    The model is ``config.model`` of the provider, else FORGE_MODEL. Errors are
-    returned as promptfoo's ``error`` field, so the case fails with the reason.
+    The model is the provider's ``config.models`` entry for the case's stage, else
+    ``config.model``, else FORGE_MODEL (see :func:`stage_model`). Errors are returned as
+    promptfoo's ``error`` field, so the case fails with the reason.
     """
     res = _default_resources()
     settings = res.settings
-    config = options.get("config") or {}
-    model = str(config.get("model") or settings.model)
     try:
         case = parse_case(_vars(context))
+        model = stage_model(options.get("config") or {}, case.stage, settings)
         messages = case_messages(case, res)
         with httpx.Client(
             base_url=str(settings.ollama_url), timeout=settings.llm_timeout_s
@@ -353,6 +446,9 @@ def call_api(
                 cache=FileResponseCache(settings.cache_dir),
                 max_response_bytes=settings.llm_max_response_bytes,
             )
+            if isinstance(case, GenerationCase):
+                result = generate_with_repair(case, res, client, model)
+                return _generation_answer(result, model)
             answer = client.chat_structured(
                 model, messages, _SCHEMAS[case.stage], case_options(case.stage, settings)
             )
@@ -360,7 +456,23 @@ def call_api(
         return {"error": str(exc)}
     return {
         "output": answer.value.model_dump_json(),
-        "metadata": {"model": model, "cached": answer.cached},
+        "metadata": {"stage": case.stage, "model": model, "cached": answer.cached},
+    }
+
+
+def _generation_answer(result: GenerationResult, model: str) -> dict[str, object]:
+    """The provider answer for a generation case: the final draft and the repairs used."""
+    draft = result.final.draft
+    if draft is None:
+        return {"error": f"no usable rule draft: {result.final.failure}"}
+    return {
+        "output": draft.model_dump_json(),
+        "metadata": {
+            "stage": "generation",
+            "model": model,
+            "cached": all(a.cached for a in result.attempts),
+            "repairs": result.repairs,
+        },
     }
 
 
@@ -402,14 +514,14 @@ class PromptSuiteRecord(BaseModel):
     """The last passing suite run, committed as ``bench/promptfoo/last-pass.json``.
 
     Attributes:
-        model: The model the suite passed with.
+        models: The model each stage passed with.
         cases: Cases run (all passed).
         prompts: :func:`prompt_fingerprint` when the run was recorded.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    model: str
+    models: dict[SuiteStage, str]
     cases: int
     prompts: dict[str, str]
 
@@ -436,7 +548,8 @@ def record_run(output: bytes, suite: Path = SUITE_FILE) -> PromptSuiteRecord:
 
     Raises:
         PromptSuiteError: If the output is not promptfoo's, a case failed or errored,
-            it covers another number of cases than the suite, or several models.
+            it covers another number of cases than the suite, or a stage ran with
+            several models.
     """
     try:
         results = _PromptfooOutput.model_validate_json(output).results
@@ -450,22 +563,43 @@ def record_run(output: bytes, suite: Path = SUITE_FILE) -> PromptSuiteRecord:
     if len(results.results) != expected:
         msg = f"The run has {len(results.results)} results; the suite has {expected} cases"
         raise PromptSuiteError(msg)
-    models = {
-        str(r.response.metadata.get("model"))
-        for r in results.results
-        if r.response is not None and r.response.metadata is not None
-    }
-    if len(models) != 1:
-        msg = f"Expected one model in the run, found {sorted(models) or 'none'}"
+    return PromptSuiteRecord(
+        models=_stage_models(results.results), cases=expected, prompts=prompt_fingerprint(suite)
+    )
+
+
+def _stage_models(results: list[_PromptfooResult]) -> dict[SuiteStage, str]:
+    """The one model per stage that answered the run's cases."""
+    seen: dict[SuiteStage, set[str]] = {}
+    for result in results:
+        metadata = result.response.metadata if result.response is not None else None
+        stage = (metadata or {}).get("stage")
+        if metadata is None or stage not in _SCHEMAS:
+            msg = "A result has no stage and model metadata (not run with the suite's provider)"
+            raise PromptSuiteError(msg)
+        seen.setdefault(stage, set()).add(str(metadata.get("model")))
+    several = {stage: sorted(m) for stage, m in seen.items() if len(m) != 1}
+    if several:
+        msg = f"Expected one model per stage, found {several}"
         raise PromptSuiteError(msg)
-    return PromptSuiteRecord(model=models.pop(), cases=expected, prompts=prompt_fingerprint(suite))
+    return {stage: models.pop() for stage, models in sorted(seen.items())}
+
+
+def describe_models(record: PromptSuiteRecord) -> str:
+    """The record's models in one line, e.g. ``mapping=llama3.1:8b, generation=m``.
+
+    Example:
+        >>> describe_models(PromptSuiteRecord(models={"mapping": "a"}, cases=1, prompts={}))
+        'mapping=a'
+    """
+    return ", ".join(f"{stage}={model}" for stage, model in record.models.items())
 
 
 def changed_prompts(record: PromptSuiteRecord, current: Mapping[str, str]) -> list[str]:
     """Prompt files (and the suite) that changed since the recorded passing run.
 
     Example:
-        >>> r = PromptSuiteRecord(model="m", cases=1, prompts={"a": "1", "b": "2"})
+        >>> r = PromptSuiteRecord(models={"mapping": "m"}, cases=1, prompts={"a": "1", "b": "2"})
         >>> changed_prompts(r, {"a": "1", "b": "3", "c": "4"})
         ['b', 'c']
     """

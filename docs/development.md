@@ -212,9 +212,10 @@ Every prompt change needs a passing run of the promptfoo suite
 `forge bench prompts --check` fails until `bench/promptfoo/last-pass.json` matches the
 prompts again.
 
-1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the model,
+1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the suite's models
+   (`llama3.1:8b` for extraction, `qwen2.5:7b-instruct` for generation),
    `uv run forge attack download` and `scripts/toolchain_smoke.sh` (SigmaHQ checkout).
-2. `scripts/prompt_suite.sh qwen2.5:7b-instruct` runs the ten cases with promptfoo
+2. `scripts/prompt_suite.sh` runs the ten cases with promptfoo
    0.128.0 and, if all pass, writes `bench/promptfoo/last-pass.json`. A failing case
    stops the script; `npx promptfoo@0.128.0 view` shows the answers and reasons.
 3. Commit `last-pass.json` with the prompt change.

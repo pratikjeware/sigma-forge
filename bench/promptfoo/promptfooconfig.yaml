@@ -1,11 +1,15 @@
 # Sigma Forge prompt regression suite (M6). See docs/evaluation.md ("Prompt regression suite").
 #
-# Run: scripts/prompt_suite.sh [model]   (needs Ollama, `forge attack download` and the
-# pinned SigmaHQ checkout). Every case is built by forge.bench.prompt_suite from the same
-# code as the pipeline, with fixed inputs, and graded by it:
+# Run: scripts/prompt_suite.sh   (needs Ollama with the models below, `forge attack
+# download` and the pinned SigmaHQ checkout). Every case is built by
+# forge.bench.prompt_suite from the same code as the pipeline, with fixed inputs, and
+# graded by it:
 #   behaviours: every evidence quote is in the excerpt and each `expect` keyword is covered;
 #   mapping:    every `expect` technique is picked and nothing outside the candidates;
-#   generation: the first draft renders and passes the static validator chain.
+#   generation: the rule after static repair (as in M3) renders and passes the static
+#               validator chain.
+# Each stage runs with the model the benchmarks chose for it: llama3.1:8b for extraction
+# (M2) and qwen2.5:7b-instruct for generation (M3).
 # Each test's case sits under one `case` variable: promptfoo would expand a list-valued
 # variable into one test per item.
 # The report excerpts are made up for this suite and contain no real indicators.
@@ -16,6 +20,11 @@ prompts:
 providers:
   - id: file://hooks.py
     label: ollama
+    config:
+      models:
+        behaviours: llama3.1:8b
+        mapping: llama3.1:8b
+        generation: qwen2.5:7b-instruct
 defaultTest:
   assert:
     - type: python
