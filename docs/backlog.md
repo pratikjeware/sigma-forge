@@ -139,12 +139,13 @@ the other benchmark work; it moved there.
 
 ### Carried over from M6
 
-- [ ] Static repair cannot fix some drafts: pySigma's messages for `sigma.condition` and
-      `sigma.invalid_modifier_combinations` do not say how to fix the rule (no list of
-      selection names; a long object repr), the model returns the same draft, and the
-      next repair turn is then the same request, so it is answered from the cache.
-      Seen in the prompt suite's CloudTrail and Okta cases. Changes the repair requests
-      of M3 and M4, so those runs must be redone with it.
+- [x] Static repair cannot fix some drafts: pySigma's messages for `sigma.condition` and
+      `sigma.invalid_modifier_combinations` did not say how to fix the rule, and a
+      repeated draft made every later repair the same cached request. Findings now
+      list the selections and use rule syntax, and a repeated draft ends the loop
+      ([ADR 0024](decisions/0024-actionable-repair-feedback.md)).
+- [ ] Re-run the M3 generation and M4 detection benchmarks with ADR 0024's repair
+      feedback (their repair requests changed).
 - [ ] Prompt-suite known failures to fix (see `bench/promptfoo/baseline.json`): the
       Windows behaviour excerpt (llama3.1:8b quotes only "whoami /priv", too short to
       count as evidence) and `whoami /priv` mapped to T1069.001 instead of T1033.

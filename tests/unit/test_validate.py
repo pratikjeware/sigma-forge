@@ -54,6 +54,26 @@ def test_sigma_check_reports_condition_error(tmp_path: Path) -> None:
     assert codes(result.findings) == ["sigma.condition"]
 
 
+def test_condition_error_lists_the_selections(tmp_path: Path) -> None:
+    detection = (
+        "    selection:\n        Image: a.exe\n    filter:\n        User: x\n"
+        "    condition: all of selections\n"
+    )
+    message = checker(tmp_path).check(rule_yaml(detection=detection)).findings[0].message
+    assert message.endswith("The rule's selections: selection, filter")
+
+
+def test_issue_details_are_written_as_in_a_rule(tmp_path: Path) -> None:
+    detection = "    selection:\n        Image|all: a.exe\n    condition: selection\n"
+    findings = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    assert codes(findings) == ["sigma.invalid_modifier_combinations"]
+    assert findings[0].message.endswith("(detection_item='Image|all: a.exe')")
+    assert "SigmaDetectionItem" not in findings[0].message
+    twice = "    selection:\n        Image|contains|contains: a\n    condition: selection\n"
+    repeated = checker(tmp_path).check(rule_yaml(detection=twice)).findings[0].message
+    assert repeated.endswith("(detection_item='Image|contains|contains: *a*', modifiers=contains)")
+
+
 def test_sigma_check_rejects_invalid_yaml_and_several_documents(tmp_path: Path) -> None:
     check = checker(tmp_path)
     assert codes(check.check("title: [unclosed").findings) == ["sigma.parse"]

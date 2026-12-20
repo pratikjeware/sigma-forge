@@ -9,7 +9,8 @@ For one TTP and target log source:
 3. render the draft to Sigma YAML in code and run the validator chain;
 4. while errors remain and fewer than ``max_repairs`` repairs were made, send the
    errors back as the next user turn (after the model's previous answer) and validate
-   the corrected draft;
+   the corrected draft; a repair that returns the same draft ends the loop, since the
+   next request would be the same one;
 5. with a tester (M4), run each statically valid rule on the **dev** split of its
    dataset; while it misses too much or matches benign events
    (:class:`~forge.generate.dynamic.DynamicCriteria`) and fewer than
@@ -380,8 +381,11 @@ class RuleGenerator:
             attempt = self._attempt(step[0], dictionary, expected, step[1])
             if attempt.passed and attempt.rule_yaml is not None and tester is not None:
                 attempt = replace(attempt, test=tester.test(attempt.rule_yaml))
+            repeated = bool(attempts) and attempt.draft == attempts[-1].draft
             attempts.append(attempt)
-            step = self._next_step(first, attempt, budget)
+            # A repair that returns the draft it was asked to fix would be asked the
+            # same question again, which gets the same (cached) answer: stop instead.
+            step = None if repeated else self._next_step(first, attempt, budget)
         return GenerationResult(
             ttp=ttp,
             logsource=dictionary.logsource.label,

@@ -93,7 +93,7 @@ def test_ttps_without_a_rule(tmp_path: Path) -> None:
     failed = pipeline(tmp_path, ScriptedChat([invalid] * 4), "whoami").run(ttp())
     assert failed.record is None
     assert failed.not_emitted is not None
-    assert failed.not_emitted.reason.startswith("failed static validation after 3 repair(s)")
+    assert failed.not_emitted.reason.startswith("failed static validation after 1 repair(s)")
     unusable = pipeline(tmp_path, ScriptedChat([LLMSchemaError("bad")]), "whoami").run(ttp())
     assert unusable.not_emitted is not None
     assert "no usable model answer" in unusable.not_emitted.reason

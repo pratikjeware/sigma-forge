@@ -130,9 +130,9 @@ def test_dynamic_repair_sends_dev_samples_and_never_held_out_events(
 
 
 def test_worse_repair_is_not_kept(chain: RuleValidator, store: EventStore) -> None:
-    generator, _ = make(chain, [NARROW, ZERO_HIT, ZERO_HIT, ZERO_HIT])
+    generator, _ = make(chain, [NARROW, ZERO_HIT, ZERO_HIT])
     result = generator.generate(ttp(), PROCESS, tester=dev_scorer(store))
-    assert len(result.attempts) == 4
+    assert len(result.attempts) == 3  # the repeated ZERO_HIT ends the loop
     assert result.selected == 0
     assert result.final.draft is not None
     assert result.final.draft.selections[0].conditions[0].values == ["/fo list"]
