@@ -116,6 +116,27 @@ def test_gives_up_after_max_repairs(chain: RuleValidator) -> None:
     assert result.rule_yaml is None
 
 
+def test_repair_conversation_keeps_every_earlier_turn(chain: RuleValidator) -> None:
+    # A model that repeats its draft must still get a new request each turn; otherwise
+    # temperature 0 and the response cache replay the same answer (ADR 0018).
+    bad = draft(tags=["attack.execution", "attack.t1033"])
+    generator, chat = make(chain, [bad, bad, draft()])
+    result = generator.generate(ttp(), PROCESS)
+    assert result.passed
+    assert result.repairs == 2
+    first_repair, second_repair = chat.calls[1], chat.calls[2]
+    assert second_repair[: len(first_repair)] == first_repair
+    assert [m.role for m in second_repair] == [
+        "system",
+        "user",
+        "assistant",
+        "user",
+        "assistant",
+        "user",
+    ]
+    assert second_repair != first_repair
+
+
 def test_render_error_is_repaired(chain: RuleValidator) -> None:
     duplicate = draft(
         selections=[

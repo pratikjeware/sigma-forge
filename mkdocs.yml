@@ -78,6 +78,7 @@ nav:
       - decisions/0015-sigma-check-offline.md
       - decisions/0016-rule-draft-schema.md
       - decisions/0017-sigmahq-examples-and-repair-loop.md
+      - decisions/0018-repair-loop-history-and-hints.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

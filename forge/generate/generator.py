@@ -7,9 +7,9 @@ For one TTP and target log source:
 2. ask the model for a :class:`~forge.generate.draft.RuleDraft`, giving it the fixed log
    source, the dictionary's allowed fields, the examples and the required tags;
 3. render the draft to Sigma YAML in code and run the validator chain;
-4. while errors remain and fewer than ``max_repairs`` repairs were made, send the
-   errors back as the next user turn (after the model's previous answer) and validate
-   the corrected draft.
+4. while errors remain and fewer than ``max_repairs`` repairs were made, append the
+   model's answer and its errors to the conversation as the next turns and validate
+   the corrected draft. The conversation keeps every earlier draft and its errors.
 
 Every attempt is kept with its findings, so evaluation can report the single-shot pass
 rate, the field-hallucination rate of first drafts and the repair gain. Calls run at
@@ -202,12 +202,17 @@ def generation_messages(
 
 
 def repair_messages(
-    first: list[ChatMessage], draft: RuleDraft, errors: Sequence[Finding]
+    conversation: list[ChatMessage], draft: RuleDraft, errors: Sequence[Finding]
 ) -> list[ChatMessage]:
-    """The conversation for a repair: first turn, the failed answer, then its errors."""
+    """The conversation so far, then the failed answer and its errors.
+
+    The whole history is kept, not only the latest draft: at temperature 0 a model that
+    returns its previous draft unchanged would otherwise get the identical request (and
+    the identical, cached answer) on every later turn (ADR 0018).
+    """
     listed = "\n".join(f"- {f.message}" for f in errors)
     return [
-        *first,
+        *conversation,
         ChatMessage(role="assistant", content=draft.model_dump_json()),
         ChatMessage(role="user", content=fill(_prompt("repair_user.md"), errors=listed)),
     ]
@@ -270,7 +275,7 @@ class RuleGenerator:
             if attempt.passed or attempt.draft is None:
                 break
             messages = repair_messages(
-                first, attempt.draft, [f for f in attempt.findings if f.blocking]
+                messages, attempt.draft, [f for f in attempt.findings if f.blocking]
             )
         return GenerationResult(
             ttp=ttp,

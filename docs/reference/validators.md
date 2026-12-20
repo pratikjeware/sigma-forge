@@ -24,6 +24,18 @@ validators, run in process and offline against the pinned ATT&CK release.
 | `draft.structure` | error | The model's `RuleDraft` could not be rendered (duplicate selection name or duplicate field condition) | Merge the duplicates ([ADR 0016](../decisions/0016-rule-draft-schema.md)) |
 | `sigma.<validator>` | error | An issue from one pySigma rule validator, named after it | See the validator list below |
 
+Condition errors name the rule's selections, so the model can see that
+`all of selection_*` matches nothing when the selections are called `process_image`
+and `command_line`. pySigma issue details are shortened to the field, modifiers and
+values, and the issues models most often get wrong carry a fix hint
+([ADR 0018](../decisions/0018-repair-loop-history-and-hints.md)):
+
+| pySigma issue | Hint given |
+|---|---|
+| `invalid_modifier_combinations`: `all` without `contains` | `all` is not an exact match; it needs `contains` and two or more values |
+| `escaped_wildcard` | a backslash before `*` or `?` makes it literal; drop the trailing `*` or match the distinctive part |
+| `number_as_string` | give a plain number without a modifier |
+
 Every issue a pySigma validator reports is an error, as with SigmaHQ's
 `sigma check --fail-on-issues`. The validators that run are every installed one except
 `tlptag`, `tlpv1_tag` (excluded by SigmaHQ's own CI configuration) and `d3_fendtag`
@@ -50,6 +62,7 @@ package (pySigma 2.4.0); the finding message carries the validator's own descrip
 |---|---|---|---|
 | `fields.logsource` | error | No dictionary covers the rule's log source | Use one of the listed log sources |
 | `fields.keyword` | error | The rule has a keyword (full-text) search | Match a named field |
+| `fields.pattern` | error | A field name contains `*` or `?`; Sigma field names are literal, so `requestParameters.*` would match only a key named `*` | Name the concrete key (`requestParameters.userName`) |
 | `fields.unknown` | error | A field is not in the log source's dictionary; a case-only mismatch names the right spelling | Use a dictionary field |
 | `fields.value` | warning | A plain (no modifier) value is not among the field's known values, such as an unknown CloudTrail `eventSource` | Check the value; it may be a typo |
 

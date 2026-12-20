@@ -24,8 +24,9 @@ def check_fields(rule: SigmaRule, dictionaries: FieldDictionaries) -> list[Findi
 
     Returns:
         ``fields.logsource`` if no dictionary covers the log source (nothing else is
-        checked then), ``fields.keyword`` per keyword item, ``fields.unknown`` per
-        unknown field and ``fields.value`` warnings for unknown values.
+        checked then), ``fields.keyword`` per keyword item, ``fields.pattern`` per field
+        name with a wildcard, ``fields.unknown`` per unknown field and ``fields.value``
+        warnings for unknown values.
     """
     logsource = {
         "product": rule.logsource.product,
@@ -46,12 +47,24 @@ def check_fields(rule: SigmaRule, dictionaries: FieldDictionaries) -> list[Findi
         if item.field is None:
             msg = "Keyword (full-text) searches are not allowed; match a named field instead."
             findings.append(error("fields.keyword", msg))
+        elif "*" in item.field or "?" in item.field:
+            findings.append(_pattern_field(item.field))
         elif not dictionary.allows(item.field):
             unknown.add(item.field)
         elif not item.modifiers:
             findings.extend(_value_warnings(dictionary, item.field, [str(v) for v in item.value]))
     findings.extend(_unknown_field(dictionary, name) for name in sorted(unknown))
     return list(dict.fromkeys(findings))
+
+
+def _pattern_field(name: str) -> Finding:
+    # Sigma field names are literal, so `requestParameters.*` would only match a key
+    # actually named "*"; a dictionary's `prefix.*` entry stands for concrete keys.
+    msg = (
+        f"Field `{name}` contains a wildcard, but Sigma field names are literal. Name the "
+        "concrete key (for example requestParameters.userName for requestParameters.*)."
+    )
+    return error("fields.pattern", msg)
 
 
 def _unknown_field(dictionary: FieldDictionary, name: str) -> Finding:

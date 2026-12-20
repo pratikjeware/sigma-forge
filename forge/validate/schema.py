@@ -19,7 +19,7 @@ Versions checked: pySigma 2.4.0 and sigma-cli 4.1.2 (``sigma/cli/check.py``).
 """
 
 import dataclasses
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -28,8 +28,9 @@ import yaml
 from sigma.collection import SigmaCollection
 from sigma.data import mitre_attack
 from sigma.exceptions import SigmaError
+from sigma.modifiers import reverse_modifier_mapping
 from sigma.plugins import InstalledSigmaPlugins
-from sigma.rule import SigmaRule
+from sigma.rule import SigmaDetectionItem, SigmaRule
 from sigma.validators.base import SigmaRuleValidator, SigmaValidationIssue
 
 from forge.errors import ForgeError
@@ -39,6 +40,32 @@ EXCLUDED_VALIDATORS: Final = frozenset({"tlptag", "tlpv1_tag", "d3_fendtag"})
 """SigmaHQ's exclusions (TLP tags) plus D3FEND (see the module docstring)."""
 
 MAX_RULE_BYTES: Final = 64 * 1024
+
+MAX_DETAIL_CHARS: Final = 300
+"""Longest rendering of one issue detail; pySigma's reprs of detection items run to pages."""
+
+FIX_HINTS: Final[Mapping[str, str]] = {
+    "AllWithoutContainsModifierIssue": (
+        "Fix: 'all' does not mean exact match; it means every value of the list must appear, "
+        "so it only works together with 'contains' and two or more values. For an exact "
+        "match use no modifier; for alternatives list the values without 'all'."
+    ),
+    "EscapedWildcardIssue": (
+        "Fix: a backslash right before * or ? makes the wildcard a literal character. Never "
+        "write \\* or \\?: with contains, startswith or endswith drop the trailing *, and "
+        "instead of a * between path parts match the distinctive part (for example endswith "
+        "\\tool.exe)."
+    ),
+    "NumberAsStringIssue": (
+        "Fix: a number needs no modifier; give the plain number as the value (for example "
+        "4688, not contains 4688)."
+    ),
+}
+"""Repair guidance added to the pySigma issues models get wrong, keyed by issue class.
+
+pySigma's descriptions say what is wrong but not how to fix it; these hints were written
+from the failures in the first M3 benchmark run (ADR 0018).
+"""
 
 
 class SigmaCheckError(ForgeError):
@@ -159,20 +186,42 @@ def _parse(rule_yaml: str) -> tuple[SigmaRule | None, list[Finding]]:
 
 
 def _condition_errors(rule: SigmaRule) -> list[Finding]:
+    names = list(rule.detection.detections)
     findings = []
     for condition in rule.detection.parsed_condition:
         try:
             condition.parse()
         except SigmaError as exc:
-            findings.append(error("sigma.condition", f"Condition {condition.condition!r}: {exc}"))
+            msg = (
+                f"Condition {condition.condition!r}: {exc}. The selections are named "
+                f"{', '.join(names)}; a condition uses these exact names (for example "
+                f"{' and '.join(names)}), or a pattern that matches them (all of selection_* "
+                "matches only names that start with selection_)."
+            )
+            findings.append(error("sigma.condition", msg))
     return findings
 
 
 def _issue_finding(validator_name: str, issue: SigmaValidationIssue) -> Finding:
     details = ", ".join(
-        f"{f.name}={getattr(issue, f.name)}"
+        f"{f.name}={_describe(getattr(issue, f.name))}"
         for f in dataclasses.fields(issue)
         if f.name not in {"rules", "severity", "description"}
     )
     message = issue.description + (f" ({details})" if details else "")
-    return error(f"sigma.{validator_name}", message)
+    hint = FIX_HINTS.get(type(issue).__name__)
+    return error(f"sigma.{validator_name}", f"{message} {hint}" if hint else message)
+
+
+def _describe(value: object) -> str:
+    """A short, model-readable rendering of an issue detail."""
+    if isinstance(value, SigmaDetectionItem):
+        modifiers = "".join(
+            f"|{reverse_modifier_mapping.get(m.__name__, m.__name__)}" for m in value.modifiers
+        )
+        text = f"{value.field}{modifiers}: {[str(v) for v in value.value]}"
+    elif isinstance(value, set | frozenset):
+        text = str(sorted(getattr(v, "__name__", str(v)) for v in value))
+    else:
+        text = str(value)
+    return text if len(text) <= MAX_DETAIL_CHARS else text[: MAX_DETAIL_CHARS - 3] + "..."

@@ -54,6 +54,45 @@ def test_sigma_check_reports_condition_error(tmp_path: Path) -> None:
     assert codes(result.findings) == ["sigma.condition"]
 
 
+def test_condition_error_names_the_selections(tmp_path: Path) -> None:
+    detection = (
+        "    process_image:\n        Image|endswith: '\\a.exe'\n"
+        "    command_line:\n        CommandLine|contains: x\n"
+        "    condition: all of selection_*\n"
+    )
+    [finding] = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    assert finding.code == "sigma.condition"
+    assert "doesn't match any detection" in finding.message
+    assert "named process_image, command_line" in finding.message
+
+
+def test_all_without_contains_gets_short_details_and_a_hint(tmp_path: Path) -> None:
+    detection = "    selection:\n        Image|all: a.exe\n    condition: selection\n"
+    findings = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    [finding] = [f for f in findings if f.code == "sigma.invalid_modifier_combinations"]
+    assert "detection_item=Image|all: ['a.exe']" in finding.message
+    assert "SigmaDetectionItem(" not in finding.message
+    assert "'all' does not mean exact match" in finding.message
+
+
+def test_escaped_wildcard_gets_a_hint(tmp_path: Path) -> None:
+    detection = (
+        "    selection:\n        CommandLine|contains: '\\Temp\\*'\n    condition: selection\n"
+    )
+    findings = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    [finding] = [f for f in findings if f.code == "sigma.escaped_wildcard"]
+    assert "drop the trailing *" in finding.message
+
+
+def test_long_issue_details_are_truncated(tmp_path: Path) -> None:
+    values = "".join(f"            - v{i:04d}\n" for i in range(200))
+    detection = f"    selection:\n        CommandLine|all:\n{values}    condition: selection\n"
+    findings = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    [finding] = [f for f in findings if f.code == "sigma.invalid_modifier_combinations"]
+    assert "...)" in finding.message
+    assert len(finding.message) < 1000
+
+
 def test_sigma_check_rejects_invalid_yaml_and_several_documents(tmp_path: Path) -> None:
     check = checker(tmp_path)
     assert codes(check.check("title: [unclosed").findings) == ["sigma.parse"]
@@ -116,6 +155,17 @@ def test_keyword_items_are_rejected() -> None:
     detection = "    keywords:\n        - mimikatz\n    condition: keywords\n"
     findings = check_fields(parsed(rule_yaml(detection=detection)), dictionaries())
     assert codes(findings) == ["fields.keyword"]
+
+
+@pytest.mark.parametrize("name", ["requestParameters.*", "requestParameters.user?ame"])
+def test_field_names_with_wildcards_are_rejected(name: str) -> None:
+    detection = f"    selection:\n        {name}: bob\n    condition: selection\n"
+    rule = parsed(
+        rule_yaml(detection=detection, logsource="    product: aws\n    service: cloudtrail\n")
+    )
+    [finding] = check_fields(rule, dictionaries())
+    assert finding.code == "fields.pattern"
+    assert "requestParameters.userName" in finding.message
 
 
 def test_wildcard_fields_and_known_value_warnings() -> None:

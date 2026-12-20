@@ -1,6 +1,6 @@
 # 0017. SigmaHQ examples by log source, leak guard, and the repair loop in plain Python
 
-- Status: Accepted
+- Status: Accepted (repair turns amended by [ADR 0018](0018-repair-loop-history-and-hints.md))
 - Date: 2026-12-20
 
 ## Context
