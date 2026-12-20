@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+Milestone M3 (Rule generation and static validation). Acceptance run pending.
+
+### Added
+
+- `field_dictionaries/`: eight field dictionaries (Windows process creation, Windows
+  Security, Windows registry set, AWS CloudTrail, Azure sign-in logs, GCP audit, Okta,
+  Linux auditd), each with its documentation sources and the date checked, and
+  `forge.fields` to load, match (exact, `prefix.*` wildcards, case-only suggestions) and
+  curate them ([ADR 0014](docs/decisions/0014-field-dictionaries.md)).
+- `forge.validate`: the static validator chain: pySigma parsing and validators run
+  offline against the pinned ATT&CK bundle ([ADR 0015](docs/decisions/0015-sigma-check-offline.md)),
+  field dictionary check, ATT&CK tag checks and the IOC-only lint, with documented finding
+  codes ([reference](docs/reference/validators.md)).
+- `forge.generate`: the `RuleDraft` schema, YAML rendering with ruamel.yaml (auto-filled
+  `id`, `date`, `author`, `status: experimental`) and the generator with up to three
+  static repair turns ([ADR 0016](docs/decisions/0016-rule-draft-schema.md),
+  [ADR 0017](docs/decisions/0017-sigmahq-examples-and-repair-loop.md)).
+- `forge.rag.sigma_index`: the SigmaHQ rule corpus and example retriever, filtered by
+  log source and excluding given rule IDs.
+- `forge.bench.generation` and `bench/generation/tasks.yaml`: 46 generation tasks, one
+  per labelled dataset, with static pass rate, single-shot pass rate, field
+  hallucination rate and repair counts.
+- CLI: `forge sigma index`, `forge fields list|reference|suggest`, `forge validate`,
+  `forge generate`, `forge bench generation` (with `--cached`).
+- Settings: `FORGE_FIELD_DICTIONARIES_DIR`, `FORGE_SIGMA_INDEX`,
+  `FORGE_PYSIGMA_CACHE_DIR`, `FORGE_EXAMPLES_K`, `FORGE_MAX_REPAIRS`,
+  `FORGE_GENERATE_NUM_CTX`, `FORGE_RULE_AUTHOR`, `FORGE_GENERATION_TASKS`.
+- Docs: field dictionary and validator reference pages, M3 sections in usage,
+  configuration, development, evaluation, installation, architecture and threat model,
+  and the [M3 report](docs/milestones/M3.md).
+- Dependency: `ruamel-yaml` (>=0.18,<0.20).
+
+### Changed
+
+- `VectorIndex.search` takes an optional `include` filter, and `load` names the command
+  that rebuilds a stale index.
+- The promptfoo regression suite moved from the M3 to the M6 backlog, matching the
+  README plan.
+
 ## [0.3.0] - 2026-12-19
 
 Milestone M2 (Ingestion and TTP extraction).
@@ -122,6 +163,8 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/pratikjeware/sigma-forge/releases/tag/v0.1.0

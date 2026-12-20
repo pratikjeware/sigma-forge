@@ -34,6 +34,14 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | `FORGE_THINK` | `true` / `false` / unset | unset | Ollama's `think` flag for reasoning models such as qwen3 (which think by default and spend hundreds of tokens per answer). Unset sends nothing and keeps the model's default. |
 | `FORGE_EXTRACT_NUM_CTX` | int, 2048–131072 | `8192` | Context window requested for extraction calls. Ollama's default (4096) silently truncates long prompts. |
 | `FORGE_REPORTS_CACHE_DIR` | path | `.forge-cache/reports` | Where gold-set report snapshots are cached (as `<sha256>.bin`, verified on every read). |
+| `FORGE_FIELD_DICTIONARIES_DIR` | path | `field_dictionaries` | Directory of field dictionaries, one YAML file per Sigma log source (each at most 1 MiB; two files for the same log source are refused). See the [reference](reference/field-dictionaries.md). |
+| `FORGE_SIGMA_INDEX` | path | `.forge-cache/sigma/sigma-index.npz` | SigmaHQ example index written by `forge sigma index`. Refused if built with another embedding model or prefix. |
+| `FORGE_PYSIGMA_CACHE_DIR` | path | `.forge-cache/pysigma` | Cache directory for pySigma's ATT&CK data, filled from `FORGE_ATTACK_BUNDLE` so `sigma check` never downloads ([ADR 0015](decisions/0015-sigma-check-offline.md)). |
+| `FORGE_EXAMPLES_K` | int, 0–10 | `3` | SigmaHQ rules (same log source) shown to the model as examples. 0 disables retrieval, so `forge sigma index` is not needed. |
+| `FORGE_MAX_REPAIRS` | int, 0–3 | `3` | Repair turns after the first draft when it fails validation. 0 measures single-shot generation. |
+| `FORGE_GENERATE_NUM_CTX` | int, 2048–131072 | `8192` | Context window requested for generation and repair calls (the prompt holds the field list, examples and the previous draft). |
+| `FORGE_RULE_AUTHOR` | string (1–200 chars) | `Sigma Forge` | `author` written into every generated rule. |
+| `FORGE_GENERATION_TASKS` | path | `bench/generation/tasks.yaml` | Task file for `forge bench generation` (at most 1 MiB). |
 | `FORGE_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` | Minimum log level. |
 | `FORGE_LOG_FORMAT` | `text` / `json` | `text` | `json` prints one JSON object per log line on stderr. |
 

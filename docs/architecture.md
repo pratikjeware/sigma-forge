@@ -7,7 +7,7 @@ flowchart LR
     R[Threat report<br/>URL / PDF / Markdown] --> I[Ingest]
     I --> X[TTP extractor<br/>LLM + JSON schema]
     X --> G[Rule generator<br/>LLM + JSON schema]
-    G --> V{Validators<br/>sigma check · fields · tags}
+    G --> V{Validators<br/>sigma check · fields · tags · IOC lint}
     V -- errors --> P[Repair<br/>LLM, ≤ 3 iterations]
     P --> V
     V -- ok --> E[Executor<br/>pySigma SQLite / Zircolite]
@@ -30,23 +30,25 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), shared exit codes | M0 ✔, M1 ✔, M2 ✔ (grows each milestone) |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔ (grows each milestone) |
 | `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
 | `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
 | `forge.ingest` | Bounded fetching (`fetch`), HTML/PDF/Markdown to text (`convert`, trafilatura and pypdfium2), behaviour-section filter (`sections`), estimated-token chunking (`chunk`) | M2 ✔ |
 | `forge.attack` | ATT&CK STIX catalogue (`catalog`), pinned bundle download (`download`), technique validators (`validate`) | M2 ✔ |
-| `forge.rag` | Exact numpy vector index (`vector_index`) and the ATT&CK technique retriever (`attack_index`); SigmaHQ index in M3 | M2 ✔, M3 |
+| `forge.rag` | Exact numpy vector index (`vector_index`, with an ID filter), the ATT&CK technique retriever (`attack_index`) and the SigmaHQ rule corpus, index and log-source-filtered example retriever (`sigma_index`) | M2 ✔, M3 ✔ |
 | `forge.extract` | Two-step TTP extractor (behaviours, then per-behaviour mapping) and its prompts | M2 ✔ |
-| `forge.bench` | Gold sets, snapshot fetching, metrics and the extraction benchmark | M2 ✔ (grows in M6) |
-| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); `RuleDraft`, `TestResults`, `RuleArtifact` (M3–M4) | M2 ✔, M3 |
-| `forge.validate` | `sigma check`, field dictionary and ATT&CK tag validators | M3 |
+| `forge.bench` | Gold sets, snapshot fetching, metrics, the extraction benchmark (M2) and the generation benchmark (`generation`, M3) | M2 ✔, M3 ✔ (grows in M6) |
+| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); `TestResults`, `RuleArtifact` (M4) | M2 ✔, M4 |
+| `forge.fields` | Field dictionaries (`dictionary`), curation helpers (`suggest`) and the generated reference page (`reference`) | M3 ✔ |
+| `forge.validate` | Validator chain (`chain`): `sigma check` in process and offline (`schema`), field dictionary (`fields`), ATT&CK tags (`attack_tags`), IOC-only lint (`ioc`) | M3 ✔ |
+| `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator and static repair loop (`generator`) and their prompts | M3 ✔ |
 | `forge.execute.parse` | Bounded parsers: Windows XML events (defusedxml), JSON lines, JSON record files; flattening to Sigma field names | M1 ✔ |
 | `forge.execute.loader` | SQLite event store: one table per log source, labels, idempotent loads | M1 ✔ |
 | `forge.execute.sqlite_exec` | pySigma SQLite backend with Sysmon and table-routing pipelines; returns matched row ids | M1 ✔ |
 | `forge.execute.evaluate` | Recall and false-positive counts of a rule against one dataset's labels | M1 ✔ |
 | `forge.score` | Event-level scoring and zero-hit detection | M4 |
 | `forge.convert` | pySigma backends to SPL / Lucene / KQL | M5 |
-| `forge.graph` | LangGraph state machine wiring the stages | M3–M4 |
+| `forge.graph` | Pipeline wiring the stages (LangGraph or a plain state machine, decided in M4/M5, [ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)) | M4–M5 |
 | `forge.emit` | Rule files, tests, reports, Git branch and PR | M5 |
 
 ## Design principles
@@ -197,6 +199,54 @@ sequenceDiagram
     CLI-->>U: table or JSON
 ```
 
+## Data flow: rule generation and static validation (M3)
+
+```mermaid
+flowchart LR
+    T[TTP<br/>technique · tactic · behaviour] --> L{field dictionary<br/>for the log source?}
+    L -- no --> SK[skipped]
+    L -- yes --> RT[retrieve 3 SigmaHQ rules<br/>same log source, reference rule excluded]
+    SI[(SigmaHQ index<br/>numpy .npz)] -.-> RT
+    RT --> G[Generator<br/>LLM, RuleDraft JSON schema]
+    FD[(Field dictionary)] -.allowed fields.-> G
+    G --> Y[render YAML in code<br/>ruamel.yaml · id · date · author · status]
+    Y --> V{sigma check · fields<br/>ATT&CK tags · IOC lint}
+    V -- errors, ≤ 3 rounds --> RP[Repair turn<br/>previous draft + errors]
+    RP --> Y
+    V -- passed --> OUT[rule YAML]
+    V -- still failing --> FAIL[reported, never emitted]
+```
+
+## Sequence: `forge generate` (M3)
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant CLI as forge generate
+    participant G as RuleGenerator
+    participant R as SigmaRetriever
+    participant O as Ollama
+    participant V as RuleValidator
+    U->>CLI: forge generate ttps.json
+    loop each TTP with a field dictionary
+        G->>R: examples(TTP text, log source, k)
+        R->>O: /api/embed (cached)
+        R-->>G: up to k SigmaHQ rules of that log source
+        G->>O: /api/chat RuleDraft schema (cached at temperature 0)
+        O-->>G: draft
+        G->>G: render YAML
+        G->>V: validate(rule, expected technique and tactic)
+        V-->>G: findings
+        opt errors and repairs left (≤ 3)
+            G->>O: /api/chat: first turn, failed draft, errors
+            O-->>G: corrected draft
+            G->>V: validate again
+        end
+    end
+    G-->>CLI: GenerationResult per TTP
+    CLI-->>U: passing rules written to --out; failures listed (exit 1)
+```
+
 ## Trust boundaries
 
 ```mermaid
@@ -217,7 +267,7 @@ flowchart TB
     Reports -- http(s) only, size-, page- and time-bounded; parsed without scripts --> CLI
     ATTACK[ATT&CK STIX bundle] -- pinned release, SHA-256 verified --> CLI
     Datasets -- HTTPS, checksummed, parsed as data, never executed --> CLI
-    Sigma -- YAML parsed by pySigma --> CLI
+    Sigma -- pinned commit; YAML parsed with safe loaders and size caps --> CLI
     CLI -- HTTP, timeout, size cap --> Ollama
     Ollama -- schema-validated JSON --> CLI
     CLI --> Cache

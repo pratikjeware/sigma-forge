@@ -83,6 +83,18 @@ The bundle comes from `raw.githubusercontent.com` (mitre-attack/attack-stix-data
 files go to `.forge-cache/attack/`. `forge bench extraction` also downloads the 15
 gold-set report snapshots from `web.archive.org` on first use (about 2 MB).
 
+## Build the SigmaHQ example index (M3)
+
+```bash
+uv run forge sigma index            # embeds ~3,160 SigmaHQ rules from vendor/sigma (a few minutes)
+```
+
+It needs `scripts/toolchain_smoke.sh` (which checks out `vendor/sigma` at the pinned
+commit), the ATT&CK bundle and the embedding model, and writes
+`.forge-cache/sigma/sigma-index.npz`. `sigma check` runs offline from the ATT&CK bundle,
+so rule validation needs no network. With `FORGE_EXAMPLES_K=0` generation runs without
+the index.
+
 !!! warning "Keep Ollama on loopback"
     The default `FORGE_OLLAMA_URL` is `http://127.0.0.1:11434`. Do not set
     `OLLAMA_HOST=0.0.0.0` on a shared network: the Ollama API has no authentication.
@@ -102,7 +114,9 @@ gold-set report snapshots from `web.archive.org` on first use (about 2 MB).
 | `Dataset '...' is not loaded` | Run `forge datasets load` before `verify` or `execute --dataset` |
 | `Cannot read rule file vendor/sigma/rules/...` | Run `scripts/toolchain_smoke.sh` or point `FORGE_SIGMA_RULES_DIR` at a SigmaHQ `rules/` checkout |
 | `Cannot read the ATT&CK bundle ...` | Run `forge attack download` |
-| `Cannot read index ...` or `Index ... was built for ...` | Run `forge attack index` (again after changing the embedding model, prefixes or ATT&CK release) |
+| `Cannot read index ...` or `Index ... was built for ...` | Run the command the message names: `forge attack index` for the technique index, `forge sigma index` for the SigmaHQ example index (again after changing the embedding model, prefixes, ATT&CK release or `vendor/sigma`) |
+| `No field dictionary named ...` or `[skip] ...: no field dictionary for log source` | Only the log sources in `forge fields list` are supported; see [Development](development.md#adding-or-curating-a-field-dictionary) to add one |
+| Every generated rule fails with `sigma.attacktag` | The ATT&CK bundle is missing or not the pinned release; run `forge attack download` |
 | `Snapshot of ... has SHA-256 ...` | A cached snapshot is corrupt (delete the named file) or the archive changed the bytes (the gold entry needs review) |
 | Extraction is very slow (a few tokens/s) | The Mac went to sleep or another model is loaded at the same time; check `ollama ps`, keep the machine awake during benchmarks |
-| `sigma check` fails fetching MITRE D3FEND data | `sigma check` downloads reference data; it needs internet access to `github.com` |
+| `sigma check` fails fetching MITRE D3FEND data | The standalone `sigma check` downloads reference data and needs internet access to `github.com`; `forge validate` runs the same checks offline |

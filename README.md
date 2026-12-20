@@ -12,14 +12,18 @@
 ## Status and quickstart
 
 **Milestones M0 (Foundations), M1 (Datasets and execution engine) and M2 (Ingestion and
-TTP extraction) are done.** M0 gives the `uv` project, quality gates in pre-commit and
+TTP extraction) are done; M3 (Rule generation and static validation) is built, with its
+acceptance run pending.** M0 gives the `uv` project, quality gates in pre-commit and
 CI, the documentation site, a typed Ollama client with JSON-schema structured output and
 a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
 and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
 on their dataset with zero matches on unrelated benign events, and the executor agrees
 with Zircolite on 20/20 rules. M2 turns a threat report (HTML, PDF or text) into
 validated ATT&CK techniques with evidence quotes, using a local model and an ATT&CK
-retrieval index.
+retrieval index. M3 turns each TTP into a Sigma rule: the model fills a typed
+`RuleDraft` with SigmaHQ examples for the same log source and a field dictionary, code
+renders the YAML, and offline `sigma check`, field, ATT&CK tag and IOC-only validators
+feed errors back for up to three repairs.
 
 | Result (local models on an Apple M5, 16 GB) | Value |
 |---|---|
@@ -29,7 +33,8 @@ retrieval index.
 
 Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
 [`docs/milestones/M1.md`](docs/milestones/M1.md),
-[`docs/milestones/M2.md`](docs/milestones/M2.md); the extraction numbers are reproduced
+[`docs/milestones/M2.md`](docs/milestones/M2.md),
+[`docs/milestones/M3.md`](docs/milestones/M3.md); the extraction numbers are reproduced
 from cached answers with `forge bench extraction --cached` and match
 [`bench/results/`](bench/results/). Next steps: [`docs/backlog.md`](docs/backlog.md).
 
@@ -48,6 +53,10 @@ uv run forge attack download              # ATT&CK Enterprise 19.2 STIX, checksu
 uv run forge attack index                 # embed 697 techniques (needs Ollama)
 uv run forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --model llama3.1:8b
 FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b   # 15 gold reports, hours
+uv run forge sigma index                  # embed SigmaHQ rules as generation examples (needs Ollama)
+uv run forge validate vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
+uv run forge extract report.pdf --json > ttps.json && uv run forge generate ttps.json --out generated/
+uv run forge bench generation --model qwen2.5:7b-instruct   # 46 tasks, static pass rate
 ```
 
 Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
@@ -201,6 +210,7 @@ sigma-forge/
 │   └── emit.py                   # write files, git branch, PR body
 ├── field_dictionaries/
 │   ├── windows_process_creation.yaml
+│   ├── windows_registry_set.yaml
 │   ├── windows_security.yaml
 │   ├── aws_cloudtrail.yaml
 │   ├── azure_signinlogs.yaml
@@ -278,7 +288,7 @@ known_values:
   eventSource: [iam.amazonaws.com, s3.amazonaws.com, sts.amazonaws.com, ec2.amazonaws.com, kms.amazonaws.com, ...]
 ```
 
-Build them semi-automatically: `scripts/extract_fields.py` walks dataset JSON and collects key paths; then curate. The validator rejects any `detection` field not in the dictionary and feeds the error back to the LLM: *"Field `CommandLine` does not exist in aws/cloudtrail. Allowed fields: …"*.
+Build them semi-automatically: `forge fields suggest <name> --table <table>` lists the fields SigmaHQ rules use and the dataset columns the dictionary lacks; then curate, recording each source. The validator rejects any `detection` field not in the dictionary and feeds the error back to the LLM (with the right spelling when only the case differs). M3 ships eight dictionaries: the seven above plus Windows `registry_set`, which three labelled datasets need ([ADR 0014](docs/decisions/0014-field-dictionaries.md), [reference](docs/reference/field-dictionaries.md)).
 
 ---
 
@@ -359,13 +369,13 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ### M3 — Rule Generation + Static Validation (Week 5)
-- [ ] Build SigmaHQ RAG index (embed title + description + detection block; filter by logsource at query time).
-- [ ] Field dictionaries for 7 logsources (Section 7).
-- [ ] Generator node → pydantic `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id` (uuid4), `date`, `author`, `status: experimental`.
-- [ ] Validators chain: `sigma check`, field validator, tag validator, "IOC-only" lint (warn if only hashes/IPs).
-- [ ] Repair loop for static errors (≤ 3 iterations).
+- [x] Build SigmaHQ RAG index (embed title + description + detection block; filter by logsource at query time).
+- [x] Field dictionaries for 7 logsources (Section 7), plus Windows `registry_set` ([ADR 0014](docs/decisions/0014-field-dictionaries.md)).
+- [x] Generator node → pydantic `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id` (uuid4), `date`, `author`, `status: experimental`.
+- [x] Validators chain: `sigma check`, field validator, tag validator, "IOC-only" lint (warn if only hashes/IPs).
+- [x] Repair loop for static errors (≤ 3 iterations). A plain loop for now; LangGraph is decided with M4 ([ADR 0017](docs/decisions/0017-sigmahq-examples-and-repair-loop.md)).
 
-**Acceptance:** ≥ 85% of generated rules pass static validation after repair.
+**Acceptance:** ≥ 85% of generated rules pass static validation after repair. *Pending the `forge bench generation` run with a local model ([M3 report](docs/milestones/M3.md)).*
 
 ---
 
