@@ -1,6 +1,6 @@
 # 0004. Target pySigma 2.x and defer the Kusto backend
 
-- Status: Accepted
+- Status: Accepted; its KQL part is resolved by [ADR 0020](0020-kql-sidecar-and-conversion-pipelines.md)
 - Date: 2026-12-05
 
 ## Context

@@ -45,7 +45,8 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | `FORGE_MAX_DYNAMIC_REPAIRS` | int, 0–3 | `3` | Repair turns after a valid rule fails its dev-split test (`forge bench detection`). 0 stops at static repair. Static repairs during the dynamic phase still come from `FORGE_MAX_REPAIRS` ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)). |
 | `FORGE_MIN_RECALL` | float, 0.0–1.0 | `0.8` | Dev-split recall below which a valid rule is sent back for a dynamic repair. Not applied when the dev split has no malicious event. |
 | `FORGE_MAX_FALSE_POSITIVES` | int, 0–10000 | `0` | Benign dev-split events a valid rule may match before it is sent back for a dynamic repair. |
-| `FORGE_RUNS_DB` | path | `.forge-cache/runs.sqlite` | SQLite file where `forge bench detection` records every attempt, its findings, dev score and the held-out scores ([schema](evaluation.md#iteration-records)). |
+| `FORGE_RUNS_DB` | path | `.forge-cache/runs.sqlite` | SQLite file where `forge bench detection` and `forge run` record every attempt, its findings, dev score and the held-out scores ([schema](evaluation.md#iteration-records)). |
+| `FORGE_KUSTO_TOOLCHAIN_DIR` | path | `toolchains/kusto` | The isolated pySigma 1.x environment used for KQL conversion (`forge convert`, `forge run`); set it up with `uv sync --project toolchains/kusto --locked` ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)). Its `.venv/bin/python` and `kql_convert.py` must exist when KQL is requested. |
 | `FORGE_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` | Minimum log level. |
 | `FORGE_LOG_FORMAT` | `text` / `json` | `text` | `json` prints one JSON object per log line on stderr. |
 

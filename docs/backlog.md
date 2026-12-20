@@ -12,8 +12,10 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
       `DEPLOY_DOCS=true` so `.github/workflows/docs.yml` publishes the site.
 - [ ] Enable private vulnerability reporting (Settings > Code security), which `SECURITY.md` points to.
 - [ ] Enable branch protection on `main` (PR + passing CI checks required), per AGENTS.md A.4.
-- [ ] Re-add `pysigma-backend-kusto` once a release supports pySigma 2.x
-      ([ADR 0004](decisions/0004-pysigma-2-defer-kusto-backend.md)); needed by M5.
+- [x] KQL conversion for M5: the released `pysigma-backend-kusto` 1.0.1 still needs
+      pySigma 1.x, so it runs in the isolated `toolchains/kusto` sidecar
+      ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)). Moving it into
+      the main environment waits on a release for pySigma 2.x (see M5 carry-overs).
 - [ ] Make `sigma check` usable offline (it downloads MITRE reference data at run time);
       needed by the M3 validators and for reproducible CI.
 - [ ] Confirm the code licence ([ADR 0006](decisions/0006-mit-licence.md)).
@@ -100,13 +102,27 @@ the other benchmark work; it moved there.
 - [ ] More labelled events per technique: 8 datasets have a single malicious event, so
       their dev split has no positives and only false positives can trigger a repair.
 
-## M5 — Conversion, output & PR workflow
+## M5 — Conversion, output & PR workflow (see the [M5 report](milestones/M5.md))
 
-- [ ] Converters: Splunk SPL, Elastic Lucene (and ES|QL), KQL.
-- [ ] Optional OpenSearch hit-count cross-check.
-- [ ] Emitter: rules, positive/negative tests, per-rule report.
-- [ ] `forge run --url <report> --pr` opens a PR with a score table.
-- Acceptance: URL in → PR with rule, tests, conversions and score table.
+- [x] Converters: Splunk SPL, Elastic Lucene and ES|QL in process; KQL through the
+      pySigma 1.x sidecar ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)).
+- [ ] Optional OpenSearch hit-count cross-check (carried over).
+- [x] Emitter: rules, positive/negative tests, per-rule report, run summary
+      ([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)).
+- [x] `forge run <report> --pr` opens a PR with a score table.
+- [ ] Acceptance: URL in → PR with rule, tests, conversions and score table. Covered
+      end to end with a mocked model, real git and a stand-in `gh`; the run with a local
+      model against a real report and a real GitHub repository is pending.
+
+### Carried over from M5
+
+- [ ] OpenSearch cross-check: index the event store in a local OpenSearch container and
+      confirm each converted Lucene query returns the executor's hit count.
+- [ ] Contribute pySigma 2.x support to `pySigma-backend-kusto` (or adopt its release)
+      and retire the sidecar (ADR 0020).
+- [ ] KQL for `windows/security` rules without an `EventID` (the `azure_monitor`
+      pipeline cannot pick a table) and for non-Windows log sources.
+- [ ] A test runner for the emitted `tests/<id>/*.json` fixtures in a detection repository.
 
 ## M6 — Sigma-Bench
 

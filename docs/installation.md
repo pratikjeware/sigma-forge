@@ -20,8 +20,16 @@ uv run forge --help
 ```
 
 `uv sync` installs `sigma-cli` and the pySigma Splunk, Elasticsearch and SQLite
-backends. The Kusto (KQL) backend is deliberately not installed yet; see
-[ADR 0004](decisions/0004-pysigma-2-defer-kusto-backend.md).
+backends. The Kusto (KQL) backend still requires pySigma 1.x, so it lives in its own
+locked environment ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)):
+
+```bash
+uv sync --project toolchains/kusto --locked   # creates toolchains/kusto/.venv (pySigma 1.5.1)
+```
+
+`forge convert` and `forge run` need it unless `--target` leaves KQL out.
+`forge run --pr` also needs `git` and the [GitHub CLI](https://cli.github.com/)
+signed in (`gh auth login`).
 
 ## Set up Ollama and the candidate models
 
