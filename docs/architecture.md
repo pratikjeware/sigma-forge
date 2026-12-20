@@ -11,8 +11,8 @@ flowchart LR
     V -- errors --> P[Repair<br/>LLM, ≤ 3 iterations]
     P --> V
     V -- ok --> E[Executor<br/>pySigma SQLite / Zircolite]
-    E --> S[Scorer<br/>TP / FP / FN on held-out split]
-    S -- below threshold --> P
+    E --> S[Scorer<br/>TP / FP / FN on the dev split]
+    S -- below threshold, ≤ 3 --> P
     S -- ok --> C[Converter<br/>SPL · Lucene · KQL]
     C --> O[Emitter<br/>files · branch · PR]
     KB[(ATT&CK STIX)] -.RAG.-> X
@@ -30,25 +30,27 @@ flowchart LR
 | `forge.llm.cache` | Deterministic response cache keyed by (model, request hash) | M0 ✔ |
 | `forge.llm.smoke` | Structured-output smoke check and tokens/sec measurement | M0 ✔ |
 | `forge.toolchain` | pySigma self-check used by `forge doctor` | M0 ✔ |
-| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔ (grows each milestone) |
+| `forge.cli`, `forge.cli_datasets`, `forge.cli_extract`, `forge.cli_generate`, `forge.cli_detection`, `forge.cli_support` | `forge` command line (Typer): M0 commands, `datasets` group and `execute` (M1), `attack` group, `extract` and `bench extraction` (M2), `sigma index`, `fields` group, `validate`, `generate` and `bench generation` (M3), `score`, `bench reference` and `bench detection` (M4), shared exit codes | M0 ✔, M1 ✔, M2 ✔, M3 ✔, M4 ✔ (grows each milestone) |
 | `forge.datasets.manifest` | Validated dataset catalogue and the ground-truth label filter | M1 ✔ |
 | `forge.datasets.download` | Idempotent, size-capped, checksummed downloads | M1 ✔ |
 | `forge.ingest` | Bounded fetching (`fetch`), HTML/PDF/Markdown to text (`convert`, trafilatura and pypdfium2), behaviour-section filter (`sections`), estimated-token chunking (`chunk`) | M2 ✔ |
 | `forge.attack` | ATT&CK STIX catalogue (`catalog`), pinned bundle download (`download`), technique validators (`validate`) | M2 ✔ |
 | `forge.rag` | Exact numpy vector index (`vector_index`, with an ID filter), the ATT&CK technique retriever (`attack_index`) and the SigmaHQ rule corpus, index and log-source-filtered example retriever (`sigma_index`) | M2 ✔, M3 ✔ |
 | `forge.extract` | Two-step TTP extractor (behaviours, then per-behaviour mapping) and its prompts | M2 ✔ |
-| `forge.bench` | Gold sets, snapshot fetching, metrics, the extraction benchmark (M2) and the generation benchmark (`generation`, M3) | M2 ✔, M3 ✔ (grows in M6) |
-| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); `TestResults`, `RuleArtifact` (M4) | M2 ✔, M4 |
+| `forge.bench` | Gold sets, snapshot fetching, metrics, the extraction benchmark (M2), the generation benchmark (`generation`, M3) and the held-out detection benchmark and reference baseline (`detection`, M4) | M2 ✔, M3 ✔, M4 ✔ (grows in M6) |
+| `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); the README's `TestResults` is `forge.score.Score` (M4); `RuleArtifact` comes with the emitter (M5) | M2 ✔, M5 |
 | `forge.fields` | Field dictionaries (`dictionary`), curation helpers (`suggest`) and the generated reference page (`reference`) | M3 ✔ |
 | `forge.validate` | Validator chain (`chain`): `sigma check` in process and offline (`schema`), field dictionary (`fields`), ATT&CK tags (`attack_tags`), IOC-only lint (`ioc`) | M3 ✔ |
-| `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator and static repair loop (`generator`) and their prompts | M3 ✔ |
+| `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator with its static and dynamic repair loop and final-rule selection (`generator`), the dynamic repair criteria and prompt (`dynamic`) and the prompt templates | M3 ✔, M4 ✔ |
 | `forge.execute.parse` | Bounded parsers: Windows XML events (defusedxml), JSON lines, JSON record files; flattening to Sigma field names | M1 ✔ |
 | `forge.execute.loader` | SQLite event store: one table per log source, labels, idempotent loads | M1 ✔ |
 | `forge.execute.sqlite_exec` | pySigma SQLite backend with Sysmon and table-routing pipelines; returns matched row ids | M1 ✔ |
 | `forge.execute.evaluate` | Recall and false-positive counts of a rule against one dataset's labels | M1 ✔ |
-| `forge.score` | Event-level scoring and zero-hit detection | M4 |
+| `forge.execute.split` | Dev/held-out split of every dataset by event time, per label ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)) | M4 ✔ |
+| `forge.score` | Event-level scoring of a rule on one dataset split: TP, FP, FN, precision, recall, F1, zero-hit, noise, rendered FN/FP samples; the scorer is bound to one split when built | M4 ✔ |
+| `forge.runs` | Append-only SQLite record of benchmark runs, every attempt and the held-out scores | M4 ✔ |
 | `forge.convert` | pySigma backends to SPL / Lucene / KQL | M5 |
-| `forge.graph` | Pipeline wiring the stages (LangGraph or a plain state machine, decided in M4/M5, [ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)) | M4–M5 |
+| `forge.graph` | Not planned: the loop is a plain Python state machine in `RuleGenerator` and stages are wired by the commands ([ADR 0019](decisions/0019-plain-python-orchestration.md)); `forge run` (M5) wires the whole pipeline | M5 |
 | `forge.emit` | Rule files, tests, reports, Git branch and PR | M5 |
 
 ## Design principles
@@ -245,6 +247,56 @@ sequenceDiagram
     end
     G-->>CLI: GenerationResult per TTP
     CLI-->>U: passing rules written to --out; failures listed (exit 1)
+```
+
+## Data flow: dynamic testing and repair (M4)
+
+```mermaid
+flowchart LR
+    DS[(Event store<br/>labelled datasets)] --> SP[split by event time<br/>per dataset and label]
+    SP --> DEV[dev half]
+    SP --> HO[held-out half]
+    T[Task TTP] --> G[Generator + static repair<br/>as in M3]
+    G -- valid rule --> DT[DatasetScorer, dev<br/>TP · FP · FN · samples]
+    DEV -.-> DT
+    DT -- recall < 0.8 or FP > 0<br/>≤ 3 rounds --> DR[Dynamic repair turn<br/>counts + ≤ 5 FN + ≤ 5 FP dev events]
+    DR --> G
+    DT -- passes, or budget spent --> SEL[select the valid attempt<br/>with the best dev F1]
+    SEL --> HS[DatasetScorer, held-out<br/>built after the loop]
+    HO -.-> HS
+    HS --> R[single-shot · static · final<br/>held-out scores]
+    G -. every attempt .-> RUNS[(runs.sqlite)]
+    R -.-> RUNS
+```
+
+## Sequence: `forge bench detection` (M4)
+
+```mermaid
+sequenceDiagram
+    participant CLI as forge bench detection
+    participant ST as EventStore + split
+    participant G as RuleGenerator
+    participant O as Ollama
+    participant D as dev DatasetScorer
+    participant H as held-out DatasetScorer
+    participant RS as RunStore
+    CLI->>ST: split_table(table) once per table
+    loop each task
+        CLI->>D: bind to dataset, dev split
+        CLI->>G: generate(TTP, dictionary, exclude reference, tester=D)
+        G->>O: first draft and static repairs (cached as in M3)
+        G->>D: test(valid rule)
+        D-->>G: Score, ≤ 5 FN and FP dev samples
+        opt fails the dev bar and repairs left (≤ 3)
+            G->>O: first turn, tested draft, problems and samples
+            O-->>G: repaired draft (validated, tested again)
+        end
+        G-->>CLI: attempts, selected final attempt
+        CLI->>H: bind to dataset, held-out split
+        CLI->>H: test(single-shot, static, final rules)
+        CLI->>RS: record attempts and held-out scores
+    end
+    CLI->>CLI: summary, write bench/results/m4-detection-<model>.json
 ```
 
 ## Trust boundaries

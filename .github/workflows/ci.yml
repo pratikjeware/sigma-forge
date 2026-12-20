@@ -130,6 +130,8 @@ jobs:
           uv run forge datasets load
       - name: Score each dataset's reference rule (M1 acceptance)
         run: uv run forge datasets verify
+      - name: Reference rules on the held-out split reproduce bench/results (M4 baseline)
+        run: uv run forge bench reference --check
       - name: Pinned Zircolite checkout (vendor/zircolite)
         env:
           # Zircolite ships no uv.lock (ADR 0009), so this one sync resolves and writes it;

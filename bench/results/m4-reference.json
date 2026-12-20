@@ -1,0 +1,1391 @@
+{
+  "summary": {
+    "rules": 46,
+    "median_f1": 1.0,
+    "mean_f1": 0.9192,
+    "zero_hit_rate": 0.0435,
+    "mean_noise_per_10k": 0.9758
+  },
+  "rules": [
+    {
+      "id": "t1003_001_atomic_red_team_createdump_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_createdump_lolbin_execution.yml",
+      "rule_sha256": "17d1f7514d3ed02a7dfff2bb6118966f2aa0c87f0b4765097769eb5a1227a785",
+      "dev": {
+        "malicious": 2,
+        "benign": 1989,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 3,
+        "benign": 2005,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1033_whoami_priv_whoami_priv_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_whoami_priv_discovery.yml",
+      "rule_sha256": "551440eda804b85d85b68f2b283058ab8286c3c3b1da06c262ca1437fa2558a7",
+      "dev": {
+        "malicious": 1,
+        "benign": 1989,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2005,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1046_advanced_ip_port_scanner_advanced_ip_port_scanner",
+      "reference_rule": "windows/process_creation/proc_creation_win_pua_advanced_port_scanner.yml",
+      "rule_sha256": "eda0ed37a629400f00b17f9e8b408ab2b092efda7b566f32265592550485e68a",
+      "dev": {
+        "malicious": 2,
+        "benign": 1989,
+        "tp": 2,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "zero_hit": false,
+        "noise_per_10k": 10.0553
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1055_001_rasautou_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_lolbin_rasautou_dll_execution.yml",
+      "rule_sha256": "ffec4d88b229ead277eaf05bc0767607da7fd8dbbf1e8f227d3926f37905e1f6",
+      "dev": {
+        "malicious": 3,
+        "benign": 1989,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 3,
+        "benign": 2005,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1059_001_soaphound_sysmon_soaphound",
+      "reference_rule": "windows/process_creation/proc_creation_win_hktl_soaphound_execution.yml",
+      "rule_sha256": "d87f03146027357eb7bdbbcdace969e877e6042730693a955f27839355526875",
+      "dev": {
+        "malicious": 7,
+        "benign": 1989,
+        "tp": 4,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.5714,
+        "f1": 0.7273,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 8,
+        "benign": 2005,
+        "tp": 8,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.6154,
+        "recall": 1.0,
+        "f1": 0.7619,
+        "zero_hit": false,
+        "noise_per_10k": 24.9377
+      },
+      "error": null
+    },
+    {
+      "id": "t1059_007_node_execute_js_script_node_execute_js_script",
+      "reference_rule": "windows/process_creation/proc_creation_win_security_susp_node_js_execution.yml",
+      "rule_sha256": "b8165d5298cbb594794051b5a91a4ce87bf34e20dfd6ee17a129721ef3a2b07b",
+      "dev": {
+        "malicious": 2,
+        "benign": 1989,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1068_drivers_sc_kernel",
+      "reference_rule": "windows/process_creation/proc_creation_win_sc_new_kernel_driver.yml",
+      "rule_sha256": "6ac511fa9986fcf591fe736dcb353b0ccc85931e5577250c56513b72849e7993",
+      "dev": {
+        "malicious": 6,
+        "benign": 1989,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 7,
+        "benign": 2005,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1069_002_ad_discovery_ldifde_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_ldifde_export.yml",
+      "rule_sha256": "717127359b54ff1814699dae3aa501080dc22daf4dd8af9fea5b7c627e800ebe",
+      "dev": {
+        "malicious": 1,
+        "benign": 1989,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1070_001_windows_pwh_log_cleared_wevtutil_clear_log",
+      "reference_rule": "windows/process_creation/proc_creation_win_susp_eventlog_clear.yml",
+      "rule_sha256": "5bda69fd3427060fb4457490674e55cdf982b8cdb4c56e9e109b0dcfdb3634c6",
+      "dev": {
+        "malicious": 1,
+        "benign": 1989,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2005,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1071_finger_remote_host_finger_remote_host",
+      "reference_rule": "windows/process_creation/proc_creation_win_finger_execution.yml",
+      "rule_sha256": "0c50cac3cc6a96ad9b064d2d5e98e15f769174d457d88ba0f7b1841e27364745",
+      "dev": {
+        "malicious": 5,
+        "benign": 1989,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 5,
+        "benign": 2005,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1090_003_windows_tor_client_execution_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_browsers_tor_execution.yml",
+      "rule_sha256": "311dddefb5e7fe0ac4b26ced6976b832f83e0a3a50f36e81fda636cc83910ace",
+      "dev": {
+        "malicious": 16,
+        "benign": 1989,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 16,
+        "benign": 2005,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1112_atomic_red_team_safemode_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_reg_add_safeboot.yml",
+      "rule_sha256": "6f8140837e97f23d602424ce55aaabbbafbf5cfe5964f3580b258f128af5ad0c",
+      "dev": {
+        "malicious": 3,
+        "benign": 1989,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 3,
+        "benign": 2005,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1140_atomic_red_team_expand_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_expand_cabinet_files.yml",
+      "rule_sha256": "202cbe457a525f578e80f43b244674f90e96f10b808e0f405ff52c9707ceabd9",
+      "dev": {
+        "malicious": 7,
+        "benign": 1989,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 7,
+        "benign": 2005,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1185_headlessbrowser_headless_mockbin",
+      "reference_rule": "windows/process_creation/proc_creation_win_browsers_chromium_mockbin_abuse.yml",
+      "rule_sha256": "9313da26c3147a7e8b4129dc635538f70a77c682b7575a7e78ba38c5f32b5a72",
+      "dev": {
+        "malicious": 6,
+        "benign": 1989,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 6,
+        "benign": 2005,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1218_013_atomic_red_team_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_lolbin_mavinject_process_injection.yml",
+      "rule_sha256": "90c01f217c4ec790138af9a126573e835dab96478c9f5fec771ca94fcde2ba36",
+      "dev": {
+        "malicious": 1,
+        "benign": 1989,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2005,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "zero_hit": true,
+        "noise_per_10k": 4.9875
+      },
+      "error": null
+    },
+    {
+      "id": "t1218_bitlockertogo_bitlockertogo_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_bitlockertogo_execution.yml",
+      "rule_sha256": "b00c8fcc1460bedc25d8d54f578eaf3fe4aa365495fae65759eb977ec172d592",
+      "dev": {
+        "malicious": 3,
+        "benign": 1989,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 4,
+        "benign": 2005,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1218_vip_aspnet_process_vip_aspnet_process",
+      "reference_rule": "windows/process_creation/proc_creation_win_aspnet_compiler_exectuion.yml",
+      "rule_sha256": "2dd4a36221a8b6c6ec2d64a616606f032a631c87a9ba9d953ae5c1fababf4cdd",
+      "dev": {
+        "malicious": 9,
+        "benign": 1989,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 10,
+        "benign": 2005,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1490_atomic_red_team_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml",
+      "rule_sha256": "427a4c4f4e21d1b06f0cd89e15139f38096bf903c9f471fcbd5e460314fb095e",
+      "dev": {
+        "malicious": 3,
+        "benign": 1989,
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 4,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1505_001_simulation_sqlservr_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_mssql_susp_child_process.yml",
+      "rule_sha256": "312c99d3a33647846c3a8bc63c0824649864aeb4c1f7b3d962de8add73bc46bd",
+      "dev": {
+        "malicious": 6,
+        "benign": 1989,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 6,
+        "benign": 2005,
+        "tp": 6,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1546_003_atomic_red_team_mofcomp",
+      "reference_rule": "windows/process_creation/proc_creation_win_mofcomp_execution.yml",
+      "rule_sha256": "b7fb7aabcda1b74a3a2defae05ffbebe382b0dabf02d03793210249ac84a91fc",
+      "dev": {
+        "malicious": 9,
+        "benign": 1989,
+        "tp": 9,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.9,
+        "recall": 1.0,
+        "f1": 0.9474,
+        "zero_hit": false,
+        "noise_per_10k": 5.0277
+      },
+      "held_out": {
+        "malicious": 10,
+        "benign": 2005,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1553_003_sip_sip_windows_sysmon",
+      "reference_rule": "windows/registry/registry_set/registry_set_sip_persistence.yml",
+      "rule_sha256": "3bcd6abed0c06f2e81b5050dbed6b1460d5cdfe6a5bde5ae4c5a85f7332aac50",
+      "dev": {
+        "malicious": 10,
+        "benign": 1989,
+        "tp": 10,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 11,
+        "benign": 2005,
+        "tp": 11,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1556_disable_lsa_protection_new_lsa_reg_deletion_modificati",
+      "reference_rule": "windows/registry/registry_set/registry_set_credential_guard_disabled.yml",
+      "rule_sha256": "fe0356162c52a5f9523f69d391c2e4bbf60fc44a94e1f6146d424063e2d173f6",
+      "dev": {
+        "malicious": 12,
+        "benign": 1989,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 12,
+        "benign": 2005,
+        "tp": 6,
+        "fp": 0,
+        "fn": 6,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1558_003_atomic_red_team_windows_sysmon_setspn",
+      "reference_rule": "windows/process_creation/proc_creation_win_setspn_spn_enumeration.yml",
+      "rule_sha256": "3e56eea5faadbf5b7ae65a804609fb7b99da9f727f625e4421544e636267847f",
+      "dev": {
+        "malicious": 9,
+        "benign": 1989,
+        "tp": 7,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.7778,
+        "f1": 0.875,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 9,
+        "benign": 2005,
+        "tp": 9,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_001_atomic_red_team_hvci_windows_sysmon",
+      "reference_rule": "windows/registry/registry_set/registry_set_deviceguard_hypervisorenforcedcodeintegrity_disabled.yml",
+      "rule_sha256": "7027cab8391fb22e83db07ba635e16f0580468b469d85814511a515e449e164d",
+      "dev": {
+        "malicious": 5,
+        "benign": 1989,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 5,
+        "benign": 2005,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_001_atomic_red_team_windows_sysmon_dism",
+      "reference_rule": "windows/process_creation/proc_creation_win_dism_remove.yml",
+      "rule_sha256": "2d990cacac9d667cd94a9337ebaaa8e4bb34c0d64773eb657533097987db571d",
+      "dev": {
+        "malicious": 1,
+        "benign": 1989,
+        "tp": 1,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.3333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "zero_hit": false,
+        "noise_per_10k": 10.0553
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.6667,
+        "recall": 1.0,
+        "f1": 0.8,
+        "zero_hit": false,
+        "noise_per_10k": 4.9875
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_001_mpcmdrun_remove_mpcmdrun_remove",
+      "reference_rule": "windows/process_creation/proc_creation_win_mpcmdrun_remove_windows_defender_definition.yml",
+      "rule_sha256": "5bd66d4e59e9c46acad57f7245e611f37d0d81d65f721ec81125a6f22f9f6c87",
+      "dev": {
+        "malicious": 0,
+        "benign": 1989,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2005,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_001_unload_sysmon_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_fltmc_unload_driver_sysmon.yml",
+      "rule_sha256": "7886d74d9883898b45473e0ab1f655b0510faab52656f50af0000550d66a9048",
+      "dev": {
+        "malicious": 0,
+        "benign": 1989,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2005,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_002_auditpol_tampering_auditpol_tampering_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_auditpol_susp_execution.yml",
+      "rule_sha256": "7f8cb4a8250f361f33bec9eb5d20e83d04de438338eca2d6dc611236ba6a4152",
+      "dev": {
+        "malicious": 5,
+        "benign": 1989,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 5,
+        "benign": 2005,
+        "tp": 2,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1563_002_rdphijack_tscon_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_tscon_rdp_redirect.yml",
+      "rule_sha256": "233cf729118e7af79352a6c8fe4e0467f19553ae41ed765498e0820f197747f4",
+      "dev": {
+        "malicious": 2,
+        "benign": 1989,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 3,
+        "benign": 2005,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1566_002_atomic_red_team_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_office_susp_child_processes.yml",
+      "rule_sha256": "2993cf572ea38382f76eaf8267df3d6d65b6e78e3685a8cd4c2b637ba4cbd41d",
+      "dev": {
+        "malicious": 4,
+        "benign": 1989,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 4,
+        "benign": 2005,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1572_ngrok_windows_sysmon",
+      "reference_rule": "windows/process_creation/proc_creation_win_pua_ngrok.yml",
+      "rule_sha256": "c98dfa2de5ae3711e4936377a45de9f3a1da2b6166c602b12555c8e1cdc7bc24",
+      "dev": {
+        "malicious": 5,
+        "benign": 1989,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 5,
+        "benign": 2005,
+        "tp": 5,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "zero_hit": false,
+        "noise_per_10k": 9.9751
+      },
+      "error": null
+    },
+    {
+      "id": "t1003_006_impacket_windows_security_xml",
+      "reference_rule": "windows/builtin/security/win_security_ad_replication_machine_account.yml",
+      "rule_sha256": "6aea3e7987cb017d372daa6f4626732c7117182afd11549d8d38f2f7531eb616",
+      "dev": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1071_004_kerberos_coercion_windows_xml",
+      "reference_rule": "windows/builtin/security/win_security_kerberos_coercion_via_dns_object.yml",
+      "rule_sha256": "d245a966fa2ce49155bdf119ed5f7666aa527d938b692450074205358ad36ca2",
+      "dev": {
+        "malicious": 5,
+        "benign": 2,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 5,
+        "benign": 2,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1098_dsrm_account_windows_security_xml",
+      "reference_rule": "windows/builtin/security/win_security_susp_dsrm_password_change.yml",
+      "rule_sha256": "d220216d44fc1f8e76e73356ba36774b1bd45aefcd6c9c202a07cc55b598b6d4",
+      "dev": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1187_petitpotam_windows_xml_1",
+      "reference_rule": "windows/builtin/security/win_security_petitpotam_susp_tgt_request.yml",
+      "rule_sha256": "fe209b5c7ec8e75bf1bf7c8592cf18e498aa0517ec85411ee3762651ef69fe17",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind",
+      "reference_rule": "windows/builtin/security/win_security_susp_rc4_kerberos.yml",
+      "rule_sha256": "6b95365726dfb2744695f0402f9784dc015f027f53543b4db4d0f60527b9b2b8",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1562_001_disable_gpo_windows_security_xml",
+      "reference_rule": "windows/builtin/security/win_security_disable_event_auditing_critical.yml",
+      "rule_sha256": "3184184bbb09025daddaa1ce60c2e7d8a6852de4fca7538c83eb99dd4a5787cc",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1685_edr_silencer_windows_security_xml",
+      "reference_rule": "windows/builtin/security/win_security_hktl_edr_silencer.yml",
+      "rule_sha256": "074f2863af257d3a180dc49a7ba7297b5bcea686f4fb353b838fcb1187d86e7c",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1078_aws_createaccesskey_aws_cloudtrail_events",
+      "reference_rule": "cloud/aws/cloudtrail/aws_iam_backdoor_users_keys.yml",
+      "rule_sha256": "861b29e4e659927e662412bab0fe6fd440713cf601146feffc900f02dc4c2214",
+      "dev": {
+        "malicious": 33,
+        "benign": 4,
+        "tp": 31,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.9394,
+        "f1": 0.9688,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 34,
+        "benign": 5,
+        "tp": 33,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9706,
+        "f1": 0.9851,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1078_aws_updateloginprofile_aws_cloudtrail_events",
+      "reference_rule": "cloud/aws/cloudtrail/aws_update_login_profile.yml",
+      "rule_sha256": "d29c571268666e01c24c0f3492b7fc04ccb66b165294c79c3b9afac57db80af6",
+      "dev": {
+        "malicious": 1,
+        "benign": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 5,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1110_002_aws_rds_password_reset_aws_cloudtrail_events",
+      "reference_rule": "cloud/aws/cloudtrail/aws_rds_change_master_password.yml",
+      "rule_sha256": "0656eb07363653f62eaa948f420ddf7c0ec9d6922cda37c5e2cceda832bdb102",
+      "dev": {
+        "malicious": 1,
+        "benign": 4,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 5,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1537_aws_snapshot_exfil_aws_cloudtrail_events",
+      "reference_rule": "cloud/aws/cloudtrail/aws_snapshot_backup_exfiltration.yml",
+      "rule_sha256": "64bb1fcbaaab73ba2b762a4f40245acd4565fe0a56476996e2d38bf2914910ab",
+      "dev": {
+        "malicious": 4,
+        "benign": 4,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 4,
+        "benign": 5,
+        "tp": 4,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1078_004_okta_threatinsight_threat_detected_okta_threatinsi",
+      "reference_rule": "identity/okta/okta_security_threat_detected.yml",
+      "rule_sha256": "3246148e33e0b317d6e9046969e853ca9583445e1639e683fad6cd4bd4c25b43",
+      "dev": {
+        "malicious": 2,
+        "benign": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 3,
+        "benign": 2,
+        "tp": 3,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1098_001_okta_new_api_token_created_okta_new_api_token_crea",
+      "reference_rule": "identity/okta/okta_api_token_created.yml",
+      "rule_sha256": "009630e4018194eac8aab19ff6d638787b9124f310df13e77f913a67121559cc",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled",
+      "reference_rule": "identity/okta/okta_mfa_reset_or_deactivated.yml",
+      "rule_sha256": "851aa4054a0e18f55fac2ce8666625864af44f1f7384c2670e15524867c6e0fc",
+      "dev": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 2,
+        "benign": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    },
+    {
+      "id": "t1556_okta_idp_okta",
+      "reference_rule": "identity/okta/okta_identity_provider_created.yml",
+      "rule_sha256": "6ac10eaf4319b386e6a17f2a63b9049b6b91a0e747bdc43b1ba4301f92793f37",
+      "dev": {
+        "malicious": 0,
+        "benign": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "zero_hit": true,
+        "noise_per_10k": 0.0
+      },
+      "held_out": {
+        "malicious": 1,
+        "benign": 2,
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
+      "error": null
+    }
+  ]
+}

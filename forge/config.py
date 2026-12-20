@@ -86,6 +86,12 @@ class Settings(BaseSettings):
         examples_k: SigmaHQ rules shown to the model as examples per generated rule
             (0 generates without examples).
         max_repairs: Static repair rounds after the first draft (the README caps it at 3).
+        max_dynamic_repairs: Dynamic repair rounds after a rule fails its dev-split test
+            (M4; capped at 3 like static repair).
+        min_recall: Dev-split recall below which a valid rule is sent back for repair.
+        max_false_positives: Benign dev-split matches above which a valid rule is sent
+            back for repair.
+        runs_db: SQLite file where benchmark runs record every attempt and score.
         generate_num_ctx: Context window (tokens) requested for generation calls; must
             hold the instructions, field list, examples and the answer.
         rule_author: ``author`` written into generated rules.
@@ -137,6 +143,10 @@ class Settings(BaseSettings):
     pysigma_cache_dir: Path = Path(".forge-cache/pysigma")
     examples_k: Annotated[int, Field(ge=0, le=10)] = 3
     max_repairs: Annotated[int, Field(ge=0, le=3)] = 3
+    max_dynamic_repairs: Annotated[int, Field(ge=0, le=3)] = 3
+    min_recall: Annotated[float, Field(ge=0.0, le=1.0)] = 0.8
+    max_false_positives: Annotated[int, Field(ge=0, le=10_000)] = 0
+    runs_db: Path = Path(".forge-cache/runs.sqlite")
     generate_num_ctx: Annotated[int, Field(ge=2048, le=131_072)] = 8192
     rule_author: Annotated[str, Field(min_length=1, max_length=200)] = "Sigma Forge"
     generation_tasks: Path = Path("bench/generation/tasks.yaml")

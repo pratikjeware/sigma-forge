@@ -12,8 +12,8 @@
 ## Status and quickstart
 
 **Milestones M0 (Foundations), M1 (Datasets and execution engine) and M2 (Ingestion and
-TTP extraction) are done; M3 (Rule generation and static validation) is built, with its
-acceptance run pending.** M0 gives the `uv` project, quality gates in pre-commit and
+TTP extraction) are done; M3 (Rule generation and static validation) and M4 (Dynamic
+testing, scoring and repair) are built, with their acceptance runs pending.** M0 gives the `uv` project, quality gates in pre-commit and
 CI, the documentation site, a typed Ollama client with JSON-schema structured output and
 a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
 and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
@@ -23,20 +23,26 @@ validated ATT&CK techniques with evidence quotes, using a local model and an ATT
 retrieval index. M3 turns each TTP into a Sigma rule: the model fills a typed
 `RuleDraft` with SigmaHQ examples for the same log source and a field dictionary, code
 renders the YAML, and offline `sigma check`, field, ATT&CK tag and IOC-only validators
-feed errors back for up to three repairs.
+feed errors back for up to three repairs. M4 splits every dataset into dev and held-out
+halves by event time, tests each valid rule on dev, feeds missed and falsely matched
+dev events back for up to three more repairs, keeps the attempt with the best dev F1 and
+reports precision, recall, F1, zero-hit and noise on the held-out half, which the loop
+never sees; every attempt is recorded in SQLite.
 
 | Result (local models on an Apple M5, 16 GB) | Value |
 |---|---|
 | TTP extraction, technique-level F1 on 10 held-out CISA advisories (llama3.1:8b) | **0.632** (P 0.658, R 0.609) |
 | Same, all 15 gold reports | 0.622 |
 | SigmaHQ reference rules with recall ≥ 0.9 and no benign matches (M1) | 38 / 46 |
+| SigmaHQ reference rules, held-out median F1 (mean) on the M4 split, the baseline for generated rules | **1.000** (0.919) |
 
 Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
 [`docs/milestones/M1.md`](docs/milestones/M1.md),
 [`docs/milestones/M2.md`](docs/milestones/M2.md),
-[`docs/milestones/M3.md`](docs/milestones/M3.md); the extraction numbers are reproduced
-from cached answers with `forge bench extraction --cached` and match
-[`bench/results/`](bench/results/). Next steps: [`docs/backlog.md`](docs/backlog.md).
+[`docs/milestones/M3.md`](docs/milestones/M3.md),
+[`docs/milestones/M4.md`](docs/milestones/M4.md); the extraction numbers are reproduced
+from cached answers with `forge bench extraction --cached`, the reference baseline with
+`forge bench reference --check`, and both match [`bench/results/`](bench/results/). Next steps: [`docs/backlog.md`](docs/backlog.md).
 
 ```bash
 git clone https://github.com/pratikjeware/sigma-forge.git && cd sigma-forge
@@ -57,6 +63,9 @@ uv run forge sigma index                  # embed SigmaHQ rules as generation ex
 uv run forge validate vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
 uv run forge extract report.pdf --json > ttps.json && uv run forge generate ttps.json --out generated/
 uv run forge bench generation --model qwen2.5:7b-instruct   # 46 tasks, static pass rate
+uv run forge score rule.yml --dataset t1033_whoami_priv_whoami_priv_sysmon   # dev and held-out scores
+uv run forge bench reference              # SigmaHQ reference rules on the held-out split, no model
+uv run forge bench detection --model qwen2.5:7b-instruct    # dynamic repair, held-out F1
 ```
 
 Full docs: [installation](docs/installation.md), [usage](docs/usage.md),
@@ -125,11 +134,14 @@ It is an open, public version of the AI-assisted tooling you built internally (q
                  │ 8. Converter: pySigma backends → SPL / Lucene / KQL            │
                  │ 9. Output: rule + tests + report → Git branch / PR             │
                  └──────────────────────────────────────────────────────────────┘
-       Orchestration: LangGraph state machine   |   LLM: Ollama (local)
+       Orchestration: plain Python state machine |  LLM: Ollama (local)
        Storage: SQLite (runs, scores)           |   UI: Streamlit   | Eval: promptfoo + custom
 ```
 
-### LangGraph state (simplified)
+### Pipeline state (simplified)
+
+The stages pass this data on. It was sketched as a LangGraph state; the loop is a plain
+Python state machine instead ([ADR 0019](docs/decisions/0019-plain-python-orchestration.md)).
 ```python
 class ForgeState(TypedDict):
     report_id: str
@@ -153,7 +165,7 @@ Edges: `extract → generate → validate → (errors? → repair → validate) 
 | Language | Python 3.12, `uv` | |
 | LLM runtime | **Ollama** | Use a 7–14B instruct/coder model (e.g. Qwen 2.5/3 class, Llama 3.1 8B). Benchmark 2–3 models. |
 | Structured output | Ollama `format` (JSON schema) + **pydantic** | Forces valid JSON for TTPs and rule objects |
-| Orchestration | **LangGraph** | Explicit, testable state machine with the repair loop |
+| Orchestration | Plain Python state machine | LangGraph dropped: the repair loop is ~60 tested lines and needs no framework ([ADR 0019](docs/decisions/0019-plain-python-orchestration.md)) |
 | Embeddings / RAG | `nomic-embed-text` (Ollama) + an exact **numpy** index (`.npz`) | Index SigmaHQ rules + ATT&CK techniques. Chroma replaced: a few thousand vectors need no vector database ([ADR 0012](docs/decisions/0012-vector-index-and-chunking.md)) |
 | Ingestion | `trafilatura` (HTML), `pypdfium2` (PDF) | PyMuPDF replaced: AGPL-licensed ([ADR 0010](docs/decisions/0010-report-ingestion-libraries.md)) |
 | ATT&CK data | STIX bundle from `mitre-attack/attack-stix-data`, parsed directly | Technique validation, detection analytics & log sources; `mitreattack-python` not needed ([ADR 0011](docs/decisions/0011-attack-stix-data.md)) |
@@ -206,7 +218,7 @@ sigma-forge/
 │   │   └── zircolite_exec.py
 │   ├── score.py
 │   ├── convert.py
-│   ├── graph.py                  # LangGraph pipeline
+│   ├── runs.py                   # SQLite record of runs and attempts
 │   └── emit.py                   # write files, git branch, PR body
 ├── field_dictionaries/
 │   ├── windows_process_creation.yaml
@@ -373,20 +385,20 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] Field dictionaries for 7 logsources (Section 7), plus Windows `registry_set` ([ADR 0014](docs/decisions/0014-field-dictionaries.md)).
 - [x] Generator node → pydantic `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id` (uuid4), `date`, `author`, `status: experimental`.
 - [x] Validators chain: `sigma check`, field validator, tag validator, "IOC-only" lint (warn if only hashes/IPs).
-- [x] Repair loop for static errors (≤ 3 iterations). A plain loop for now; LangGraph is decided with M4 ([ADR 0017](docs/decisions/0017-sigmahq-examples-and-repair-loop.md)).
+- [x] Repair loop for static errors (≤ 3 iterations). A plain loop, kept in M4 ([ADR 0019](docs/decisions/0019-plain-python-orchestration.md)).
 
 **Acceptance:** ≥ 85% of generated rules pass static validation after repair. *Pending the `forge bench generation` run with a local model ([M3 report](docs/milestones/M3.md)).*
 
 ---
 
 ### M4 — Dynamic Testing, Scoring & Repair (Week 6)
-- [ ] Executor node: run rule on matching attack dataset(s) + benign datasets for that logsource.
-- [ ] Scorer: TP, FP, FN, precision, recall, F1, `zero_hit` flag, FP sample extraction.
-- [ ] Dynamic repair: if recall < 0.8 or FP > threshold, send FN/FP samples (truncated, ≤ 5 each) to repair prompt.
-- [ ] Guard against **overfitting**: hold out part of each dataset (e.g. 50/50 split by host or time); repair only sees the dev split, final score on held-out split.
-- [ ] Persist all iterations to SQLite for analysis.
+- [x] Executor node: run rule on matching attack dataset(s) + benign datasets for that logsource. *(`forge.score.DatasetScorer`: the task's dataset plus the benign events of every dataset in the same table.)*
+- [x] Scorer: TP, FP, FN, precision, recall, F1, `zero_hit` flag, FP sample extraction. *(Also noise per 10k benign events and FN samples.)*
+- [x] Dynamic repair: if recall < 0.8 or FP > threshold, send FN/FP samples (truncated, ≤ 5 each) to repair prompt. *(Threshold `FORGE_MAX_FALSE_POSITIVES`, default 0; at most 3 rounds; the final rule is the valid attempt with the best dev F1 ([ADR 0018](docs/decisions/0018-dev-held-out-split-and-dynamic-repair.md)).)*
+- [x] Guard against **overfitting**: hold out part of each dataset (e.g. 50/50 split by host or time); repair only sees the dev split, final score on held-out split. *(By event time, per label; one host per file rules out a host split. Canary tests assert the loop never sees held-out events.)*
+- [x] Persist all iterations to SQLite for analysis. *(`FORGE_RUNS_DB`.)*
 
-**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot.
+**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot. *Pending the `forge bench detection` run with a local model, after M3's acceptance run ([M4 report](docs/milestones/M4.md)). Baseline: the SigmaHQ reference rules reach held-out median F1 1.000.*
 
 ---
 
@@ -460,7 +472,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 ---
 
 ## 13. Resume Bullets
-- Built **Sigma Forge**, an open-source LangGraph pipeline that turns threat reports into validated Sigma detections using local LLMs, with field-dictionary grounding, replay against labelled attack datasets and an automatic repair loop; converts to SPL, Lucene and KQL.
+- Built **Sigma Forge**, an open-source pipeline that turns threat reports into validated Sigma detections using local LLMs, with field-dictionary grounding, replay against labelled attack datasets and an automatic repair loop; converts to SPL, Lucene and KQL.
 - Published **Sigma-Bench**, a 40-report benchmark measuring TTP extraction F1, field-hallucination rate and held-out detection precision/recall across models and RAG strategies; repair loop improved median F1 by X%.
 
 ---
@@ -475,7 +487,6 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - Atomic Red Team — https://github.com/redcanaryco/atomic-red-team
 - Stratus Red Team — https://stratus-red-team.cloud/
 - MITRE ATT&CK STIX data — https://github.com/mitre-attack/attack-stix-data
-- LangGraph — https://langchain-ai.github.io/langgraph/
 - Ollama — https://ollama.com/ , promptfoo — https://www.promptfoo.dev/
 
 

@@ -6,6 +6,43 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
+Milestone M4 (Dynamic testing, scoring and repair). Acceptance run pending.
+
+### Added
+
+- `forge.execute.split`: every dataset split into dev and held-out halves by event time,
+  separately for malicious and benign events ([ADR 0018](docs/decisions/0018-dev-held-out-split-and-dynamic-repair.md)).
+- `forge.score`: event-level scorer bound to one dataset and one split: TP, FP (the
+  dataset's and its table's other benign events), FN, precision, recall, F1, zero-hit,
+  noise per 10,000 benign events, and up to five FN and FP samples rendered from the
+  dictionary fields with bounded size.
+- Dynamic repair in `RuleGenerator`: valid rules are tested on the dev split and sent
+  back with counts and samples while recall is below 0.8 or they match benign events,
+  at most three rounds (`forge.generate.dynamic`, prompt `dynamic_repair_user.md`); the
+  final rule is the valid attempt with the best dev F1.
+- `forge.runs`: append-only SQLite record of benchmark runs, every attempt and the
+  held-out scores.
+- `forge.bench.detection` and CLI `forge bench detection` (with `--cached`): held-out
+  F1 of the single-shot, static-repair and final rules, repair gain, zero-hit rate and
+  noise; `forge bench reference` (with `--check`): the SigmaHQ reference rules scored on
+  the same split, committed as `bench/results/m4-reference.json` (held-out median F1
+  1.000, mean 0.919); `forge score` for one rule.
+- Settings: `FORGE_MAX_DYNAMIC_REPAIRS`, `FORGE_MIN_RECALL`, `FORGE_MAX_FALSE_POSITIVES`,
+  `FORGE_RUNS_DB`.
+- CI: the dataset job checks that `forge bench reference` reproduces the committed baseline.
+- Docs: ADR 0018 and [ADR 0019](docs/decisions/0019-plain-python-orchestration.md), M4
+  sections in usage, configuration, evaluation, architecture, threat model and
+  development, and the [M4 report](docs/milestones/M4.md).
+
+### Changed
+
+- Orchestration stays a plain Python state machine; LangGraph is dropped from the plan
+  (ADR 0019, README updated).
+- `forge.cli_generate` exposes `GenerationContext`, `generation_context`,
+  `generator_config` and `model_slug` for the M4 commands.
+
 ## [0.4.0] - 2026-12-20
 
 Milestone M3 (Rule generation and static validation). Acceptance run pending.
@@ -163,7 +200,8 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.1.0...v0.2.0

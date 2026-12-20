@@ -226,6 +226,105 @@ The settings that shape the result (model, embedding model, ATT&CK release, a SH
 the SigmaHQ corpus, examples, repairs, temperature, seed, `num_ctx`, `think`) are
 recorded in the result file.
 
+## Dynamic testing and repair (M4)
+
+### Split
+
+Every dataset is split in two by event time, separately for its malicious and benign
+events: the earlier half is **dev**, the later half (and the odd event) is
+**held-out** ([ADR 0018](decisions/0018-dev-held-out-split-and-dynamic-repair.md)).
+Over the 46 datasets that is 195 malicious events on dev and 219 on held-out; the 8
+datasets with a single malicious event keep it on held-out. The
+repair loop only receives a scorer bound to dev; the held-out scorer is created after
+it ends, and tests assert that a canary placed only in held-out events never reaches
+the model.
+
+### Protocol
+
+1. Generate and statically repair the rule for each task exactly as in M3 (same
+   prompts, so the same cache keys).
+2. Run each statically valid rule on the dev half. If it cannot run, its recall is
+   below `FORGE_MIN_RECALL` (0.8), or it matches more than `FORGE_MAX_FALSE_POSITIVES`
+   (0) benign events, send the counts and up to five missed and five falsely matched
+   dev events back, at most `FORGE_MAX_DYNAMIC_REPAIRS` (3) times. A repaired rule is
+   validated again and can use the remaining static repairs.
+3. The final rule is the valid attempt with the best dev F1 (the earliest on ties).
+4. Score three rules per task on the held-out half: the first draft
+   (**single-shot**), the rule static repair ended with (**static**, the M3 rule) and
+   the **final** rule. A stage without a valid rule scores F1 0.
+
+### Metrics
+
+Event-level, on the held-out half of the task's dataset:
+
+- **TP / FN**: malicious events of the dataset matched / missed. **FP**: benign
+  events matched, from the dataset itself and every other dataset in the same table
+  (other datasets' malicious events are ignored, as in M1).
+- **Precision**, **recall**, **F1** (`2TP / (2TP + FP + FN)`), **zero-hit** (no TP)
+  and **noise** (FP per 10,000 benign events).
+- Per stage: **median and mean held-out F1 over tasks**. **Repair gain**: per task,
+  final F1 minus single-shot F1; reported as mean and median with the number of tasks
+  improved, worsened and unchanged. Most datasets have one to five held-out malicious
+  events, so a single task's F1 is coarse; the benchmark therefore reports the
+  distribution over tasks rather than one pooled F1.
+- **M4 acceptance**: the median held-out F1 is reported, and repair measurably improves
+  on single-shot: a positive mean gain with more tasks improved than worsened.
+
+### Reference baseline
+
+The SigmaHQ reference rule of every dataset, scored with the same split and scorer
+(`forge bench reference`, no model, [`bench/results/m4-reference.json`](https://github.com/pratikjeware/sigma-forge/blob/main/bench/results/m4-reference.json)):
+
+| Reference rules (46) | Held-out |
+|---|---|
+| Median F1 | **1.000** |
+| Mean F1 | 0.919 |
+| Rules with F1 ≥ 0.9 | 38 |
+| Zero-hit rate | 0.043 (2 rules: `t1218_013_atomic_red_team_windows_sysmon`, `t1098_dsrm_account_windows_security_xml`) |
+| Mean noise (FP per 10k benign events) | 0.98 |
+
+The two zero-hit reference rules match their dataset's dev events but not the later
+ones, because the later events are another variant of the technique: in the mavinject
+dataset the held-out runs use `/HMODULE=` where the rule looks for `/INJECTRUNNING`,
+and in the DSRM dataset the held-out event is the registry change (4657) where the rule
+looks for the password reset (4794). Splitting by time makes held-out a test of
+generalisation to later activity, not of memorising one command line.
+
+### Results
+
+The generated-rule run needs a local model and the SigmaHQ index, so it is made on the
+maintainer's machine; see the [M4 report](milestones/M4.md) for its status.
+
+### Reproducing the M4 numbers
+
+```bash
+uv run forge datasets download && uv run forge datasets load
+uv run forge bench reference --check                       # baseline, no model
+uv run forge bench detection --model qwen2.5:7b-instruct   # needs Ollama and `forge sigma index`
+# later, from the LLM cache only, checked against bench/results/:
+uv run forge bench detection --model qwen2.5:7b-instruct --cached
+```
+
+The settings that shape the result (model, embedding model, ATT&CK release, SigmaHQ
+corpus hash, examples, both repair budgets, recall and false-positive thresholds,
+temperature, seed, `num_ctx`, `think`) are recorded in the result file.
+
+### Iteration records
+
+`forge bench detection` appends one run to `FORGE_RUNS_DB` (SQLite) per invocation:
+
+| Table | Rows |
+|---|---|
+| `runs` | `id`, `started_at` (UTC ISO 8601), `command`, `config` (the settings, JSON) |
+| `attempts` | per task and attempt: `idx`, `kind` (`first`, `static-repair`, `dynamic-repair`), `selected` (1 for the final rule), `cached`, `eval_count`, `failure`, `draft` (the model's JSON), `rule_yaml`, `findings` (JSON), `dev_score` (JSON `Score`), `dev_error` |
+| `held_out_scores` | per task and stage (`single_shot`, `static`, `final`): `score` (JSON `Score`, NULL without a rule) |
+
+For example, the mean dev F1 by attempt kind:
+
+```sql
+SELECT kind, avg(json_extract(dev_score, '$.f1')) FROM attempts WHERE run_id = 1 GROUP BY kind;
+```
+
 ## Metrics
 
 | Metric | Definition |
@@ -233,10 +332,10 @@ recorded in the result file.
 | Extraction F1 | Micro-averaged F1 of extracted against gold technique IDs at technique level (sub-techniques as their parent), over the gold set; exact-ID F1 and macro F1 reported alongside (M2) |
 | Static pass rate | Share of rules with no error from the validator chain (`sigma check`, field dictionary, ATT&CK tags) after repair; single-shot rate reported alongside (M3) |
 | Field hallucination rate | Share of rules whose first draft (before repair) references at least one field not in the logsource's dictionary (M3) |
-| Dynamic precision / recall | Event-level, measured on the held-out split only |
-| Zero-hit rate | Share of rules with 0 true positives on matching attack data |
-| Noise score | False positives per 10,000 benign events |
-| Repair gain | ΔF1 between the final rule and the single-shot rule |
+| Dynamic precision / recall / F1 | Event-level on the held-out split of the task's dataset; FP counts benign events of every dataset in the same table (M4) |
+| Zero-hit rate | Share of tasks whose rule matches no held-out malicious event (a task without a valid rule counts as zero-hit) (M4) |
+| Noise score | False positives per 10,000 benign held-out events (M4) |
+| Repair gain | Per-task held-out F1 of the final rule minus the single-shot rule; mean and median over tasks (M4) |
 | Cost | Wall-clock seconds and tokens per rule |
 
 ## Reproducibility rules
@@ -245,7 +344,9 @@ recorded in the result file.
 - Responses are cached by (model, request hash); `forge bench extraction --cached` (M2)
   and `forge bench generation --cached` (M3) answer only from the cache and must reproduce the committed `bench/results/` file
   exactly (the full `forge bench --cached` arrives with M6).
-- The held-out split is never shown to the repair loop, and a test asserts it (M4).
+- The held-out split is never shown to the repair loop, and tests assert it with a
+  canary placed only in held-out events (M4). `forge bench detection --cached` and
+  `forge bench reference --check` reproduce the committed M4 files.
 
 ## M0 measurements
 
