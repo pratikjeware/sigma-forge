@@ -54,7 +54,7 @@
     "field_hallucination_rate": 0.587,
     "mean_attempts": 4.0,
     "mean_tokens": 697.2174,
-    "mean_generation_s": 610.582,
+    "mean_generation_s": 61.6638,
     "failed_calls": 0
   },
   "tasks": [
@@ -1186,7 +1186,7 @@
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 25323.607,
+      "generation_s": 73.372,
       "failure": null
     },
     {

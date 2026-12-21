@@ -127,7 +127,7 @@
       "mean_gain": 0.0,
       "mean_attempts": 4.0,
       "mean_tokens": 697.2174,
-      "mean_generation_s": 610.582
+      "mean_generation_s": 61.6638
     },
     {
       "model": "llama3.1:8b",
