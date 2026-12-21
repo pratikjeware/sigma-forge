@@ -85,7 +85,8 @@ class RunRecord(BaseModel):
 
     Attributes:
         source: The report URL or path.
-        model: The chat model used.
+        extract_model: The chat model that extracted the TTPs.
+        model: The chat model that generated the rules.
         started: When the run started (UTC).
         ttps: TTPs extracted from the report.
         rules: The emitted rules, in TTP order.
@@ -95,6 +96,7 @@ class RunRecord(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     source: str
+    extract_model: str
     model: str
     started: datetime.datetime
     ttps: int

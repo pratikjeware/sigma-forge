@@ -76,7 +76,7 @@ uv run forge datasets download            # 46 labelled datasets (~6.6 MB), chec
 uv run forge datasets load                # SQLite event store
 uv run forge datasets verify              # score each SigmaHQ reference rule
 uv run forge execute vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
-ollama pull llama3.1:8b && ollama pull nomic-embed-text
+ollama pull llama3.1:8b && ollama pull qwen2.5-coder:7b && ollama pull nomic-embed-text
 uv run forge attack download              # ATT&CK Enterprise 19.2 STIX, checksummed
 uv run forge attack index                 # embed 697 techniques (needs Ollama)
 uv run forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --model llama3.1:8b

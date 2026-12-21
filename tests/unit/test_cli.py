@@ -47,11 +47,13 @@ def tags(*names: str) -> dict[str, object]:
 
 
 def test_doctor_ok(ollama: respx.MockRouter) -> None:
-    ollama.get("/api/tags").respond(json=tags("qwen2.5:7b-instruct", "nomic-embed-text:latest"))
+    installed = tags("qwen2.5-coder:7b", "llama3.1:8b", "nomic-embed-text:latest")
+    ollama.get("/api/tags").respond(json=installed)
     result = runner.invoke(app, ["doctor"])
     assert result.exit_code == 0, result.output
     assert "[ok] pySigma Splunk conversion" in result.output
-    assert "generation model 'qwen2.5:7b-instruct' is installed" in result.output
+    assert "generation model 'qwen2.5-coder:7b' is installed" in result.output
+    assert "extraction model 'llama3.1:8b' is installed" in result.output
     assert "embedding model 'nomic-embed-text' is installed" in result.output
 
 
@@ -59,7 +61,8 @@ def test_doctor_missing_models(ollama: respx.MockRouter) -> None:
     ollama.get("/api/tags").respond(json=tags("other:1b"))
     result = runner.invoke(app, ["doctor"])
     assert result.exit_code == 1
-    assert "ollama pull qwen2.5:7b-instruct" in result.output
+    assert "ollama pull qwen2.5-coder:7b" in result.output
+    assert "ollama pull llama3.1:8b" in result.output
     assert "ollama pull nomic-embed-text" in result.output
 
 

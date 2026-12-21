@@ -12,8 +12,8 @@ prompt Sigma Forge sends, built by the same code as the pipeline:
   validator chain.
 
 Each stage runs with the model the provider names for it (:func:`stage_model`): the
-suite uses the models the benchmarks chose, llama3.1:8b for extraction (M2) and
-qwen2.5:7b-instruct for generation (M3).
+suite uses the project's default models, llama3.1:8b for extraction (M2) and
+qwen2.5-coder:7b for generation (Sigma-Bench, ADR 0025).
 
 Inputs are fixed (no retrieval), so a change in results comes from the prompts or the
 model, not the indexes. promptfoo calls the three functions at the end of this module

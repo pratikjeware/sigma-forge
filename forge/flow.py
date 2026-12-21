@@ -9,7 +9,7 @@ both front ends open for the emitted files.
 
 Typical use::
 
-    result = run_report(settings, "report.pdf", "qwen2.5:7b-instruct", converter, print)
+    result = run_report(settings, "report.pdf", "qwen2.5-coder:7b", converter, print)
     written = emit(Path("detections"), result.record)
 """
 
@@ -132,9 +132,9 @@ def run_report(
     """Extract a report's TTPs and generate, score and convert one rule per TTP.
 
     Args:
-        settings: Paths, model and limits.
+        settings: Paths, limits and the extraction model (``extract_model``).
         source: Report URL (http/https) or local file path.
-        model: Chat model tag.
+        model: Rule generation model tag.
         converter: Converts each final rule.
         observer: Called after extraction and after each TTP.
 
@@ -142,12 +142,13 @@ def run_report(
         ForgeError: If the report, the model or a local index or database is unusable.
     """
     started = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
-    extraction = extract_report(settings, source, model)
+    extraction = extract_report(settings, source, settings.extract_model)
     ttps = [e.ttp for e in extraction.ttps]
     observer(RunEvent(Step.EXTRACT, f"{len(ttps)} TTP(s) extracted from {source}"))
     run_id, outcomes = _generate(settings, model, ttps, converter, observer)
     record = RunRecord(
         source=source,
+        extract_model=settings.extract_model,
         model=model,
         started=started,
         ttps=len(ttps),
@@ -165,6 +166,7 @@ def pull_request(result: EmitResult, run: RunRecord) -> PullRequest:
         >>> written = EmitResult(Path("out"), {}, PurePosixPath("reports/run.md"), "body")
         >>> run = RunRecord(
         ...     source="https://example.test/a/aa23-136a?x=1",
+        ...     extract_model="e",
         ...     model="m",
         ...     started=datetime.datetime(2026, 1, 2, 3, 4, 5),
         ...     ttps=0,
