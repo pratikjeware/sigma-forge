@@ -1,0 +1,26 @@
+title: Disable or Modify Windows Event Log via auditpol.exe
+id: a364650b-8db7-4ccb-924d-75f296b1ec74
+status: experimental
+description: Detects the use of auditpol.exe to disable or clear the Windows audit policy, impairing security event recording.
+author: Sigma Forge
+date: 2026-12-21
+tags:
+  - attack.defense-impairment
+  - attack.t1685.001
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: \auditpol.exe
+    CommandLine|contains:
+      - /set /pol /auditpol /clear
+      - /set /pol /auditpol /disable
+      - /remove /allusers
+      - /clear /y
+      - /set /subcategory:{0CCE922B-69AE-11D9-BED3-505054503030} /success:disable
+      - /set /category:"Detailed Tracking" /failure:disable
+  condition: all of selection
+falsepositives:
+  - Administrative tasks that require clearing or disabling audit policies for maintenance or troubleshooting.
+level: high
