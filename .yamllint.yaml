@@ -1,8 +1,12 @@
 extends: default
+# bench/rules/ holds generated rules written by `forge bench` exactly as the pipeline
+# renders them (one line per description, like SigmaHQ); they are benchmark output,
+# checked by `sigma check` and the validator chain, not hand-edited YAML.
 ignore: |
   .venv/
   site/
   vendor/
+  bench/rules/
 rules:
   line-length:
     max: 120

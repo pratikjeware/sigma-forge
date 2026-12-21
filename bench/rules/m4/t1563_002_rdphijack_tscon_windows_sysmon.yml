@@ -1,0 +1,22 @@
+title: Potential RDP Hijacking Activity
+id: 60aeff03-659d-4e8e-97fd-97a18feaa68e
+status: experimental
+description: Detects potential RDP hijacking activity using tscon.exe.
+author: Sigma Forge
+date: 2026-12-21
+tags:
+  - attack.lateral-movement
+  - attack.t1563.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \tscon.exe
+    OriginalFileName: tscon.exe
+  selection_parent:
+    ParentImage|endswith: \mstsc.exe
+  condition: all of selection_*
+falsepositives:
+  - Legitimate use of tscon.exe for RDP session management.
+level: medium

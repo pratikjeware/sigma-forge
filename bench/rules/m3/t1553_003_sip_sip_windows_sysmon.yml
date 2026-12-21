@@ -1,0 +1,20 @@
+title: Detection of SIP and Trust Provider Hijacking
+id: 7dd228e7-1298-4fbb-8b37-01a9a568b54f
+status: experimental
+description: Detects the registration of a new Subject Interface Package (SIP) provider in the registry, pointing cryptography OID entries at a malicious DLL.
+author: Sigma Forge
+date: 2026-12-21
+tags:
+  - attack.defense-impairment
+  - attack.t1553.003
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains: SOFTWARE\Microsoft\Cryptography\OID
+    Details|contains: malicious
+  condition: selection
+falsepositives:
+  - Legitimate software updates or patches may register new SIP providers.
+level: high
