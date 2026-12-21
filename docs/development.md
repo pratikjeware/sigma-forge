@@ -228,7 +228,7 @@ passed in `bench/promptfoo/baseline.json` must still pass. CI's
 `forge bench prompts --check` fails until the baseline matches the prompts again.
 
 1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the suite's models
-   (`llama3.1:8b` for extraction, `qwen2.5:7b-instruct` for generation),
+   (`llama3.1:8b` for extraction, `qwen2.5-coder:7b` for generation),
    `uv run forge attack download` and `scripts/toolchain_smoke.sh` (SigmaHQ checkout).
 2. `scripts/prompt_suite.sh` runs the ten cases with promptfoo 0.128.0 and, unless a
    case that passed in the baseline now fails, rewrites `bench/promptfoo/baseline.json`

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The generation prompts say that `all` goes only with `contains` and two or more values,
+  and that conditions name the defined selections (`1 of selection_*` only for that
+  prefix); these two mistakes caused 20 of M3's 22 failures
+  ([ADR 0025](docs/decisions/0025-generation-prompt-and-per-stage-models.md)).
+- Default models per stage: `FORGE_MODEL` (generation) is now `qwen2.5-coder:7b`, and the
+  new `FORGE_EXTRACT_MODEL` (extraction) is `llama3.1:8b`; `forge run` records both and
+  `forge doctor` checks both. The prompt suite uses the same models.
+
 ### Added
 
 - Benchmark results from the maintainer's Mac (2026-12-21): M3 generation, M4 detection

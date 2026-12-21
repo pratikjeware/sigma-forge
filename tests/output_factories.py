@@ -46,6 +46,7 @@ def run_record(*records: RuleRecord) -> RunRecord:
     """A run of a made-up report URL."""
     return RunRecord(
         source="https://reports.example.test/advisories/aa99-001a?x=1",
+        extract_model="e",
         model="m",
         started=STARTED,
         ttps=len(records) + 1,

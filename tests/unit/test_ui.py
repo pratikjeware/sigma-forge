@@ -99,7 +99,11 @@ def test_new_run_shows_steps_iterations_and_conversions(ready: Path) -> None:
     shown = texts(at)
     assert shown[0] == f"1 TTP(s) extracted from {REPORT_URL}"
     assert shown[1].startswith("[ok] T1033      windows/process_creation   held-out F1 1.000")
-    assert "Run #1: 1 TTP(s), 1 rule(s), 0 not emitted; model qwen2.5:7b-instruct" in shown
+    summary = (
+        "Run #1: 1 TTP(s), 1 rule(s), 0 not emitted; extraction llama3.1:8b, "
+        "generation qwen2.5-coder:7b"
+    )
+    assert summary in shown
     assert any(t.endswith("dev TP 1, FP 0, FN 1, P 1.000, R 0.500, F1 0.667") for t in shown)
     code = [c.value for c in at.code]
     assert code[0].startswith("title: Whoami Privilege Listing")

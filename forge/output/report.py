@@ -188,7 +188,7 @@ def run_summary(run: RunRecord, paths: Mapping[str, RulePaths]) -> str:
     lines = [
         f"## Sigma Forge: {len(run.rules)} rule(s) from {inline(run.source, 300)}",
         "",
-        f"{run.ttps} TTP(s) extracted with {inline(run.model, 100)} on "
+        f"{run.ttps} TTP(s) extracted with {inline(run.extract_model, 100)} on "
         f"{run.started:%Y-%m-%d %H:%M} UTC; {len(run.rules)} rule(s) passed static "
         "validation and are included. Held-out scores come from labelled attack data the "
         "repair loop never saw; a rule without a dataset is untested. Review every rule "

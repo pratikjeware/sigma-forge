@@ -21,8 +21,8 @@ $ uv run forge version
 ## `forge doctor`
 
 Check the Sigma toolchain and the Ollama server: converts a built-in Sigma rule to
-Splunk SPL with pySigma, lists the installed models and confirms that `FORGE_MODEL`
-and `FORGE_EMBED_MODEL` are among them (an untagged name such as `nomic-embed-text`
+Splunk SPL with pySigma, lists the installed models and confirms that `FORGE_MODEL`,
+`FORGE_EXTRACT_MODEL` and `FORGE_EMBED_MODEL` are among them (an untagged name such as `nomic-embed-text`
 matches `nomic-embed-text:latest`).
 
 ```console
@@ -183,7 +183,7 @@ two-step extractor ([ADR 0013](decisions/0013-two-step-ttp-extraction.md)). Need
 | Argument / option | Effect |
 |---|---|
 | `SOURCE` | Report URL or file path (at most `FORGE_INGEST_MAX_BYTES`, PDFs at most `FORGE_INGEST_MAX_PDF_PAGES` pages) |
-| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model; defaults to `FORGE_EXTRACT_MODEL` |
 | `--json` | Print the TTPs as JSON (the `TTP` model plus `chunks` and `replaced_ids`) |
 
 Each line shows the technique, the tactic chosen for it, its name, the model's
@@ -215,7 +215,7 @@ technique level and exact-ID level. The protocol is in [Evaluation](evaluation.m
 
 | Option | Effect |
 |---|---|
-| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model; defaults to `FORGE_EXTRACT_MODEL` |
 | `--only ID` | Evaluate only this report (repeatable) |
 | `--split dev\|test` | Evaluate only one split |
 | `--out PATH` | Result file; defaults to `bench/results/m2-extraction-<model>.json` |
@@ -598,7 +598,7 @@ rule passed validation.
 |---|---|
 | `SOURCE` | Report URL (http/https) or local file (HTML, PDF, Markdown, text) |
 | `--out DIR` | Output directory; default `detections` |
-| `--model TAG` | Chat model for extraction and generation; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model for rule generation; defaults to `FORGE_MODEL`. Extraction uses `FORGE_EXTRACT_MODEL` |
 | `--target ...` | Conversion targets, as for `forge convert`; default all four |
 | `--pr` | Commit, push and open a pull request with `gh` |
 
@@ -638,7 +638,7 @@ Sigma Forge UI on http://127.0.0.1:8501 (Ctrl+C to stop)
 
 The sidebar switches between two pages:
 
-- **New run.** Enter a report URL or a local path, the model (default `FORGE_MODEL`),
+- **New run.** Enter a report URL or a local path, the generation model (default `FORGE_MODEL`; extraction uses `FORGE_EXTRACT_MODEL`),
   the query languages and the output directory, then press **Run**. The steps appear
   live, the same lines `forge run` prints: the number of TTPs extracted, then one line
   per TTP. Each TTP then has a panel with its evidence quote, its dev and held-out

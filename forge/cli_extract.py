@@ -55,7 +55,7 @@ attack_app = typer.Typer(help="Download and index MITRE ATT&CK Enterprise.")
 bench_app = typer.Typer(help="Evaluate pipeline stages against gold sets.")
 
 ModelOption = Annotated[
-    str | None, typer.Option("--model", help="Chat model tag; defaults to FORGE_MODEL.")
+    str | None, typer.Option("--model", help="Chat model tag; defaults to FORGE_EXTRACT_MODEL.")
 ]
 
 
@@ -186,7 +186,7 @@ def extract(
     """
     settings = load_cli_settings()
     try:
-        result = extract_report(settings, source, model or settings.model)
+        result = extract_report(settings, source, model or settings.extract_model)
     except ForgeError as exc:
         raise fail(exc) from exc
     _print_extraction(result, as_json=as_json)
@@ -266,7 +266,7 @@ def bench_extraction(
         forge bench extraction --model qwen2.5:7b-instruct --cached
     """
     settings = load_cli_settings()
-    tag = model or settings.model
+    tag = model or settings.extract_model
     try:
         reports = load_gold(settings.gold_ttps).select(only or (), split)
         with (

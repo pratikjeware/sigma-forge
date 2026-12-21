@@ -9,11 +9,15 @@ Rules:
   names, registry keys), not indicators that change with every campaign (hashes, IP
   addresses, domains), unless the behaviour is nothing but an indicator.
 - A selection is a list of field conditions that must all match. Several values in one
-  condition are alternatives; add the modifier "all" when every value must match.
+  condition are alternatives (any one matches). To require every value, add "all"
+  together with "contains" and give two or more values; never use "all" without
+  "contains", with one value, or with "windash".
 - Modifiers: contains, startswith, endswith, all, re, cidr, windash. Without a modifier
   the value must equal the whole field. Write Windows paths with single backslashes.
-- condition combines selection names with and, or, not and parentheses, or uses
-  "1 of selection_*" / "all of selection_*". Every selection must be used.
+- condition names your selections exactly as you named them, combined with and, or,
+  not and parentheses, e.g. "selection and not filter". "1 of selection_*" and
+  "all of selection_*" match selections whose names start with "selection_"; use them
+  only when your selections are named that way. Every selection must be used.
 - tags: exactly the required tags given in the user message.
 - level: informational, low, medium, high or critical. falsepositives: realistic benign
   causes of matches.

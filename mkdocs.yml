@@ -88,6 +88,7 @@ nav:
       - decisions/0022-sigma-bench-ablation-grid.md
       - decisions/0023-promptfoo-prompt-regression-suite.md
       - decisions/0024-actionable-repair-feedback.md
+      - decisions/0025-generation-prompt-and-per-stage-models.md
       - decisions/0025-streamlit-web-ui.md
   - Reference:
       - reference/field-dictionaries.md
