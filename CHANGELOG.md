@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Benchmark results from the maintainer's Mac (2026-12-21): M3 generation, M4 detection
+  and the nine Sigma-Bench cells in `bench/results/`, the passing rules in
+  `bench/rules/m3` and `bench/rules/m4`, the README results block and charts, and the
+  findings in the M3, M4 and M6 reports. M3 (0.522 against 0.85) and the M4 repair gain
+  are not met; M6's acceptance is.
+
 ## [0.8.0] - 2026-12-20
 
 Milestone M7 (UI, docs and publication). The v1.0.0 release and the demo wait for the

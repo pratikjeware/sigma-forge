@@ -131,11 +131,11 @@ the other benchmark work; it moved there.
 - [x] Experiments: models, RAG variants, repair variants (`forge bench ablation`,
       [ADR 0022](decisions/0022-sigma-bench-ablation-grid.md)).
 - [x] Metrics from [Evaluation](evaluation.md); `forge bench --cached` reproduces committed results.
-- [ ] Charts committed to `bench/results/` (drawn by `forge bench report`; committed with the runs).
+- [x] Charts committed to `bench/results/` (drawn by `forge bench report`).
 - [x] promptfoo regression suite for the extraction and generation prompts (moved from M3),
       with a CI gate on prompt changes ([ADR 0023](decisions/0023-promptfoo-prompt-regression-suite.md)).
-- [ ] First recorded prompt-suite run (`scripts/prompt_suite.sh`) and its `baseline.json`.
-- [ ] Acceptance: results table and charts in the README. Needs the 9 ablation runs.
+- [x] First recorded prompt-suite run (`scripts/prompt_suite.sh`) and its `baseline.json`.
+- [x] Acceptance: results table and charts in the README (runs 2026-12-21, [M6 report](milestones/M6.md)).
 
 ### Carried over from M6
 
@@ -144,8 +144,8 @@ the other benchmark work; it moved there.
       repeated draft made every later repair the same cached request. Findings now
       list the selections and use rule syntax, and a repeated draft ends the loop
       ([ADR 0024](decisions/0024-actionable-repair-feedback.md)).
-- [ ] Re-run the M3 generation and M4 detection benchmarks with ADR 0024's repair
-      feedback (their repair requests changed).
+- [x] Re-run the M3 generation and M4 detection benchmarks with ADR 0024's repair
+      feedback (run 2026-12-21; [M3](milestones/M3.md), [M4](milestones/M4.md)).
 - [ ] Prompt-suite known failures to fix (see `bench/promptfoo/baseline.json`): the
       Windows behaviour excerpt (llama3.1:8b quotes only "whoami /priv", too short to
       count as evidence) and `whoami /priv` mapped to T1069.001 instead of T1033.
