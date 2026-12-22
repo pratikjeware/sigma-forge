@@ -1,9 +1,9 @@
-title: Potential Persistence via SQL Stored Procedures
+title: Potential Persistence Attempt Via Malicious SQL Stored Procedures
 id: 1238966f-dbcb-4321-9534-411af06bfd04
 status: experimental
-description: Detects instances where the SQL Server process (sqlservr.exe) spawns command shells or other tools through malicious SQL stored procedures.
+description: Detects the execution of malicious SQL stored procedures that spawn command shells and other tools.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.persistence
   - attack.t1505.001
@@ -11,25 +11,14 @@ logsource:
   product: windows
   category: process_creation
 detection:
-  selection_sql:
-    Image: sqlservr.exe
+  sqlservr_execution:
+    Image|endswith: \sqlservr.exe
     CommandLine|contains:
-      - cmd
-      - powershell
-      - bash
-      - sh
-      - bash.exe
-      - sh.exe
-      - pwsh
-      - python
-      - perl
-      - ruby
-      - java
-      - csh
-      - batch
-      - bat
-      - ps1
-  condition: all of selection_sql
+      - cmd.exe
+      - powershell.exe
+      - wscript.exe
+      - cscript.exe
+  condition: sqlservr_execution
 falsepositives:
-  - Legitimate administrative tasks that involve running command shells or scripts within the SQL Server process.
+  - Legitimate administrative tasks that involve spawning command shells or other tools.
 level: high

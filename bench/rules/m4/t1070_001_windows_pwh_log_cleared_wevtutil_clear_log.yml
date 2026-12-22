@@ -1,0 +1,25 @@
+title: ETW Trace Evasion Activity
+id: e6e05073-7a9d-43da-8f43-203175548d87
+status: experimental
+description: Detects the behavior of clearing Windows event logs using wevtutil.exe.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_wevtutil_img:
+    Image|endswith: \wevtutil.exe
+    OriginalFileName|contains: wevtutil.exe
+  selection_wevtutil_cli_clear:
+    CommandLine|contains:
+      - cl
+      - clear-log
+      - /Trace
+  condition: selection_wevtutil_img and selection_wevtutil_cli_clear
+falsepositives:
+  - Legitimate system maintenance activities that involve clearing event logs.
+level: medium

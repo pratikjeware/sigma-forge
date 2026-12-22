@@ -90,6 +90,7 @@ nav:
       - decisions/0024-actionable-repair-feedback.md
       - decisions/0025-generation-prompt-and-per-stage-models.md
       - decisions/0025-streamlit-web-ui.md
+      - decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

@@ -106,7 +106,7 @@ before pushing:
 | Dependencies | `uv run deptry .` |
 | Tests + coverage | `uv run pytest -q --cov=forge --cov-fail-under=85` |
 | Code security | `uv run bandit -c pyproject.toml -r forge -ll` and `uvx --from semgrep==1.188.0 semgrep scan --metrics=off --config p/python --error forge tests` |
-| Dependency vulns | `uv export --frozen --all-groups --no-emit-project -o /tmp/req.txt && uv run pip-audit --strict --disable-pip --require-hashes -r /tmp/req.txt` |
+| Dependency vulns | `uv export --frozen --all-groups --no-emit-project -o /tmp/req.txt && uv run pip-audit --strict --disable-pip --require-hashes --ignore-vuln CVE-2026-137940 -r /tmp/req.txt` (the ignore: [ADR 0026](decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md)) |
 | Secrets | `gitleaks git .` (also a pre-commit hook) |
 | Docs | `uv run mkdocs build --strict` |
 | Sigma toolchain | `scripts/toolchain_smoke.sh` |

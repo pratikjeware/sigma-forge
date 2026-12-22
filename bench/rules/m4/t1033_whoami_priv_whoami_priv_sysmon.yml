@@ -1,9 +1,9 @@
-title: Whoami /priv Execution
+title: Whoami /priv Execution for Privilege Discovery
 id: 4e121517-a6d6-4042-8ad0-c0d5bb408c4a
 status: experimental
-description: Detects the execution of whoami /priv, which is used to list the privileges of the current user.
+description: Detects the execution of 'whoami /priv' command to discover user privileges.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.discovery
   - attack.t1033
@@ -11,12 +11,9 @@ logsource:
   product: windows
   category: process_creation
 detection:
-  selection_img:
-    Image|endswith: \whoami.exe
-    OriginalFileName|contains: whoami.exe
-  selection_cli:
+  selection_cmdline:
     CommandLine|contains: whoami /priv
-  condition: all of selection_*
+  condition: selection_cmdline
 falsepositives:
-  - Benign administrative tasks may execute whoami /priv to verify user privileges.
+  - Administrators running routine checks on their own systems.
 level: medium

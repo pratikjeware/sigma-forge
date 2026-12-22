@@ -68,8 +68,8 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 - [x] Generator → `RuleDraft` → YAML via `ruamel.yaml`; auto-fill `id`, `date`, `author`, `status` ([ADR 0016](decisions/0016-rule-draft-schema.md)).
 - [x] Validator chain: `sigma check` (offline, [ADR 0015](decisions/0015-sigma-check-offline.md)), fields, tags, IOC-only lint.
 - [x] Static repair loop (≤ 3 iterations, [ADR 0017](decisions/0017-sigmahq-examples-and-repair-loop.md)).
-- [ ] Acceptance: ≥ 85% of generated rules pass static validation after repair. Needs the
-      `forge bench generation` run with a local model (see the M3 report).
+- [x] Acceptance: ≥ 85% of generated rules pass static validation after repair. Met:
+      0.978 with qwen2.5-coder:7b (see the [M3 report](milestones/M3.md)).
 
 The promptfoo regression suite was listed here, but the README plan puts it in M6 with
 the other benchmark work; it moved there.
@@ -91,8 +91,8 @@ the other benchmark work; it moved there.
 - [x] Dev / held-out split by event time; canary tests asserting the repair loop never sees held-out data.
 - [x] Persist all iterations to SQLite (`FORGE_RUNS_DB`).
 - [x] SigmaHQ reference baseline on the same split (`forge bench reference`): held-out median F1 1.000.
-- [ ] Acceptance: median held-out F1 reported; repair measurably beats single-shot. Needs
-      the `forge bench detection` run with a local model, after M3's acceptance run.
+- [x] Acceptance: median held-out F1 reported; repair measurably beats single-shot. Met:
+      mean F1 +0.100, 5 better and 0 worse (see the [M4 report](milestones/M4.md)).
 
 ### Carried over from M4
 
@@ -138,6 +138,9 @@ the other benchmark work; it moved there.
 - [x] Acceptance: results table and charts in the README (runs 2026-12-21, [M6 report](milestones/M6.md)).
 
 ### Carried over from M6
+
+- [ ] Held-out detection quality: median held-out F1 of generated rules is 0.000 and
+      56.5% match no held-out event (M4), against 1.000 for the SigmaHQ reference rules.
 
 - [x] Static repair cannot fix some drafts: pySigma's messages for `sigma.condition` and
       `sigma.invalid_modifier_combinations` did not say how to fix the rule, and a

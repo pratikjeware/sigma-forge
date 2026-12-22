@@ -272,3 +272,13 @@ def test_fields_inside_lists_of_maps_are_checked() -> None:
     )
     findings = check_fields(parsed(rule_yaml(detection=detection)), dictionaries())
     assert codes(findings) == ["fields.unknown"]
+
+
+def test_findings_are_sorted_within_a_validator(tmp_path: Path) -> None:
+    names = ["sel_c", "sel_a", "sel_b", "selection"]
+    detection = "".join(f"    {n}:\n        Image: {n}.exe\n" for n in names)
+    detection += "    condition: selection\n"
+    findings = checker(tmp_path).check(rule_yaml(detection=detection)).findings
+    dangling = [f.message for f in findings if f.code == "sigma.dangling_detection"]
+    assert len(dangling) == 3
+    assert dangling == sorted(dangling)

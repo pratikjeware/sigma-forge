@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Second benchmark run (2026-12-22) after ADR 0025: M3 static pass rate 0.978 with
+  qwen2.5-coder:7b (bar 0.85, met; was 0.522), M4 mean held-out F1 0.298 → 0.398 after
+  repair (+0.100, met), all nine Sigma-Bench cells re-run, and the prompt-suite baseline
+  at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
+  replaced; the M3, M4 and M6 reports keep both runs.
+
+### Security
+
+- CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
+  exists yet, and Sigma Forge never reaches that code. The ignore is to be removed once
+  Pillow ships a fix ([ADR 0026](docs/decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md),
+  issue #30).
+
+### Fixed
+
+- pySigma findings are sorted within each validator. `dangling_detection` built its
+  issues from a set, so their order (and the repair prompt and its cache key) changed
+  with each process's hash seed, and `forge bench --cached` could miss.
+
 ### Changed
 
 - The generation prompts say that `all` goes only with `contains` and two or more values,

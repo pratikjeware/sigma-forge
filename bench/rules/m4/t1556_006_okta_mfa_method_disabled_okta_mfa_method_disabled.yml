@@ -1,9 +1,9 @@
-title: Okta MFA Factor Deactivated
+title: Okta MFA Factor Deactivation
 id: 9d217d45-6dca-4a4f-b94b-9cb70decdafa
 status: experimental
-description: Detects the deactivation or reset of MFA factors for Okta users, indicating an attempt to gain unauthorized access.
+description: Detects when an attacker deactivates MFA factors of targeted Okta users, allowing them to sign in with stolen passwords alone.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.credential-access
   - attack.t1556.006
@@ -11,12 +11,10 @@ logsource:
   product: okta
   service: okta
 detection:
-  selection:
-    outcome.reason|contains:
-      - MFA factor deactivated
-      - MFA factor reset
-    eventType|contains: user.authentication.auth_via_mfa
-  condition: all of selection
+  mfa_deactivation:
+    eventType|contains: user.mfa.factor_deactivated
+    outcome.result|contains: SUCCESS
+  condition: mfa_deactivation
 falsepositives:
-  - Administrative actions, such as testing MFA factors or managing user accounts may trigger this rule.
+  - Legitimate administrative actions to disable MFA for security reasons.
 level: high

@@ -29,7 +29,8 @@ matches `nomic-embed-text:latest`).
 $ uv run forge doctor
 [ok] pySigma Splunk conversion: Image="*\\powershell.exe" CommandLine="* -enc *"
 [ok] Ollama at http://127.0.0.1:11434/: 4 model(s) installed
-[ok] generation model 'qwen2.5:7b-instruct' is installed
+[ok] generation model 'qwen2.5-coder:7b' is installed
+[ok] extraction model 'llama3.1:8b' is installed
 [ok] embedding model 'nomic-embed-text' is installed
 ```
 
@@ -375,12 +376,12 @@ examples, so the model cannot copy the answer. The protocol and metrics are in
 | `--cached` | Answer only from the LLM cache (a miss is an error) and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
 
 ```console
-$ uv run forge bench generation --model qwen2.5:7b-instruct --rules-out bench/rules/m3
+$ uv run forge bench generation --model qwen2.5-coder:7b --rules-out bench/rules/m3
 [ok] t1033_whoami_priv_whoami_priv_sysmon               windows/process_creation   first=pass repairs=0 errors=-
 ...
 static pass rate 0.913 (42/46); single-shot 0.652; field hallucination 0.022; mean repairs 0.54; unusable answers 0
 M3 acceptance (static pass rate >= 0.85): meets the bar
-results written to bench/results/m3-generation-qwen2.5-7b-instruct.json
+results written to bench/results/m3-generation-qwen2.5-coder-7b.json
 ```
 
 The numbers above only show the output format; the measured results are in the
@@ -448,12 +449,12 @@ are new calls.
 | `--cached` | Answer only from the LLM cache and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
 
 ```console
-$ uv run forge bench detection --model qwen2.5:7b-instruct --rules-out bench/rules/m4
+$ uv run forge bench detection --model qwen2.5-coder:7b --rules-out bench/rules/m4
 [ok] t1033_whoami_priv_whoami_priv_sysmon               held-out F1 single_shot=1.00 static=1.00 final=1.00 dynamic repairs=0
 ...
 held-out median F1: single_shot 0.667, static 0.800, final 0.857; mean gain over single-shot +0.121 (14 improved, 3 worsened, 29 unchanged); zero-hit rate 0.174; mean noise/10k 1.20
 M4 acceptance (repair improves held-out F1 over single-shot): meets it
-results written to bench/results/m4-detection-qwen2.5-7b-instruct.json
+results written to bench/results/m4-detection-qwen2.5-coder-7b.json
 ```
 
 The numbers above only show the output format; measured results are in
@@ -532,11 +533,11 @@ prompt changed since.
 ```console
 $ scripts/prompt_suite.sh
 ...
-[ok] baseline recorded with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b: 6 passing, 4 known failures
+[ok] baseline recorded with behaviours=llama3.1:8b, generation=qwen2.5-coder:7b, mapping=llama3.1:8b: 8 passing, 2 known failures
 [--] behaviours - Windows discovery and recovery inhibition: not covered: whoami; 1 quote(s) not in the excerpt
 ...
 $ uv run forge bench prompts --check
-[ok] prompts unchanged since the recorded run with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b (6 passing, 4 known failures)
+[ok] prompts unchanged since the recorded run with behaviours=llama3.1:8b, generation=qwen2.5-coder:7b, mapping=llama3.1:8b (8 passing, 2 known failures)
 ```
 
 ## `forge convert`

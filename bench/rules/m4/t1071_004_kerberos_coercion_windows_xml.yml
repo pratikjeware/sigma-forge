@@ -1,9 +1,9 @@
-title: DNS Record Object Created for Command and Control
+title: Crafted DNS Record Creation for Kerberos Coercion
 id: a0eab0ef-6de0-4ba6-bc69-7bbbd7ac4042
 status: experimental
-description: Detects the creation of a DNS record object in Active Directory with a crafted name to coerce Kerberos authentication.
+description: Detects the creation of a crafted DNS record object in Active Directory to embed marshalled target information for Kerberos authentication coercion.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.command-and-control
   - attack.t1071.004
@@ -11,12 +11,16 @@ logsource:
   product: windows
   service: security
 detection:
-  selection:
-    EventID: 4656
-    ObjectClass: MicrosoftDNS_DomainNode
-    NewValue: MicrosoftDNS_DomainNode
-    RelativeTargetName|contains: marshalled target information
-  condition: 1 of selection
+  event_id:
+    EventID|contains: '4662'
+  object_class:
+    ObjectClass|contains: dnsNode
+  object_name:
+    ObjectName|contains:
+      - marshalled
+      - target
+      - info
+  condition: all of event_id and object_class and object_name
 falsepositives:
-  - Administrative actions, such as creating DNS records, may be performed by legitimate users or administrators.
+  - Administrative actions to manage DNS records for legitimate purposes.
 level: high

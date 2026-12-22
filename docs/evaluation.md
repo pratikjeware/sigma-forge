@@ -218,9 +218,9 @@ pending; see the [M3 report](milestones/M3.md).
 scripts/toolchain_smoke.sh                       # vendor/sigma at the pinned commit
 uv run forge attack download
 ollama pull nomic-embed-text && uv run forge sigma index
-uv run forge bench generation --model qwen2.5:7b-instruct
+uv run forge bench generation --model qwen2.5-coder:7b
 # later, from the LLM cache only, checked against bench/results/:
-uv run forge bench generation --model qwen2.5:7b-instruct --cached
+uv run forge bench generation --model qwen2.5-coder:7b --cached
 ```
 
 The settings that shape the result (model, embedding model, ATT&CK release, a SHA-256 of
@@ -301,9 +301,9 @@ maintainer's machine; see the [M4 report](milestones/M4.md) for its status.
 ```bash
 uv run forge datasets download && uv run forge datasets load
 uv run forge bench reference --check                       # baseline, no model
-uv run forge bench detection --model qwen2.5:7b-instruct   # needs Ollama and `forge sigma index`
+uv run forge bench detection --model qwen2.5-coder:7b   # needs Ollama and `forge sigma index`
 # later, from the LLM cache only, checked against bench/results/:
-uv run forge bench detection --model qwen2.5:7b-instruct --cached
+uv run forge bench detection --model qwen2.5-coder:7b --cached
 ```
 
 The settings that shape the result (model, embedding model, ATT&CK release, SigmaHQ
@@ -398,7 +398,7 @@ against a local model ([ADR 0023](decisions/0023-promptfoo-prompt-regression-sui
 The messages are built by the pipeline's own code and the answers graded by its own
 checks (`forge.bench.prompt_suite`), with no retrieval, so results change only with the
 prompts or the models. Each stage runs with the model the benchmarks chose for it:
-llama3.1:8b for the extraction prompts (M2) and qwen2.5:7b-instruct for generation (M3).
+llama3.1:8b for the extraction prompts (M2) and qwen2.5-coder:7b for generation (M3, M6).
 Generation is graded after static repair because that is the pipeline's bar (M3); a
 first draft that needs a repair still passes, and the repairs used are in each answer's
 metadata. The suite is a regression gate: `scripts/prompt_suite.sh` records a run in

@@ -111,12 +111,18 @@ class SigmaChecker:
         if rule is None or findings:
             # Validators assume a rule whose condition parses.
             return CheckResult(rule, tuple(findings))
-        issues = [
-            (name, issue)
+        # Some pySigma validators build their issues from sets (dangling_detection uses a
+        # set difference), whose order changes with each process's hash seed. Findings
+        # reach the repair prompt and its cache key, so they are sorted per validator.
+        findings = [
+            finding
             for name, validator_class in self._validators.items()
-            for issue in _run(validator_class(), rule)
+            for finding in sorted(
+                (_issue_finding(name, issue) for issue in _run(validator_class(), rule)),
+                key=lambda f: f.message,
+            )
         ]
-        return CheckResult(rule, tuple(_issue_finding(n, i) for n, i in issues))
+        return CheckResult(rule, tuple(findings))
 
 
 def _installed_validators() -> dict[str, type[SigmaRuleValidator]]:

@@ -1,9 +1,9 @@
-title: EDRSilencer - Windows Filtering Platform Filter Blocking EDR Agents
+title: EDRSilencer Execution
 id: 77fe9ea9-7f22-458f-924c-93aaec0db82c
 status: experimental
-description: Detects the use of EDRSilencer to add Windows Filtering Platform filters that block network traffic of EDR agents.
+description: Detects the execution of EDRSilencer.exe, which is known to block network traffic of EDR agents by adding Windows Filtering Platform filters.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.defense-impairment
   - attack.t1685
@@ -11,11 +11,9 @@ logsource:
   product: windows
   service: security
 detection:
-  selection:
-    EventID: 5157
-    Application|contains: EDRSilencer.exe
-    NewValue|contains: EDRSilencer
-  condition: 1 of selection
+  process_name:
+    ProcessName|endswith: EDRSilencer.exe
+  condition: process_name
 falsepositives:
-  - Administrative actions that require network blocking rules.
+  - Legitimate system processes using similar names or functionalities.
 level: high
