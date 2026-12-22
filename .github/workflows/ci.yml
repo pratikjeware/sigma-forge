@@ -71,7 +71,9 @@ jobs:
       - name: pip-audit (dependencies, from the hashed lockfile export)
         run: |
           uv export --frozen --all-groups --no-emit-project --format requirements-txt -o "$RUNNER_TEMP/requirements.txt"
-          uv run pip-audit --strict --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt"
+          # CVE-2026-137940 (pillow ImageMath) has no fixed release and is unreachable here: ADR 0026, issue #30
+          uv run pip-audit --strict --disable-pip --require-hashes \
+            --ignore-vuln CVE-2026-137940 -r "$RUNNER_TEMP/requirements.txt"
       - name: pip-audit (KQL sidecar dependencies, toolchains/kusto/uv.lock)
         run: |
           uv export --project toolchains/kusto --frozen --no-emit-project \

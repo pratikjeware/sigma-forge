@@ -72,6 +72,18 @@ def test_repairs_on_dev_scores_held_out_and_converts(tmp_path: Path) -> None:
     assert not any(CANARY in m.content for call in chat.calls for m in call)
 
 
+def test_loose_logsource_is_mapped(tmp_path: Path) -> None:
+    loose = ttp(logsource=LogSource(category="process"))
+    outcome = pipeline(tmp_path, ScriptedChat([draft()]), "whoami").run(loose)
+    record = outcome.record
+    assert record is not None
+    assert record.logsource == "windows/process_creation"
+    assert "alias match" in (record.logsource_note or "")
+    exact = pipeline(tmp_path / "x", ScriptedChat([draft()]), "whoami").run(ttp()).record
+    assert exact is not None
+    assert exact.logsource_note is None
+
+
 def test_untested_without_dataset(tmp_path: Path) -> None:
     outcome = pipeline(tmp_path, ScriptedChat([draft()]), "unrelated").run(ttp())
     record = outcome.record

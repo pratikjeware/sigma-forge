@@ -21,15 +21,16 @@ $ uv run forge version
 ## `forge doctor`
 
 Check the Sigma toolchain and the Ollama server: converts a built-in Sigma rule to
-Splunk SPL with pySigma, lists the installed models and confirms that `FORGE_MODEL`
-and `FORGE_EMBED_MODEL` are among them (an untagged name such as `nomic-embed-text`
+Splunk SPL with pySigma, lists the installed models and confirms that `FORGE_MODEL`,
+`FORGE_EXTRACT_MODEL` and `FORGE_EMBED_MODEL` are among them (an untagged name such as `nomic-embed-text`
 matches `nomic-embed-text:latest`).
 
 ```console
 $ uv run forge doctor
 [ok] pySigma Splunk conversion: Image="*\\powershell.exe" CommandLine="* -enc *"
 [ok] Ollama at http://127.0.0.1:11434/: 4 model(s) installed
-[ok] generation model 'qwen2.5:7b-instruct' is installed
+[ok] generation model 'qwen2.5-coder:7b' is installed
+[ok] extraction model 'llama3.1:8b' is installed
 [ok] embedding model 'nomic-embed-text' is installed
 ```
 
@@ -183,7 +184,7 @@ two-step extractor ([ADR 0013](decisions/0013-two-step-ttp-extraction.md)). Need
 | Argument / option | Effect |
 |---|---|
 | `SOURCE` | Report URL or file path (at most `FORGE_INGEST_MAX_BYTES`, PDFs at most `FORGE_INGEST_MAX_PDF_PAGES` pages) |
-| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model; defaults to `FORGE_EXTRACT_MODEL` |
 | `--json` | Print the TTPs as JSON (the `TTP` model plus `chunks` and `replaced_ids`) |
 
 Each line shows the technique, the tactic chosen for it, its name, the model's
@@ -215,7 +216,7 @@ technique level and exact-ID level. The protocol is in [Evaluation](evaluation.m
 
 | Option | Effect |
 |---|---|
-| `--model TAG` | Chat model; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model; defaults to `FORGE_EXTRACT_MODEL` |
 | `--only ID` | Evaluate only this report (repeatable) |
 | `--split dev\|test` | Evaluate only one split |
 | `--out PATH` | Result file; defaults to `bench/results/m2-extraction-<model>.json` |
@@ -375,12 +376,12 @@ examples, so the model cannot copy the answer. The protocol and metrics are in
 | `--cached` | Answer only from the LLM cache (a miss is an error) and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
 
 ```console
-$ uv run forge bench generation --model qwen2.5:7b-instruct --rules-out bench/rules/m3
+$ uv run forge bench generation --model qwen2.5-coder:7b --rules-out bench/rules/m3
 [ok] t1033_whoami_priv_whoami_priv_sysmon               windows/process_creation   first=pass repairs=0 errors=-
 ...
 static pass rate 0.913 (42/46); single-shot 0.652; field hallucination 0.022; mean repairs 0.54; unusable answers 0
 M3 acceptance (static pass rate >= 0.85): meets the bar
-results written to bench/results/m3-generation-qwen2.5-7b-instruct.json
+results written to bench/results/m3-generation-qwen2.5-coder-7b.json
 ```
 
 The numbers above only show the output format; the measured results are in the
@@ -448,12 +449,12 @@ are new calls.
 | `--cached` | Answer only from the LLM cache and compare the result with the `--out` file instead of writing it; exit 1 if they differ |
 
 ```console
-$ uv run forge bench detection --model qwen2.5:7b-instruct --rules-out bench/rules/m4
+$ uv run forge bench detection --model qwen2.5-coder:7b --rules-out bench/rules/m4
 [ok] t1033_whoami_priv_whoami_priv_sysmon               held-out F1 single_shot=1.00 static=1.00 final=1.00 dynamic repairs=0
 ...
 held-out median F1: single_shot 0.667, static 0.800, final 0.857; mean gain over single-shot +0.121 (14 improved, 3 worsened, 29 unchanged); zero-hit rate 0.174; mean noise/10k 1.20
 M4 acceptance (repair improves held-out F1 over single-shot): meets it
-results written to bench/results/m4-detection-qwen2.5-7b-instruct.json
+results written to bench/results/m4-detection-qwen2.5-coder-7b.json
 ```
 
 The numbers above only show the output format; measured results are in
@@ -532,11 +533,11 @@ prompt changed since.
 ```console
 $ scripts/prompt_suite.sh
 ...
-[ok] baseline recorded with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b: 6 passing, 4 known failures
+[ok] baseline recorded with behaviours=llama3.1:8b, generation=qwen2.5-coder:7b, mapping=llama3.1:8b: 8 passing, 2 known failures
 [--] behaviours - Windows discovery and recovery inhibition: not covered: whoami; 1 quote(s) not in the excerpt
 ...
 $ uv run forge bench prompts --check
-[ok] prompts unchanged since the recorded run with behaviours=llama3.1:8b, generation=qwen2.5:7b-instruct, mapping=llama3.1:8b (6 passing, 4 known failures)
+[ok] prompts unchanged since the recorded run with behaviours=llama3.1:8b, generation=qwen2.5-coder:7b, mapping=llama3.1:8b (8 passing, 2 known failures)
 ```
 
 ## `forge convert`
@@ -570,7 +571,9 @@ $ uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation
 ## `forge run`
 
 The whole pipeline for one report (M5): extract the TTPs (as `forge extract`), generate
-one rule per TTP whose log source has a field dictionary (as `forge generate`), and,
+one rule per TTP whose suggested log source maps to a field dictionary (as `forge generate`;
+exactly, with the platform as product, through an alias such as `process` →
+`process_creation`, or as the product's only dictionary, [ADR 0027](decisions/0027-map-suggested-log-sources.md)), and,
 when a labelled dataset exists for the TTP's technique in that log source's table,
 repair it on the dev split and score it on the held-out split (as
 `forge bench detection`). Each valid rule is then converted (as `forge convert`) and
@@ -598,13 +601,13 @@ rule passed validation.
 |---|---|
 | `SOURCE` | Report URL (http/https) or local file (HTML, PDF, Markdown, text) |
 | `--out DIR` | Output directory; default `detections` |
-| `--model TAG` | Chat model for extraction and generation; defaults to `FORGE_MODEL` |
+| `--model TAG` | Chat model for rule generation; defaults to `FORGE_MODEL`. Extraction uses `FORGE_EXTRACT_MODEL` |
 | `--target ...` | Conversion targets, as for `forge convert`; default all four |
 | `--pr` | Commit, push and open a pull request with `gh` |
 
 ```console
-$ cd ~/src/my-detections && uv --project ~/src/sigma-forge run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out detections --pr
-7 TTP(s) extracted from https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a
+$ cd ~/src/my-detections && uv --project ~/src/sigma-forge run forge run https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out detections --pr
+7 TTP(s) extracted from https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a
 [ok] T1033      windows/process_creation   held-out F1 1.000; 4/4 conversions
 [ok] T1059.001  windows/process_creation   not tested; 4/4 conversions
 [--] T1566.001  no field dictionary for log source {'product': 'm365'}
@@ -638,7 +641,7 @@ Sigma Forge UI on http://127.0.0.1:8501 (Ctrl+C to stop)
 
 The sidebar switches between two pages:
 
-- **New run.** Enter a report URL or a local path, the model (default `FORGE_MODEL`),
+- **New run.** Enter a report URL or a local path, the generation model (default `FORGE_MODEL`; extraction uses `FORGE_EXTRACT_MODEL`),
   the query languages and the output directory, then press **Run**. The steps appear
   live, the same lines `forge run` prints: the number of TTPs extracted, then one line
   per TTP. Each TTP then has a panel with its evidence quote, its dev and held-out

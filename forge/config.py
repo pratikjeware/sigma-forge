@@ -7,8 +7,9 @@ are bounded, and evaluation calls run at temperature 0.
 
 Example:
     >>> from forge.config import Settings
-    >>> Settings(ollama_url="http://127.0.0.1:11434").model
-    'qwen2.5:7b-instruct'
+    >>> s = Settings(ollama_url="http://127.0.0.1:11434")
+    >>> (s.model, s.extract_model)
+    ('qwen2.5-coder:7b', 'llama3.1:8b')
 """
 
 from enum import StrEnum
@@ -49,7 +50,8 @@ class Settings(BaseSettings):
 
     Attributes:
         ollama_url: Base URL of the Ollama HTTP API.
-        model: Default generation model tag.
+        model: Default rule generation model tag (Sigma-Bench's best, ADR 0025).
+        extract_model: Default TTP extraction model tag (M2's best, ADR 0025).
         embed_model: Embedding model tag used for retrieval indexes (from M2 onwards);
             ``forge doctor`` checks it is installed.
         temperature: Sampling temperature; 0 makes evaluation runs deterministic and cacheable.
@@ -116,7 +118,8 @@ class Settings(BaseSettings):
     )
 
     ollama_url: HttpUrl = HttpUrl("http://127.0.0.1:11434")
-    model: Annotated[str, Field(min_length=1, max_length=200)] = "qwen2.5:7b-instruct"
+    model: Annotated[str, Field(min_length=1, max_length=200)] = "qwen2.5-coder:7b"
+    extract_model: Annotated[str, Field(min_length=1, max_length=200)] = "llama3.1:8b"
     embed_model: Annotated[str, Field(min_length=1, max_length=200)] = "nomic-embed-text"
     temperature: Annotated[float, Field(ge=0.0, le=2.0)] = 0.0
     seed: int = 42

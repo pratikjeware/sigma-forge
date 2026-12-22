@@ -6,6 +6,54 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Second benchmark run (2026-12-22) after ADR 0025: M3 static pass rate 0.978 with
+  qwen2.5-coder:7b (bar 0.85, met; was 0.522), M4 mean held-out F1 0.298 → 0.398 after
+  repair (+0.100, met), all nine Sigma-Bench cells re-run, and the prompt-suite baseline
+  at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
+  replaced; the M3, M4 and M6 reports keep both runs.
+
+### Security
+
+- CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
+  exists yet, and Sigma Forge never reaches that code. The ignore is to be removed once
+  Pillow ships a fix ([ADR 0026](docs/decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md),
+  issue #30).
+
+### Fixed
+
+- `forge run` and `forge generate` map a TTP's loosely suggested log source to a field
+  dictionary: a missing product comes from the TTP's platform, and a reviewed alias
+  table maps names such as `process`, `registry` and `security`. The per-rule report
+  shows the mapping. The first live run (AA23-136A, llama3.1:8b) wrote no rule because
+  none of its 61 TTPs matched exactly
+  ([ADR 0027](docs/decisions/0027-map-suggested-log-sources.md)).
+- The KQL sidecar reports a rule that pySigma-backend-kusto rejects with `ValueError`
+  or `NotImplementedError` (for example an EventID wildcard such as `*4660*`) as a
+  failed KQL conversion. Before, the sidecar crashed and `forge run` stopped.
+- pySigma findings are sorted within each validator. `dangling_detection` built its
+  issues from a set, so their order (and the repair prompt and its cache key) changed
+  with each process's hash seed, and `forge bench --cached` could miss.
+
+### Changed
+
+- The generation prompts say that `all` goes only with `contains` and two or more values,
+  and that conditions name the defined selections (`1 of selection_*` only for that
+  prefix); these two mistakes caused 20 of M3's 22 failures
+  ([ADR 0025](docs/decisions/0025-generation-prompt-and-per-stage-models.md)).
+- Default models per stage: `FORGE_MODEL` (generation) is now `qwen2.5-coder:7b`, and the
+  new `FORGE_EXTRACT_MODEL` (extraction) is `llama3.1:8b`; `forge run` records both and
+  `forge doctor` checks both. The prompt suite uses the same models.
+
+### Added
+
+- Benchmark results from the maintainer's Mac (2026-12-21): M3 generation, M4 detection
+  and the nine Sigma-Bench cells in `bench/results/`, the passing rules in
+  `bench/rules/m3` and `bench/rules/m4`, the README results block and charts, and the
+  findings in the M3, M4 and M6 reports. M3 (0.522 against 0.85) and the M4 repair gain
+  are not met; M6's acceptance is.
+
 ## [0.8.0] - 2026-12-20
 
 Milestone M7 (UI, docs and publication). The v1.0.0 release and the demo wait for the

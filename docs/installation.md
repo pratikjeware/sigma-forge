@@ -115,7 +115,7 @@ the index.
 | Symptom | Cause and fix |
 |---|---|
 | `Cannot reach Ollama at http://127.0.0.1:11434/` | The server is not running: start the Ollama app or `ollama serve` |
-| `generation model '…' is not installed` (or embedding) | `ollama pull <model>` or set `FORGE_MODEL` / `FORGE_EMBED_MODEL` to an installed tag (`ollama list`) |
+| `generation model '…' is not installed` (or extraction, embedding) | `ollama pull <model>` or set `FORGE_MODEL` / `FORGE_EXTRACT_MODEL` / `FORGE_EMBED_MODEL` to an installed tag (`ollama list`) |
 | `timed out` from `forge llm check` | First load of a model is slow; raise `FORGE_LLM_TIMEOUT_S` or use a smaller model |
 | `does not match schema SmokeAnswer` | The model ignored the schema; try another model and record it in the M0 notes |
 | `Invalid configuration: FORGE_…` | Fix the named variable in your environment or `.env` |

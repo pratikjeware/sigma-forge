@@ -1,0 +1,25 @@
+title: Sysmon Minifilter Driver Unloaded via Fltmc.EXE
+id: 06fa64f6-224f-4db0-88d9-34c449b44f6c
+status: experimental
+description: The attacker unloaded the Sysmon minifilter driver with fltmc.exe unload to blind endpoint logging.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \fltmc.exe
+    OriginalFileName|endswith: fltmc.exe
+  selection_cli:
+    CommandLine|contains: unload
+  selection_target:
+    CommandLine|contains: sysmon
+  condition: all of selection_*
+falsepositives:
+  - Administrative tasks that involve unloading drivers or modifying system components.
+  - Legitimate use of fltmc.exe for other purposes, such as managing file system filters.
+level: high

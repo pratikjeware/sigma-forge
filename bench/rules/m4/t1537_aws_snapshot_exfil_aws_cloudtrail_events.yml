@@ -1,0 +1,24 @@
+title: AWS EBS Snapshot Permissions Modification and Data Exfiltration
+id: a31ac635-eb79-467a-969f-67dd64c1b9ce
+status: experimental
+description: Detects an attacker modifying EBS snapshot permissions to share with an external AWS account, followed by data exfiltration.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  snapshot_attribute_modification:
+    eventName|contains: ModifySnapshotAttribute
+    requestParameters.attributeName|contains: createVolumePermission
+    requestParameters.createVolumePermission.add|contains: '*'
+  snapshot_copy:
+    eventName|contains: CopySnapshot
+    requestParameters.destinationRegion|contains: '*'
+  condition: snapshot_attribute_modification and snapshot_copy
+falsepositives:
+  - Legitimate administrative actions to share snapshots with trusted accounts.
+level: high

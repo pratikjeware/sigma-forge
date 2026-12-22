@@ -156,7 +156,7 @@ def _run(settings: Settings, source: str, model: str, targets: list[Target]) -> 
 def _run_page(settings: Settings) -> None:
     st.title("Sigma Forge")
     source = st.text_input("Report URL or local path")
-    model = st.text_input("Model", value=settings.model)
+    model = st.text_input("Generation model", value=settings.model)
     targets = st.multiselect(
         "Query languages", list(Target), default=list(Target), format_func=lambda t: t.label
     )
@@ -170,7 +170,8 @@ def _run_page(settings: Settings) -> None:
     st.header("Rules")
     st.text(
         f"Run #{result.run_id}: {record.ttps} TTP(s), {len(record.rules)} rule(s), "
-        f"{len(record.not_emitted)} not emitted; model {record.model}"
+        f"{len(record.not_emitted)} not emitted; extraction {record.extract_model}, "
+        f"generation {record.model}"
     )
     for outcome in result.outcomes:
         _outcome(outcome)

@@ -42,3 +42,16 @@ def test_sidecar_reports_a_rejected_rule() -> None:
     assert failed.status is ConversionStatus.FAILED
     # Without an EventID the azure_monitor pipeline cannot pick a Sentinel table.
     assert "Unable to determine table name" in (failed.message or "")
+
+
+def test_sidecar_reports_a_wildcard_event_id_as_failed() -> None:
+    # Found in the first live AA23-136A run: the Kusto pipeline's event-ID mapping calls
+    # int() on the value and raised ValueError, which crashed the sidecar and the run.
+    wildcard = rule_yaml(
+        logsource="    product: windows\n    service: security\n",
+        detection="    selection:\n        EventID: '*4660*'\n    condition: selection\n",
+    )
+    converter = RuleConverter([Target.KQL], KustoSidecar.locate(TOOLCHAIN))
+    (failed,) = converter.convert(wildcard)
+    assert failed.status is ConversionStatus.FAILED
+    assert "ValueError" in (failed.message or "")

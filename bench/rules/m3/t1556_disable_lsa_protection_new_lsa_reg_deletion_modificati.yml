@@ -1,0 +1,22 @@
+title: Credential Guard Disabled by Registry Modification
+id: 0ec5fa6a-02fa-497e-950c-bd9ea273800e
+status: experimental
+description: The attacker turned off Credential Guard by setting the LsaCfgFlags registry values under the LSA and DeviceGuard keys to 0.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1556
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  credential_guard_modification:
+    TargetObject|endswith:
+      - \Control\Lsa\LsaCfgFlags
+      - \Control\DeviceGuard\DeviceGuardState
+    Details|contains: '0x00000000'
+  condition: credential_guard_modification
+falsepositives:
+  - Administrative changes to system settings for security purposes.
+level: high

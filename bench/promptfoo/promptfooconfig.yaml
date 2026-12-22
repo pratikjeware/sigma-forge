@@ -8,8 +8,9 @@
 #   mapping:    every `expect` technique is picked and nothing outside the candidates;
 #   generation: the rule after static repair (as in M3) renders and passes the static
 #               validator chain.
-# Each stage runs with the model the benchmarks chose for it: llama3.1:8b for extraction
-# (M2) and qwen2.5:7b-instruct for generation (M3).
+# Each stage runs with the project's default model for it (FORGE_EXTRACT_MODEL and
+# FORGE_MODEL, ADR 0025): llama3.1:8b for extraction (M2) and qwen2.5-coder:7b for
+# generation (Sigma-Bench, M6).
 # Each test's case sits under one `case` variable: promptfoo would expand a list-valued
 # variable into one test per item.
 # The report excerpts are made up for this suite and contain no real indicators.
@@ -24,7 +25,7 @@ providers:
       models:
         behaviours: llama3.1:8b
         mapping: llama3.1:8b
-        generation: qwen2.5:7b-instruct
+        generation: qwen2.5-coder:7b
 defaultTest:
   assert:
     - type: python

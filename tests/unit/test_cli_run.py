@@ -30,7 +30,8 @@ BEHAVIOURS: dict[str, object] = {
             "behaviour": "Listed privileges with whoami.",
             "evidence_quote": "The actors ran whoami /priv to list their privileges.",
             "platform": "windows",
-            "suggested_logsource": {"product": "windows", "category": "process_creation"},
+            # Loose, as llama3.1:8b answers on real reports: no product, "process".
+            "suggested_logsource": {"category": "process"},
             "observables": [{"type": "command_line", "value": "whoami /priv"}],
             "technique_hint": "T1033",
         },
@@ -148,6 +149,7 @@ def test_run_end_to_end_opens_a_pull_request(ready: Path, monkeypatch: pytest.Mo
     assert "SPL ok, Lucene ok, ES\\|QL ok, KQL ok" in gh_log
     (report_file,) = [p for p in (out / "reports").glob("*.md") if not p.name.startswith("run-")]
     report = report_file.read_text()
+    assert "alias match, ADR 0027" in report
     assert "## Conversions" in report
     assert "DeviceProcessEvents" in report
     assert not any(CANARY in r for r in REQUESTS)

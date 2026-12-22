@@ -106,7 +106,7 @@ before pushing:
 | Dependencies | `uv run deptry .` |
 | Tests + coverage | `uv run pytest -q --cov=forge --cov-fail-under=85` |
 | Code security | `uv run bandit -c pyproject.toml -r forge -ll` and `uvx --from semgrep==1.188.0 semgrep scan --metrics=off --config p/python --error forge tests` |
-| Dependency vulns | `uv export --frozen --all-groups --no-emit-project -o /tmp/req.txt && uv run pip-audit --strict --disable-pip --require-hashes -r /tmp/req.txt` |
+| Dependency vulns | `uv export --frozen --all-groups --no-emit-project -o /tmp/req.txt && uv run pip-audit --strict --disable-pip --require-hashes --ignore-vuln CVE-2026-137940 -r /tmp/req.txt` (the ignore: [ADR 0026](decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md)) |
 | Secrets | `gitleaks git .` (also a pre-commit hook) |
 | Docs | `uv run mkdocs build --strict` |
 | Sigma toolchain | `scripts/toolchain_smoke.sh` |
@@ -228,7 +228,7 @@ passed in `bench/promptfoo/baseline.json` must still pass. CI's
 `forge bench prompts --check` fails until the baseline matches the prompts again.
 
 1. Prerequisites: Node.js 22.22 or later (`npx`), Ollama with the suite's models
-   (`llama3.1:8b` for extraction, `qwen2.5:7b-instruct` for generation),
+   (`llama3.1:8b` for extraction, `qwen2.5-coder:7b` for generation),
    `uv run forge attack download` and `scripts/toolchain_smoke.sh` (SigmaHQ checkout).
 2. `scripts/prompt_suite.sh` runs the ten cases with promptfoo 0.128.0 and, unless a
    case that passed in the baseline now fails, rewrites `bench/promptfoo/baseline.json`

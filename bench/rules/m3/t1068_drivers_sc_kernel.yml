@@ -1,0 +1,27 @@
+title: Potential Privilege Escalation via Vulnerable Driver Registration
+id: 62aeb2cc-aecb-4e21-88da-8e0cd6e3ce42
+status: experimental
+description: The attacker used sc.exe create with type= kernel to register a vulnerable signed driver as a kernel service, preparing a bring-your-own-vulnerable-driver attack.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  scexe_create:
+    Image|endswith: \sc.exe
+    CommandLine|contains:
+      - create
+      - type= kernel
+  vulnerable_driver_registration:
+    CommandLine|contains:
+      - ImagePath
+      - FailureCommand
+      - ServiceDll
+  condition: scexe_create and vulnerable_driver_registration
+falsepositives:
+  - Legitimate use of sc.exe for administrative tasks.
+level: high

@@ -1,0 +1,932 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "embed_model": "nomic-embed-text",
+  "attack_version": "19.2",
+  "sigma_corpus_sha256": "98fac4bab1050c05946e9a7da8239db92285bc80cd34d60935eb1f4e63edf780",
+  "examples_k": 3,
+  "max_repairs": 3,
+  "temperature": 0.0,
+  "seed": 42,
+  "num_ctx": 8192,
+  "think": null,
+  "summary": {
+    "tasks": 46,
+    "passed_first": 41,
+    "passed": 45,
+    "static_pass_rate_first": 0.8913,
+    "static_pass_rate": 0.9783,
+    "field_hallucination_rate": 0.0,
+    "mean_repairs": 0.1304,
+    "failed_calls": 0,
+    "first_error_codes": {
+      "draft.structure": 3,
+      "sigma.condition": 1,
+      "sigma.escaped_wildcard": 1
+    },
+    "final_error_codes": {
+      "sigma.condition": 1
+    },
+    "by_logsource": {
+      "aws/cloudtrail": 4,
+      "okta/okta": 4,
+      "windows/process_creation": 28,
+      "windows/registry_set": 3,
+      "windows/security": 7
+    },
+    "passed_by_logsource": {
+      "aws/cloudtrail": 4,
+      "okta/okta": 3,
+      "windows/process_creation": 28,
+      "windows/registry_set": 3,
+      "windows/security": 7
+    }
+  },
+  "tasks": [
+    {
+      "id": "t1003_001_atomic_red_team_createdump_windows_sysmon",
+      "technique_id": "T1003.001",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "5afee48e-67dd-4e03-a783-f74259dcf998",
+        "c8da0dfd-4ed0-4b68-962d-13c9c884384e",
+        "36d88494-1d43-4dc0-b3fa-35c8fea0ca9d"
+      ],
+      "eval_count": 230
+    },
+    {
+      "id": "t1033_whoami_priv_whoami_priv_sysmon",
+      "technique_id": "T1033",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "79ce34ca-af29-4d0e-b832-fc1b377020db",
+        "bd8b828d-0dca-48e1-8a63-8a58ecf2644f",
+        "e9142d84-fbe0-401d-ac50-3e519fb00c89"
+      ],
+      "eval_count": 157
+    },
+    {
+      "id": "t1046_advanced_ip_port_scanner_advanced_ip_port_scanner",
+      "technique_id": "T1046",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "bef37fa2-f205-4a7b-b484-0759bfd5f86f",
+        "a29c1813-ab1f-4dde-b489-330b952e91ae",
+        "1c67a717-32ba-409b-a45d-0fb704a73a81"
+      ],
+      "eval_count": 204
+    },
+    {
+      "id": "t1055_001_rasautou_windows_sysmon",
+      "technique_id": "T1055.001",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "744a188b-0415-4792-896f-11ddb0588dbc",
+        "8d63dadf-b91b-4187-87b6-34a1114577ea",
+        "a197e378-d31b-41c0-9635-cfdf1c1bb423"
+      ],
+      "eval_count": 321
+    },
+    {
+      "id": "t1059_001_soaphound_sysmon_soaphound",
+      "technique_id": "T1059.001",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "ce72ef99-22f1-43d4-8695-419dcb5d9330",
+        "cf0c254b-22f1-4b2b-8221-e137b3c0af94",
+        "f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
+      ],
+      "eval_count": 233
+    },
+    {
+      "id": "t1059_007_node_execute_js_script_node_execute_js_script",
+      "technique_id": "T1059.007",
+      "logsource": "windows/process_creation",
+      "passed_first": false,
+      "passed": true,
+      "repairs": 1,
+      "field_hallucination": false,
+      "first_errors": [
+        "draft.structure"
+      ],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "8537c866-072e-460d-bfff-aaf39cbd73d3",
+        "6640f31c-01ad-49b5-beb5-83498a5cd8bd",
+        "52788a70-f1da-40dd-8fbd-73b5865d6568"
+      ],
+      "eval_count": 476
+    },
+    {
+      "id": "t1068_drivers_sc_kernel",
+      "technique_id": "T1068",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "d937b75f-a665-4480-88a5-2f20e9f9b22a",
+        "e9b61244-893f-427c-b287-3e708f321c6b",
+        "0f9c21f1-6a73-4b0e-9809-cb562cb8d981"
+      ],
+      "eval_count": 267
+    },
+    {
+      "id": "t1069_002_ad_discovery_ldifde_windows_sysmon",
+      "technique_id": "T1069.002",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "e5d36acd-acb4-4c6f-a13f-9eb203d50099",
+        "6f535e01-ca1f-40be-ab8d-45b19c0c8b7f",
+        "514e7e3e-b3b4-4a67-af60-be20f139198b"
+      ],
+      "eval_count": 247
+    },
+    {
+      "id": "t1070_001_windows_pwh_log_cleared_wevtutil_clear_log",
+      "technique_id": "T1685.005",
+      "logsource": "windows/process_creation",
+      "passed_first": false,
+      "passed": true,
+      "repairs": 1,
+      "field_hallucination": false,
+      "first_errors": [
+        "draft.structure"
+      ],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "a238b5d0-ce2d-4414-a676-7a531b3d13d6",
+        "d7b81144-b866-48a4-9bcc-275dc69d870e",
+        "a1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6"
+      ],
+      "eval_count": 463
+    },
+    {
+      "id": "t1071_finger_remote_host_finger_remote_host",
+      "technique_id": "T1071",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "54786ddc-5b8a-11ed-9b6a-0242ac120002",
+        "104cdb48-a7a8-4ca7-a453-32942c6e5dcb",
+        "ded2b07a-d12f-4284-9b76-653e37b6c8b0"
+      ],
+      "eval_count": 229
+    },
+    {
+      "id": "t1090_003_windows_tor_client_execution_windows_sysmon",
+      "technique_id": "T1090.003",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "0ed99dda-6a35-11ef-8c99-0242ac120002",
+        "762bb580-79b4-40f4-8b9e-9349ce1710f4",
+        "a197e378-d31b-41c0-9635-cfdf1c1bb423"
+      ],
+      "eval_count": 167
+    },
+    {
+      "id": "t1112_atomic_red_team_safemode_windows_sysmon",
+      "technique_id": "T1112",
+      "logsource": "windows/process_creation",
+      "passed_first": false,
+      "passed": true,
+      "repairs": 1,
+      "field_hallucination": false,
+      "first_errors": [
+        "draft.structure"
+      ],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "fc0e89b5-adb0-43c1-b749-c12a10ec37de",
+        "452bce90-6fb0-43cc-97a5-affc283139b3",
+        "9b0b7ac3-6223-47aa-a3fd-e8f211e637db"
+      ],
+      "eval_count": 429
+    },
+    {
+      "id": "t1140_atomic_red_team_expand_windows_sysmon",
+      "technique_id": "T1140",
+      "logsource": "windows/process_creation",
+      "passed_first": false,
+      "passed": true,
+      "repairs": 1,
+      "field_hallucination": false,
+      "first_errors": [
+        "sigma.escaped_wildcard"
+      ],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "ad691d92-15f2-4181-9aa4-723c74f9ddc3",
+        "f0cdd048-82dc-4f7a-8a7a-b87a52b6d0fd",
+        "85a8e5ba-bd03-4bfb-bbfa-a4409a8f8b98"
+      ],
+      "eval_count": 488
+    },
+    {
+      "id": "t1185_headlessbrowser_headless_mockbin",
+      "technique_id": "T1185",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "3e8207c5-fcd2-4ea6-9418-15d45b4890e4",
+        "224f140f-3553-4cd1-af78-13d81bf9f7cc",
+        "ef9dcfed-690c-4c5d-a9d1-482cd422225c"
+      ],
+      "eval_count": 275
+    },
+    {
+      "id": "t1218_013_atomic_red_team_windows_sysmon",
+      "technique_id": "T1218.013",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "e6474a1b-5390-49cd-ab41-8d88655f7394",
+        "744a188b-0415-4792-896f-11ddb0588dbc",
+        "b7b19cb6-9b32-4fc4-a108-73f19acfe262"
+      ],
+      "eval_count": 257
+    },
+    {
+      "id": "t1218_bitlockertogo_bitlockertogo_windows_sysmon",
+      "technique_id": "T1218",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "9f38c1db-e2ae-40bf-81d0-5b68f73fb512",
+        "2a4b3e61-9d22-4e4a-b60f-6e8f0cde6f25",
+        "36480ae1-a1cb-4eaa-a0d6-29801d7e9142"
+      ],
+      "eval_count": 167
+    },
+    {
+      "id": "t1218_vip_aspnet_process_vip_aspnet_process",
+      "technique_id": "T1218",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "9f50fe98-fe5c-4a2d-86c7-fad7f63ed622",
+        "2a4b3e61-9d22-4e4a-b60f-6e8f0cde6f25",
+        "9ccba514-7cb6-4c5c-b377-700758f2f120"
+      ],
+      "eval_count": 261
+    },
+    {
+      "id": "t1490_atomic_red_team_windows_sysmon",
+      "technique_id": "T1490",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "c9fbe8e9-119d-40a6-9b59-dd58a5d84429",
+        "75f7a0e2-7154-4c4d-9eae-5cdb4e0a5c13",
+        "7f2376f9-42ee-4dfc-9360-fecff9a88fc8"
+      ],
+      "eval_count": 274
+    },
+    {
+      "id": "t1505_001_simulation_sqlservr_windows_sysmon",
+      "technique_id": "T1505.001",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "38879043-7e1e-47a9-8d46-6bec88e201df",
+        "de587dce-915e-4218-aac4-835ca6af6f70",
+        "ec88289a-7e1a-4cc3-8d18-bd1f60e4b9ba"
+      ],
+      "eval_count": 209
+    },
+    {
+      "id": "t1546_003_atomic_red_team_mofcomp",
+      "technique_id": "T1546.003",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "ec1d5e28-8f3b-4188-a6f8-6e8df81dc28e",
+        "c80e66d8-1780-48a9-b412-46663fd21ac0",
+        "ebef4391-1a81-4761-a40a-1db446c0e625"
+      ],
+      "eval_count": 233
+    },
+    {
+      "id": "t1553_003_sip_sip_windows_sysmon",
+      "technique_id": "T1553.003",
+      "logsource": "windows/registry_set",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "612e47e9-8a59-43a6-b404-f48683f45bd6",
+        "9b0f8a61-91b2-464f-aceb-0527e0a45020",
+        "92772523-d9c1-4c93-9547-b0ca500baba3"
+      ],
+      "eval_count": 212
+    },
+    {
+      "id": "t1556_disable_lsa_protection_new_lsa_reg_deletion_modificati",
+      "technique_id": "T1556",
+      "logsource": "windows/registry_set",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "9991c683-05aa-47b7-a865-df14dc4b9dc4",
+        "8b7273a4-ba5d-4d8a-b04f-11f2900d043a",
+        "7d995e63-ec83-4aa3-89d5-8a17b5c87c86"
+      ],
+      "eval_count": 233
+    },
+    {
+      "id": "t1558_003_atomic_red_team_windows_sysmon_setspn",
+      "technique_id": "T1558.003",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "caa9a802-8bd8-4b9e-a5cd-4d6221670219",
+        "0ed99dda-6a35-11ef-8c99-0242ac120002",
+        "a29808fd-ef50-49ff-9c7a-59a9b040b404"
+      ],
+      "eval_count": 219
+    },
+    {
+      "id": "t1562_001_atomic_red_team_hvci_windows_sysmon",
+      "technique_id": "T1685",
+      "logsource": "windows/registry_set",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "555155a2-03bf-4fe7-af74-d176b3fdbe16",
+        "fcddca7c-b9c0-4ddf-98da-e1e2d18b0157",
+        "d526c60a-e236-4011-b165-831ffa52ab70"
+      ],
+      "eval_count": 237
+    },
+    {
+      "id": "t1562_001_atomic_red_team_windows_sysmon_dism",
+      "technique_id": "T1685",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "c443012c-7928-43bf-ac20-7eda5efe61ad",
+        "da92713f-ca2d-4fab-8320-098013d3f43a",
+        "9719a8aa-401c-41af-8108-ced7ec9cd75c"
+      ],
+      "eval_count": 247
+    },
+    {
+      "id": "t1562_001_mpcmdrun_remove_mpcmdrun_remove",
+      "technique_id": "T1685",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "07e3cb2c-0608-410d-be4b-1511cb1a0448",
+        "1e8a9b4d-3c2a-4f9b-8d1e-7c6a5b4f3d2e",
+        "46123129-1024-423e-9fae-43af4a0fa9a5"
+      ],
+      "eval_count": 225
+    },
+    {
+      "id": "t1562_001_unload_sysmon_windows_sysmon",
+      "technique_id": "T1685",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "4931188c-178e-4ee7-a348-39e8a7a56821",
+        "4a6713f6-3331-11ed-a261-0242ac120002",
+        "e52cb31c-10ed-4aea-bcb7-593c9f4a315b"
+      ],
+      "eval_count": 316
+    },
+    {
+      "id": "t1562_002_auditpol_tampering_auditpol_tampering_sysmon",
+      "technique_id": "T1685.001",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "c6c56ada-612b-42d1-9a29-adad3c5c2c1e",
+        "a1b2c3d4-e5f6-a7b8-c9d0-e1f2a3b4c5d6",
+        "d7b81144-b866-48a4-9bcc-275dc69d870e"
+      ],
+      "eval_count": 295
+    },
+    {
+      "id": "t1563_002_rdphijack_tscon_windows_sysmon",
+      "technique_id": "T1563.002",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "224f140f-3553-4cd1-af78-13d81bf9f7cc",
+        "6ba5a05f-b095-4f0a-8654-b825f4f16334",
+        "954f0af7-62dd-418f-b3df-a84bc2c7a774"
+      ],
+      "eval_count": 302
+    },
+    {
+      "id": "t1566_002_atomic_red_team_windows_sysmon",
+      "technique_id": "T1566.002",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "1193d960-2369-499f-a158-7b50a31df682",
+        "1cdd9a09-06c9-4769-99ff-626e2b3991b8",
+        "f99abdf0-6283-4e71-bd2b-b5c048a94743"
+      ],
+      "eval_count": 316
+    },
+    {
+      "id": "t1572_ngrok_windows_sysmon",
+      "technique_id": "T1572",
+      "logsource": "windows/process_creation",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "8a3038e8-9c9d-46f8-b184-66234a160f6f",
+        "9a019ffc-3580-4c9d-8d87-079f7e8d3fd4",
+        "f38ce0b9-5e97-4b47-a211-7dc8d8b871da"
+      ],
+      "eval_count": 244
+    },
+    {
+      "id": "t1003_006_impacket_windows_security_xml",
+      "technique_id": "T1003.006",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "252902e3-5830-4cf6-bf21-c22083dfd5cf",
+        "17d619c1-e020-4347-957e-1d1207455c93",
+        "53ad8e36-f573-46bf-97e4-15ba5bf4bb51"
+      ],
+      "eval_count": 409
+    },
+    {
+      "id": "t1071_004_kerberos_coercion_windows_xml",
+      "technique_id": "T1071.004",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "611eab06-a145-4dfa-a295-3ccc5c20f59a",
+        "5a44727c-3b85-4713-8c44-4401d5499629",
+        "17d619c1-e020-4347-957e-1d1207455c93"
+      ],
+      "eval_count": 281
+    },
+    {
+      "id": "t1098_dsrm_account_windows_security_xml",
+      "technique_id": "T1098",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "611eab06-a145-4dfa-a295-3ccc5c20f59a",
+        "b07e58cf-cacc-4135-8473-ccb2eba63dd2",
+        "17d619c1-e020-4347-957e-1d1207455c93"
+      ],
+      "eval_count": 229
+    },
+    {
+      "id": "t1187_petitpotam_windows_xml_1",
+      "technique_id": "T1187",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "3e2f1b2c-4d5e-11ee-be56-0242ac120002",
+        "1ce8c8a3-2723-48ed-8246-906ac91061a6",
+        "611eab06-a145-4dfa-a295-3ccc5c20f59a"
+      ],
+      "eval_count": 379
+    },
+    {
+      "id": "t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind",
+      "technique_id": "T1558.003",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "3e2f1b2c-4d5e-11ee-be56-0242ac120002",
+        "d04ae2b8-ad54-4de0-bd87-4bc1da66aa59",
+        "6a53d871-682d-40b6-83e0-b7c1a6c4e3a5"
+      ],
+      "eval_count": 225
+    },
+    {
+      "id": "t1562_001_disable_gpo_windows_security_xml",
+      "technique_id": "T1685",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "1c480e10-7ee1-46d4-8ed2-85f9789e3ce4",
+        "69aeb277-f15f-4d2d-b32a-55e883609563",
+        "611eab06-a145-4dfa-a295-3ccc5c20f59a"
+      ],
+      "eval_count": 794
+    },
+    {
+      "id": "t1685_edr_silencer_windows_security_xml",
+      "technique_id": "T1685",
+      "logsource": "windows/security",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "bacf58c6-e199-4040-a94f-95dea0f1e45a",
+        "7b14c76a-c602-4ae6-9717-eff868153fc0",
+        "7595ba94-cf3b-4471-aa03-4f6baa9e5fad"
+      ],
+      "eval_count": 172
+    },
+    {
+      "id": "t1078_aws_createaccesskey_aws_cloudtrail_events",
+      "technique_id": "T1078",
+      "logsource": "aws/cloudtrail",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "f8103686-e3e8-46f3-be72-65f7fcb4aa53",
+        "db014773-d9d9-4792-91e5-133337c0ffee",
+        "352a918a-34d8-4882-8470-44830c507aa3"
+      ],
+      "eval_count": 249
+    },
+    {
+      "id": "t1078_aws_updateloginprofile_aws_cloudtrail_events",
+      "technique_id": "T1078",
+      "logsource": "aws/cloudtrail",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "f8103686-e3e8-46f3-be72-65f7fcb4aa53",
+        "6393e346-1977-46ef-8987-ad414a145fad",
+        "77caf516-34e5-4df9-b4db-20744fea0a60"
+      ],
+      "eval_count": 208
+    },
+    {
+      "id": "t1110_002_aws_rds_password_reset_aws_cloudtrail_events",
+      "technique_id": "T1110.002",
+      "logsource": "aws/cloudtrail",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "14f3f1c8-02d5-43a2-a191-91ffb52d3015",
+        "055fb148-60f8-462d-ad16-26926ce050f1",
+        "f8103686-e3e8-46f3-be72-65f7fcb4aa53"
+      ],
+      "eval_count": 273
+    },
+    {
+      "id": "t1537_aws_snapshot_exfil_aws_cloudtrail_events",
+      "technique_id": "T1537",
+      "logsource": "aws/cloudtrail",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "a607e1fe-74bf-4440-a3ec-b059b9103157",
+        "6fb77778-040f-4015-9440-572aa9b6b580",
+        "352a918a-34d8-4882-8470-44830c507aa3"
+      ],
+      "eval_count": 311
+    },
+    {
+      "id": "t1078_004_okta_threatinsight_threat_detected_okta_threatinsi",
+      "technique_id": "T1078.004",
+      "logsource": "okta/okta",
+      "passed_first": false,
+      "passed": false,
+      "repairs": 2,
+      "field_hallucination": false,
+      "first_errors": [
+        "sigma.condition"
+      ],
+      "final_errors": [
+        "sigma.condition"
+      ],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "07e97cc6-aed1-43ae-9081-b3470d2367f1",
+        "6cc2b61b-d97e-42ef-a9dd-8aa8dc951657",
+        "ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e"
+      ],
+      "eval_count": 716
+    },
+    {
+      "id": "t1098_001_okta_new_api_token_created_okta_new_api_token_crea",
+      "technique_id": "T1098.001",
+      "logsource": "okta/okta",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "139bdd4b-9cd7-49ba-a2f4-744d0a8f5d8c",
+        "91b76b84-8589-47aa-9605-c837583b82a9",
+        "969c7590-8c19-4797-8c1b-23155de6e7ac"
+      ],
+      "eval_count": 200
+    },
+    {
+      "id": "t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled",
+      "technique_id": "T1556.006",
+      "logsource": "okta/okta",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e",
+        "91b76b84-8589-47aa-9605-c837583b82a9",
+        "14701da0-4b0f-4ee6-9c95-2ffb4e73bb9a"
+      ],
+      "eval_count": 205
+    },
+    {
+      "id": "t1556_okta_idp_okta",
+      "technique_id": "T1556",
+      "logsource": "okta/okta",
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
+      "field_hallucination": false,
+      "first_errors": [],
+      "final_errors": [],
+      "final_warnings": [],
+      "failure": null,
+      "example_ids": [
+        "139bdd4b-9cd7-49ba-a2f4-744d0a8f5d8c",
+        "91b76b84-8589-47aa-9605-c837583b82a9",
+        "b6c718dd-8f53-4b9f-98d8-93fdca966969"
+      ],
+      "eval_count": 162
+    }
+  ]
+}

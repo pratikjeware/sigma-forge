@@ -1,0 +1,273 @@
+{
+  "models": [
+    "qwen2.5:7b-instruct",
+    "llama3.1:8b",
+    "qwen2.5-coder:7b"
+  ],
+  "variants": [
+    {
+      "id": "no-rag",
+      "description": "No examples, no field list",
+      "examples_k": 0,
+      "show_fields": false
+    },
+    {
+      "id": "examples",
+      "description": "SigmaHQ examples",
+      "examples_k": 3,
+      "show_fields": false
+    },
+    {
+      "id": "examples-fields",
+      "description": "SigmaHQ examples + field dictionary",
+      "examples_k": 3,
+      "show_fields": true
+    }
+  ],
+  "cells": [
+    {
+      "model": "qwen2.5:7b-instruct",
+      "variant": "no-rag",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.0,
+        "static": 0.5,
+        "final": 0.5
+      },
+      "field_hallucination_rate": 0.9565,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.0,
+        "static": 0.2145,
+        "final": 0.2362
+      },
+      "zero_hit_rate": 0.7174,
+      "mean_gain": 0.2362,
+      "mean_attempts": 3.8043,
+      "mean_tokens": 890.3696,
+      "mean_generation_s": 55.5976
+    },
+    {
+      "model": "qwen2.5:7b-instruct",
+      "variant": "examples",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8261,
+        "static": 0.8913,
+        "final": 0.8913
+      },
+      "field_hallucination_rate": 0.0652,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.237,
+        "static": 0.2588,
+        "final": 0.3705
+      },
+      "zero_hit_rate": 0.587,
+      "mean_gain": 0.1334,
+      "mean_attempts": 2.087,
+      "mean_tokens": 500.2391,
+      "mean_generation_s": 29.6297
+    },
+    {
+      "model": "qwen2.5:7b-instruct",
+      "variant": "examples-fields",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.7391,
+        "static": 0.913,
+        "final": 0.913
+      },
+      "field_hallucination_rate": 0.0,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.1731,
+        "static": 0.2601,
+        "final": 0.3398
+      },
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.1667,
+      "mean_attempts": 2.1739,
+      "mean_tokens": 588.1304,
+      "mean_generation_s": 35.7431
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "no-rag",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.087,
+        "static": 0.5652,
+        "final": 0.5652
+      },
+      "field_hallucination_rate": 0.7391,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.0214,
+        "static": 0.0721,
+        "final": 0.1221
+      },
+      "zero_hit_rate": 0.8478,
+      "mean_gain": 0.1007,
+      "mean_attempts": 3.7826,
+      "mean_tokens": 632.5217,
+      "mean_generation_s": 52.932
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "examples",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.7826,
+        "static": 0.9348,
+        "final": 0.9348
+      },
+      "field_hallucination_rate": 0.0217,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.1747,
+        "static": 0.23,
+        "final": 0.3387
+      },
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.164,
+      "mean_attempts": 2.7826,
+      "mean_tokens": 708.1739,
+      "mean_generation_s": 54.8774
+    },
+    {
+      "model": "llama3.1:8b",
+      "variant": "examples-fields",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8261,
+        "static": 0.9565,
+        "final": 0.9565
+      },
+      "field_hallucination_rate": 0.0,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.2357,
+        "static": 0.2792,
+        "final": 0.3138
+      },
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.0781,
+      "mean_attempts": 2.4565,
+      "mean_tokens": 494.8913,
+      "mean_generation_s": 35.1267
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "no-rag",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.1522,
+        "static": 0.8043,
+        "final": 0.8043
+      },
+      "field_hallucination_rate": 0.8478,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.0,
+        "static": 0.265,
+        "final": 0.3432
+      },
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.3432,
+      "mean_attempts": 2.8696,
+      "mean_tokens": 495.2826,
+      "mean_generation_s": 53.6369
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "examples",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8696,
+        "static": 1.0,
+        "final": 1.0
+      },
+      "field_hallucination_rate": 0.0217,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.2848,
+        "static": 0.3631,
+        "final": 0.3824
+      },
+      "zero_hit_rate": 0.5652,
+      "mean_gain": 0.0976,
+      "mean_attempts": 1.8696,
+      "mean_tokens": 406.9783,
+      "mean_generation_s": 27.9197
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "examples-fields",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8913,
+        "static": 0.9783,
+        "final": 0.9783
+      },
+      "field_hallucination_rate": 0.0,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.2977,
+        "static": 0.3542,
+        "final": 0.3977
+      },
+      "zero_hit_rate": 0.5652,
+      "mean_gain": 0.1,
+      "mean_attempts": 1.7391,
+      "mean_tokens": 380.4783,
+      "mean_generation_s": 25.0127
+    }
+  ],
+  "extraction_f1": {
+    "llama3.1:8b": 0.6325
+  },
+  "reference": {
+    "rules": 46,
+    "median_f1": 1.0,
+    "mean_f1": 0.9192,
+    "zero_hit_rate": 0.0435,
+    "mean_noise_per_10k": 0.9758
+  }
+}

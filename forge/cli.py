@@ -85,7 +85,8 @@ def doctor() -> None:
 
     Converts a built-in Sigma rule to Splunk SPL with pySigma, then lists the models
     available on the configured Ollama server and confirms the generation model
-    (FORGE_MODEL) and embedding model (FORGE_EMBED_MODEL) are installed.
+    (FORGE_MODEL), extraction model (FORGE_EXTRACT_MODEL) and embedding model
+    (FORGE_EMBED_MODEL) are installed.
 
     Example: forge doctor
     """
@@ -101,6 +102,7 @@ def doctor() -> None:
     missing = False
     for role, tag, env in (
         ("generation", settings.model, "FORGE_MODEL"),
+        ("extraction", settings.extract_model, "FORGE_EXTRACT_MODEL"),
         ("embedding", settings.embed_model, "FORGE_EMBED_MODEL"),
     ):
         if _installed(tag, models):

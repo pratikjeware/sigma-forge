@@ -8,7 +8,8 @@ stop the CLI with exit code 2 and a message naming every offending variable.
 | Variable | Type | Default | Effect |
 |---|---|---|---|
 | `FORGE_OLLAMA_URL` | URL | `http://127.0.0.1:11434` | Base URL of the Ollama HTTP API. Keep it on loopback. |
-| `FORGE_MODEL` | string (1–200 chars) | `qwen2.5:7b-instruct` | Default generation model tag for all LLM calls. |
+| `FORGE_MODEL` | string (1–200 chars) | `qwen2.5-coder:7b` | Default chat model for rule generation, detection and `forge run`'s rules (Sigma-Bench's best, [ADR 0025](decisions/0025-generation-prompt-and-per-stage-models.md)). |
+| `FORGE_EXTRACT_MODEL` | string (1–200 chars) | `llama3.1:8b` | Default chat model for TTP extraction (`forge extract`, `forge bench extraction`, `forge run`'s extraction; M2's best). |
 | `FORGE_EMBED_MODEL` | string (1–200 chars) | `nomic-embed-text` | Embedding model for the ATT&CK technique index and retrieval queries. `forge doctor` checks it is installed. Changing it requires `forge attack index`. |
 | `FORGE_TEMPERATURE` | float, 0.0–2.0 | `0.0` | Sampling temperature. Only temperature 0 responses are cached, so evaluation stays reproducible. |
 | `FORGE_SEED` | int | `42` | Seed sent to the model and used for all other randomness. |

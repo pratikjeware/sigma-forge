@@ -1,0 +1,28 @@
+title: Kerberos TGT Request for Machine Account Following PetitPotam Coercion
+id: d8b16e8f-28b6-4dfe-b6e7-869fa4ab1200
+status: experimental
+description: Detects a Kerberos TGT request for a machine account following a PetitPotam coercion attempt.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1187
+logsource:
+  product: windows
+  service: security
+detection:
+  coercion_event:
+    EventID|contains: '5145'
+    ShareName|startswith|endswith:
+      - \\
+      - \\IPC$
+    RelativeTargetName|contains: lsarpc
+    SubjectUserName|endswith: ANONYMOUS LOGON
+  tgt_request_event:
+    EventID|contains: '4768'
+    ServiceName|contains: krbtgt
+    PreAuthType|contains: '0'
+  condition: coercion_event and tgt_request_event
+falsepositives:
+  - Legitimate administrative activities involving machine accounts and Kerberos TGT requests.
+level: high

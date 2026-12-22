@@ -1,0 +1,26 @@
+title: Potential RDP Tunneling via Ngrok
+id: 9530c6a3-1954-4ba9-95e7-692fbce092b1
+status: experimental
+description: The actors installed ngrok and ran it to tunnel RDP and other internal services out to the internet.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.command-and-control
+  - attack.t1572
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  ngrok_process:
+    Image|endswith: \ngrok.exe
+  ngrok_command_line:
+    CommandLine|contains:
+      - rdp
+      - '3389'
+      - tunnel
+      - http
+      - https
+  condition: ngrok_process and ngrok_command_line
+falsepositives:
+  - Legitimate use of ngrok for legitimate purposes such as development or testing.
+level: high

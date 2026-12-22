@@ -1,0 +1,27 @@
+title: Possible DCSync Activity Using Impacket Secretsdump
+id: 6cfde696-b27b-4799-9788-faa522df34fa
+status: experimental
+description: Detects potential DCSync activity using Impacket's secretsdump tool from a compromised machine account.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  event_id:
+    EventID|contains: '4662'
+  machine_account:
+    SubjectUserName|endswith: $
+  replication_request:
+    Properties|contains:
+      - 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+      - 1131f6aa-9c07-11d1-f79f-00c04fc2dcd2
+      - 9923a32a-3607-11d2-b9be-0000f87a36b2
+      - 89e95b76-444d-4c62-991a-0facbeda640c
+  condition: event_id and machine_account and replication_request
+falsepositives:
+  - Administrative tasks that involve machine accounts and replication requests.
+level: high

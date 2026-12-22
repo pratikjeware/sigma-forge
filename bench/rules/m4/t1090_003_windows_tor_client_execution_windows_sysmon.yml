@@ -1,0 +1,19 @@
+title: Tor Client Execution for Command-and-Control
+id: de4e7f41-0bc8-42d4-a4f9-65b4ea53d0f9
+status: experimental
+description: Detection of the execution of the Tor client to route command-and-control traffic.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.command-and-control
+  - attack.t1090.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  tor_client_execution:
+    Image|endswith: \tor.exe
+  condition: tor_client_execution
+falsepositives:
+  - Legitimate use of Tor for legitimate purposes such as privacy or circumventing geo-restrictions.
+level: medium

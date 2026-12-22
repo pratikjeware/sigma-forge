@@ -1,0 +1,23 @@
+title: Potential Browser Session Hijacking via Headless Mode
+id: 98427d10-5773-4092-812f-9e85dbc69113
+status: experimental
+description: Detects the launch of a Chromium-based browser in headless mode pointing to a mockbin-style request-capture site.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.collection
+  - attack.t1185
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  browser_process:
+    Image|endswith: \msedge.exe
+  headless_mode:
+    CommandLine|contains: --headless
+  mockbin_request:
+    CommandLine|contains: mockbin
+  condition: all of browser_process and headless_mode and mockbin_request
+falsepositives:
+  - Legitimate use of headless browsers for legitimate purposes such as automated testing or web scraping.
+level: high

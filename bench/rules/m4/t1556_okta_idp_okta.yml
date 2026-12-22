@@ -1,0 +1,19 @@
+title: Okta Identity Provider Created
+id: 34726001-7cdd-45f4-8b9d-5139e5943e5f
+status: experimental
+description: Detects the creation of a new identity provider in Okta, which is a technique used to modify the authentication process.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.t1556
+logsource:
+  product: okta
+  service: okta
+detection:
+  identity_provider_creation:
+    eventType|contains: identity.provider.create
+  condition: identity_provider_creation
+falsepositives:
+  - Administrative actions to add new identity providers for legitimate purposes.
+level: high
