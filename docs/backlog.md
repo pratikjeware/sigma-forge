@@ -110,9 +110,9 @@ the other benchmark work; it moved there.
 - [x] Emitter: rules, positive/negative tests, per-rule report, run summary
       ([ADR 0021](decisions/0021-output-layout-and-pull-request-workflow.md)).
 - [x] `forge run <report> --pr` opens a PR with a score table.
-- [ ] Acceptance: URL in → PR with rule, tests, conversions and score table. Covered
-      end to end with a mocked model, real git and a stand-in `gh`; the run with a local
-      model against a real report and a real GitHub repository is pending.
+- [x] Acceptance: URL in → PR with rule, tests, conversions and score table. Live run
+      2026-12-22 ([PR #32](https://github.com/pratikjeware/sigma-forge/pull/32), 38
+      rules); rule quality gaps are listed in the M5 report.
 
 ### Carried over from M5
 
