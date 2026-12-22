@@ -77,7 +77,7 @@ uv run forge execute vendor/sigma/rules/windows/process_creation/proc_creation_w
 ollama pull llama3.1:8b && ollama pull qwen2.5-coder:7b && ollama pull nomic-embed-text
 uv run forge attack download              # ATT&CK Enterprise 19.2 STIX, checksummed
 uv run forge attack index                 # embed 697 techniques (needs Ollama)
-uv run forge extract https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --model llama3.1:8b
+uv run forge extract https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --model llama3.1:8b
 FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b   # 15 gold reports, hours
 uv run forge sigma index                  # embed SigmaHQ rules as generation examples (needs Ollama)
 uv run forge validate vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
@@ -88,7 +88,7 @@ uv run forge bench reference              # SigmaHQ reference rules on the held-
 uv run forge bench detection --model qwen2.5-coder:7b    # dynamic repair, held-out F1
 uv sync --project toolchains/kusto --locked   # KQL conversion sidecar (pySigma 1.x)
 uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
-uv run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out ../my-detections/detections --pr
+uv run forge run https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out ../my-detections/detections --pr
 uv run forge ui                           # the same run in the browser at http://127.0.0.1:8501
 uv run forge bench ablation               # Sigma-Bench: 3 models x 3 contexts, hours per cell
 uv run forge bench report                 # results table, charts and the README block

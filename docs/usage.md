@@ -571,7 +571,9 @@ $ uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation
 ## `forge run`
 
 The whole pipeline for one report (M5): extract the TTPs (as `forge extract`), generate
-one rule per TTP whose log source has a field dictionary (as `forge generate`), and,
+one rule per TTP whose suggested log source maps to a field dictionary (as `forge generate`;
+exactly, with the platform as product, through an alias such as `process` →
+`process_creation`, or as the product's only dictionary, [ADR 0027](decisions/0027-map-suggested-log-sources.md)), and,
 when a labelled dataset exists for the TTP's technique in that log source's table,
 repair it on the dev split and score it on the held-out split (as
 `forge bench detection`). Each valid rule is then converted (as `forge convert`) and
@@ -604,8 +606,8 @@ rule passed validation.
 | `--pr` | Commit, push and open a pull request with `gh` |
 
 ```console
-$ cd ~/src/my-detections && uv --project ~/src/sigma-forge run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out detections --pr
-7 TTP(s) extracted from https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a
+$ cd ~/src/my-detections && uv --project ~/src/sigma-forge run forge run https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out detections --pr
+7 TTP(s) extracted from https://web.archive.org/web/20261027063318id_/https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a
 [ok] T1033      windows/process_creation   held-out F1 1.000; 4/4 conversions
 [ok] T1059.001  windows/process_creation   not tested; 4/4 conversions
 [--] T1566.001  no field dictionary for log source {'product': 'm365'}

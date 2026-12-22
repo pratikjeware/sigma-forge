@@ -45,6 +45,7 @@ from forge.errors import ForgeError
 from forge.execute.loader import EventStore
 from forge.fields.dictionary import FieldDictionaries, load_dictionaries
 from forge.fields.reference import render_reference
+from forge.fields.resolve import resolve_dictionary
 from forge.fields.suggest import missing, observed_columns, sigmahq_field_usage
 from forge.generate.draft import RuleMetadata
 from forge.generate.dynamic import DynamicCriteria
@@ -324,9 +325,11 @@ def generate(
 ) -> None:
     """Generate, validate and repair one Sigma rule per TTP.
 
-    Each TTP's suggested log source must have a field dictionary (`forge fields list`);
-    other TTPs are skipped. Only rules that pass every static validator are written,
-    as <out>/<technique>_<title>.yml. Exits 1 if any rule failed validation.
+    Each TTP's suggested log source must map to a field dictionary (`forge fields list`):
+    exactly, with the platform as product, through an alias such as process ->
+    process_creation, or as the product's only dictionary; other TTPs are skipped. Only
+    rules that pass every static validator are written, as <out>/<technique>_<title>.yml.
+    Exits 1 if any rule failed validation.
 
     Examples:
         forge generate ttps.json
@@ -339,16 +342,14 @@ def generate(
             generator = context.generator(settings, model or settings.model)
             results = []
             for ttp in ttps:
-                dictionary = context.dictionaries.for_logsource(
-                    ttp.suggested_logsource.model_dump()
-                )
-                if dictionary is None:
+                resolved = resolve_dictionary(ttp, context.dictionaries)
+                if resolved is None:
                     typer.echo(
                         f"[skip] {ttp.technique_id}: no field dictionary for log source "
                         f"{ttp.suggested_logsource.model_dump(exclude_none=True)}"
                     )
                     continue
-                result = generator.generate(ttp, dictionary)
+                result = generator.generate(ttp, resolved.dictionary)
                 _printgeneration_context(result)
                 results.append(result)
     except ForgeError as exc:
