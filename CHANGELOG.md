@@ -26,6 +26,11 @@ All notable changes to this project are documented here. The format follows
   that does not exist is a `fields.event` error
   ([ADR 0029](docs/decisions/0029-event-catalogues.md)).
 
+- Pruning after dynamic repair: when no draft passes its dev test, the conditions that match
+  no malicious dev event are left out and the shorter rule is validated and tested as one
+  more attempt. The per-rule report says so
+  ([ADR 0031](docs/decisions/0031-prune-blocking-conditions.md)).
+
 ### Security
 
 - CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release

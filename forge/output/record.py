@@ -34,6 +34,8 @@ class RuleRecord(BaseModel):
         attempts: Model answers used (first draft plus repairs).
         static_repairs: Repairs after validation errors.
         dynamic_repairs: Repairs after dev-split test results.
+        pruned: Whether conditions that matched no malicious dev event were left out of
+            the model's draft (ADR 0031).
         warnings: Non-blocking validation findings, as ``code: message``.
         conversions: The rule in each target query language.
         positive: Test events the rule matches.
@@ -55,6 +57,7 @@ class RuleRecord(BaseModel):
     attempts: int
     static_repairs: int
     dynamic_repairs: int
+    pruned: bool = False
     warnings: tuple[str, ...] = ()
     conversions: tuple[Conversion, ...] = ()
     positive: tuple[dict[str, object], ...] = ()

@@ -48,4 +48,5 @@ attribute types (`str`, `UUID`, `SigmaDetectionItem`, `SigmaRuleTag`, `SigmaStri
   does not get qwen2.5:7b-instruct to fix these drafts; it saves calls and makes the
   findings readable. Rewriting the model's condition or modifiers in code was not
   done: it would silently change what the model wrote, which the repair loop and the
-  benchmarks are meant to measure.
+  benchmarks are meant to measure. (Amended by [ADR 0031](0031-prune-blocking-conditions.md):
+  code may leave out conditions that dev tests show block the rule.)

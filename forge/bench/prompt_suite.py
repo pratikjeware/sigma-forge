@@ -474,7 +474,7 @@ def _generation_answer(result: GenerationResult, model: str) -> dict[str, object
     metadata = {
         "stage": "generation",
         "model": model,
-        "cached": all(a.cached for a in result.attempts),
+        "cached": all(a.cached for a in result.answers),
         "repairs": result.repairs,
     }
     if draft is None:

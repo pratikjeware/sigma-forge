@@ -37,3 +37,4 @@ editing it.
 | [0028](0028-condition-feedback-and-logic-checks.md) | Per-condition test feedback, logic checks and a prompt that requires only what is known | Accepted |
 | [0029](0029-event-catalogues.md) | Event catalogues: show and check the vendor's real event IDs and names | Accepted |
 | [0030](0030-match-datasets-by-behaviour.md) | `forge run` tests a rule only on data of the same behaviour | Accepted |
+| [0031](0031-prune-blocking-conditions.md) | Leave out the conditions that dev tests show block a rule | Accepted |

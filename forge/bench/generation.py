@@ -241,7 +241,7 @@ class GenerationBenchConfig:
 
 def outcome(task: GenerationTask, result: GenerationResult) -> TaskOutcome:
     """Summarise one generation result."""
-    first, last = result.attempts[0], result.attempts[-1]
+    first, last = result.attempts[0], result.answers[-1]
     return TaskOutcome(
         id=task.id,
         technique_id=result.ttp.technique_id,

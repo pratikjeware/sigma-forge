@@ -26,8 +26,8 @@ half only:
 1. **Per-condition feedback.** When a tested rule misses or falsely matches dev events,
    `DatasetScorer` also runs each field condition on its own, and the dynamic repair
    turn lists how many malicious and benign dev events each one matches. The turn says
-   that a required condition with 0 malicious matches blocks the rule. Code never edits
-   the rule: as in ADR 0024, changes stay the model's, so the benchmark measures it.
+   that a required condition with 0 malicious matches blocks the rule. Code does not
+   edit the rule here; [ADR 0031](0031-prune-blocking-conditions.md) later added that step.
 2. **Logic checks** (`forge.validate.logic`), all errors that go to static repair, so
    they also help the many rules without a labelled dataset: `logic.contradiction`,
    `logic.event-id` and `logic.report-text`

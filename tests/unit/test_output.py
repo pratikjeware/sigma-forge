@@ -143,6 +143,13 @@ def test_rule_report_and_summary() -> None:
     assert "- T1059 (execution): no field dictionary" in summary
 
 
+def test_rule_report_says_when_conditions_were_removed() -> None:
+    kept, pruned = record(), record().model_copy(update={"pruned": True})
+    paths = plan_paths(Path("/nonexistent"), kept, set())
+    assert "were removed from the model's draft" in rule_report(pruned, paths, run_record(pruned))
+    assert "were removed" not in rule_report(kept, paths, run_record(kept))
+
+
 def test_report_for_untested_and_unrunnable_rules() -> None:
     untested = record().model_copy(update={"dataset_id": None, "held_out": None, "dev": None})
     paths = plan_paths(Path("/nonexistent"), untested, set())

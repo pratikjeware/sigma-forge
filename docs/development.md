@@ -52,7 +52,7 @@ forge/                 package (see Architecture for the module map)
   fields/              field dictionary model, loader, curation helpers, reference page
   validate/            static validator chain: sigma check, fields, logic, ATT&CK tags, IOC lint
   generate/            RuleDraft schema and YAML rendering, generator with the static and
-                       dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
+                       dynamic repair loop, dynamic criteria, pruning, prompt templates (prompts/*.md)
   bench/               gold sets, snapshot fetching, metrics, extraction, generation and
                        detection benchmarks, the Sigma-Bench ablation grid, summary and
                        charts, and the promptfoo prompt suite (M6)
