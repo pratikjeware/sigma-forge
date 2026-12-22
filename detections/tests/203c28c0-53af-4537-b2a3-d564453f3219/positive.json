@@ -1,0 +1,7 @@
+{
+  "rule_id": "203c28c0-53af-4537-b2a3-d564453f3219",
+  "dataset": "t1112_atomic_red_team_safemode_windows_sysmon",
+  "expect": "match",
+  "note": "the rule matches no malicious event of t1112_atomic_red_team_safemode_windows_sysmon",
+  "events": []
+}

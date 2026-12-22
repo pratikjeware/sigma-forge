@@ -1,0 +1,20 @@
+title: Enumerated Currently Logged-In Users via Registry
+id: 3a5ed0cc-9547-43d0-924d-7e724af97023
+status: experimental
+description: Detects the enumeration of currently logged-in users on a Windows machine.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1087
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_registry:
+    TargetObject|contains: \SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList
+    Details|contains: DWORD (0x00000000)
+  condition: selection_registry
+falsepositives:
+  - Administrative tasks that require querying user accounts.
+level: medium

@@ -1,0 +1,32 @@
+title: Disable or Modify Antivirus Tools
+id: 2c517cf6-6ce3-4c0a-b686-c3070ee7c21f
+status: experimental
+description: Detects the use of Windows Command Shell to disable antivirus tools and modify their behavior.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_command_shell:
+    Image|endswith:
+      - \cmd.exe
+      - \cmd64.exe
+    CommandLine|contains:
+      - dism.exe /online /Disable-Feature /FeatureName:Windows-Defender /Remove /NoRestart
+      - taskkill /F /IM ccSvcHst.exe
+  selection_registry_modifications:
+    Image|endswith: \regedit.exe
+    CommandLine|contains:
+      - /s /f /v HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Sophos Endpoint Defense\TamperProtection\Config
+      - /s /f /v HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Sophos\SAVService\TamperProtection
+  selection_amsi_modifications:
+    Image|endswith: \powershell.exe
+    CommandLine|contains: -Command Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\PowerSettings\238C9FA8-0AAD-41ED-83F4-97BE242C8F20\5ca83367-6e45-459f-a27b-476b1d01c936\Attributes\Enabled' -Name Enabled -Value 0
+  condition: all of selection_command_shell and selection_registry_modifications and selection_amsi_modifications
+falsepositives:
+  - Legitimate system maintenance or troubleshooting activities that involve disabling or modifying antivirus tools.
+level: high

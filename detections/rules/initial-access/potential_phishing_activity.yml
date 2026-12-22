@@ -1,0 +1,39 @@
+title: Potential Phishing Activity
+id: 92fd12a7-c371-4684-b4c2-2929274fd07a
+status: experimental
+description: Detects potential phishing activity by identifying emails or attachments stored in the registry or sent over the network.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.initial-access
+  - attack.t1566
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_network_activity:
+    EventID|contains:
+      - '4656'
+      - '4657'
+      - '4660'
+      - '4661'
+      - '4662'
+      - '4663'
+      - '4664'
+      - '4665'
+      - '4666'
+      - '4667'
+      - '4668'
+      - '4669'
+      - '4670'
+      - '4671'
+      - '4672'
+      - '4673'
+      - '4674'
+      - '4675'
+      - '4676'
+      - '4677'
+  condition: selection_network_activity
+falsepositives:
+  - Legitimate email or attachment sent over the network or stored in the registry
+level: medium

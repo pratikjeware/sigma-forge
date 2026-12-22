@@ -1,0 +1,21 @@
+title: Added User Accounts to Remote Desktop Users Group
+id: 13e80dbf-1fd0-46f0-8f70-c24444168210
+status: experimental
+description: Detects the addition of user accounts to the local Remote Desktop Users group, which is a technique used by attackers to persist access.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.t1098.007
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  registry_selection:
+    TargetObject|endswith: \Remote Desktop Users
+  process_selection:
+    Image|endswith: net.exe
+  condition: registry_selection and process_selection
+falsepositives:
+  - Administrative tasks that involve adding users to the Remote Desktop Users group for legitimate purposes.
+level: high

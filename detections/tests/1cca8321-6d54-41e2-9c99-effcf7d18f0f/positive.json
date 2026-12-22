@@ -1,0 +1,7 @@
+{
+  "rule_id": "1cca8321-6d54-41e2-9c99-effcf7d18f0f",
+  "dataset": null,
+  "expect": "match",
+  "note": "no labelled dataset for this technique, so no positive events",
+  "events": []
+}

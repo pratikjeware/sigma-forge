@@ -1,0 +1,7 @@
+{
+  "rule_id": "eb9f1541-3755-43e8-b99e-695d177cfd2e",
+  "dataset": "t1068_drivers_sc_kernel",
+  "expect": "match",
+  "note": "the rule matches no malicious event of t1068_drivers_sc_kernel",
+  "events": []
+}

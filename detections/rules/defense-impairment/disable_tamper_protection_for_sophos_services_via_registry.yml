@@ -1,0 +1,25 @@
+title: Disable Tamper Protection for Sophos Services via Registry
+id: 203c28c0-53af-4537-b2a3-d564453f3219
+status: experimental
+description: Detects attempts to modify the Windows Registry to disable tamper protection for Sophos SAVEnabled, SEDEnabled, and SAVService services.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1112
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  registry_modification:
+    TargetObject|contains:
+      - HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender\
+      - HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server
+    Details|contains:
+      - SAVEnabled
+      - SEDEnabled
+      - SAVService
+  condition: registry_modification
+falsepositives:
+  - Administrative changes to system settings for legitimate purposes.
+level: medium

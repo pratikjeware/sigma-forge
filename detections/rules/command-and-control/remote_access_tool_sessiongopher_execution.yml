@@ -1,0 +1,21 @@
+title: Remote Access Tool - SessionGopher Execution
+id: 06967dc3-fb04-426f-be7f-215f2a6e8f78
+status: experimental
+description: Detection of SessionGopher, a known remote management and access software, being executed on a Windows system.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.command-and-control
+  - attack.t1219
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  process_name:
+    Image|endswith: \SessionGopher.exe
+  process_description:
+    Description|contains: SessionGopher
+  condition: all of process_name and process_description
+falsepositives:
+  - Legitimate use of SessionGopher for legitimate purposes.
+level: high

@@ -1,0 +1,26 @@
+title: Potential Privilege Escalation via CVE-2022-37969
+id: eb9f1541-3755-43e8-b99e-695d177cfd2e
+status: experimental
+description: Detects potential privilege escalation attempts exploiting CVE-2022-37969 on Windows systems.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.privilege-escalation
+  - attack.t1068
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  exploit_attempt:
+    CommandLine|contains:
+      - cve-2022-37969
+      - exploit
+      - privilege escalation
+  exploit_code_execution:
+    Image|endswith:
+      - exploit.exe
+      - payload.exe
+  condition: 1 of exploit_attempt and exploit_code_execution
+falsepositives:
+  - Legitimate administrative tasks that involve privilege escalation.
+level: high

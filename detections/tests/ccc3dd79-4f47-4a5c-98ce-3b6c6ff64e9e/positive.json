@@ -1,0 +1,7 @@
+{
+  "rule_id": "ccc3dd79-4f47-4a5c-98ce-3b6c6ff64e9e",
+  "dataset": "t1059_001_soaphound_sysmon_soaphound",
+  "expect": "match",
+  "note": "the rule matches no malicious event of t1059_001_soaphound_sysmon_soaphound",
+  "events": []
+}

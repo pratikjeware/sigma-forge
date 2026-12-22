@@ -1,0 +1,22 @@
+title: Malicious Copy and Paste Execution
+id: fed78345-2a70-4f39-bd04-90d17b791afa
+status: experimental
+description: Detects the execution of SharpShares.exe, which is indicative of T1204.004 Malicious Copy and Paste.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.t1204.004
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith: \s.exe
+    OriginalFileName|endswith: s.exe
+  selection_cli:
+    CommandLine|contains: Executes SharpShares.
+  condition: 1 of selection_*
+falsepositives:
+  - Legitimate use of s.exe for legitimate purposes.
+level: medium

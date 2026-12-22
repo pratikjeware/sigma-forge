@@ -1,0 +1,24 @@
+title: Scheduled Task Execution of DLL as SYSTEM
+id: bb86d244-66c2-4e7a-a516-410d25cf0532
+status: experimental
+description: Detects scheduled tasks run as SYSTEM that execute a DLL file daily.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  scheduled_task:
+    TargetObject|contains: \Task Scheduler\Task
+    Details|endswith: .dll
+    Security_UserID|endswith: SYSTEM
+  task_execution:
+    Details|endswith: .dll
+    Security_UserID|endswith: SYSTEM
+  condition: scheduled_task and task_execution
+falsepositives:
+  - Scheduled tasks that execute legitimate DLLs as SYSTEM for legitimate purposes.
+level: high

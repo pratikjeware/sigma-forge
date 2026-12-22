@@ -1,0 +1,25 @@
+title: Local Administrator Account Creation Detected
+id: 2c7e7272-632c-4499-b36d-92a08f1976ee
+status: experimental
+description: This rule detects the creation of local administrator accounts, which is a tactic used for persistence by the BianLian group.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: windows
+  service: security
+detection:
+  registry_creation:
+    EventID|contains: '4720'
+    TargetUserName|startswith: Administr
+    TargetSid|endswith: S-1-5-32-544
+  network_creation:
+    EventID|contains: '4720'
+    TargetUserName|startswith: Administr
+    TargetSid|endswith: S-1-5-32-544
+  condition: all of registry_creation and network_creation
+falsepositives:
+  - Administrative accounts are created for legitimate administrative purposes.
+level: high

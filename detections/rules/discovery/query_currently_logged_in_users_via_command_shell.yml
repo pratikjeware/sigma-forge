@@ -1,0 +1,20 @@
+title: Query Currently Logged-In Users via Command Shell
+id: 9a85168d-fd0b-4dc1-bfdd-10196dbc3b53
+status: experimental
+description: Detects the use of cmd.exe to query currently logged-in users, indicative of T1033 System Owner/User Discovery.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1033
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_cmd:
+    Image|endswith: \cmd.exe
+    CommandLine|contains: quser
+  condition: selection_cmd
+falsepositives:
+  - Administrators using cmd.exe to check logged-in users for legitimate purposes.
+level: medium

@@ -1,0 +1,26 @@
+title: Domain Account Enumeration via RDP
+id: c413b108-a5d2-40ba-b4c9-03fb244bf135
+status: experimental
+description: Detects enumeration of domain accounts using the domain controller.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1087.002
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_process:
+    Image|endswith:
+      - net.exe
+      - quser.exe
+  selection_registry:
+    TargetObject|contains:
+      - \Domain Admins
+      - \Domain Computers
+    TargetObject|endswith: \WinStations\RDP-Tcp
+  condition: all of selection_*
+falsepositives:
+  - Administrative tasks that require querying domain accounts for legitimate purposes.
+level: medium

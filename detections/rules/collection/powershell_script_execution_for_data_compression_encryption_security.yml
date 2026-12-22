@@ -1,0 +1,27 @@
+title: PowerShell Script Execution for Data Compression/Encryption - Security
+id: 0838f7e3-b696-432b-a068-16204447789c
+status: experimental
+description: Detects PowerShell script execution that may indicate data compression or encryption, which could be part of data collection and exfiltration activities.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.collection
+  - attack.t1560
+logsource:
+  product: windows
+  service: security
+detection:
+  selection1:
+    EventID|contains: '4688'
+    ProcessName|contains: powershell.exe
+    param1|contains:
+      - -File
+      - -Command
+  selection2:
+    param1|contains:
+      - Compress-Archive
+      - Encrypt-File
+  condition: selection1 and selection2
+falsepositives:
+  - Legitimate use of PowerShell for administrative tasks that involve file compression or encryption.
+level: medium

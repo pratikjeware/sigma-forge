@@ -1,0 +1,20 @@
+title: Attempted Access to AD Domain Database (NTDS.dit)
+id: 25fa464b-157b-40d1-9973-818989b2850d
+status: experimental
+description: Detects an attempt to access an AD domain database (NTDS.dit) which is a common technique used for credential dumping.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.credential-access
+  - attack.t1003.003
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  registry_access:
+    TargetObject|endswith: NTDS.dit
+    Details|contains: Active Directory domain database
+  condition: registry_access
+falsepositives:
+  - Legitimate access to AD domain database for administrative purposes.
+level: high

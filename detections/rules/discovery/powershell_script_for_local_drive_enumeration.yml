@@ -1,0 +1,26 @@
+title: PowerShell Script for Local Drive Enumeration
+id: 003b5fd3-4ffb-4f0b-a4e7-0e880fc71e4a
+status: experimental
+description: Detects PowerShell scripts that enumerate local drives, indicative of T1680 Local Storage Discovery.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1680
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith:
+      - \powershell.exe
+      - \pwsh.exe
+  selection_cmd:
+    CommandLine|contains:
+      - Get-PSDrive
+      - Get-Volume
+  condition: all of selection_*
+falsepositives:
+  - Administrative tasks that require drive enumeration
+  - Scripts for backup and recovery operations
+level: medium

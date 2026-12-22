@@ -1,0 +1,31 @@
+title: Modify Windows Firewall Rules to Allow Incoming RDP Traffic
+id: 329d456b-6342-40c1-94fe-539f54a10a48
+status: experimental
+description: Detects attempts to modify Windows firewall rules to allow incoming RDP traffic, which is a technique used to bypass network security measures.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.defense-impairment
+  - attack.t1686.003
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  registry_modification:
+    TargetObject|contains:
+      - \Services\SharedAccess\Parameters\FirewallPolicy\
+      - \Services\SharedAccess\Parameters\FirewallPolicy\DomainProfile\
+      - \Services\SharedAccess\Parameters\FirewallPolicy\PublicProfile\
+      - \Services\SharedAccess\Parameters\FirewallPolicy\PrivateProfile\
+    TargetObject|endswith:
+      - \RemoteDesktop
+      - \RDP-Tcp
+    Details|contains:
+      - AllowInbound
+      - AllowOutbound
+  process_execution:
+    Image|endswith: \netsh.exe
+  condition: registry_modification and process_execution
+falsepositives:
+  - Administrative changes to firewall rules for legitimate purposes.
+level: medium

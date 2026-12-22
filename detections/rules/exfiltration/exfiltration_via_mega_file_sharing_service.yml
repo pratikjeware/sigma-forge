@@ -1,0 +1,21 @@
+title: Exfiltration via Mega File-Sharing Service
+id: 279510db-3c37-466b-8d93-ac48dfa235d5
+status: experimental
+description: Detects potential exfiltration activities using the Mega file-sharing service.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.exfiltration
+  - attack.t1567.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_process:
+    ProcessName|contains: mega
+  selection_network:
+    DestAddress|contains: mega.nz
+  condition: 1 of selection_*
+falsepositives:
+  - Legitimate use of Mega for legitimate purposes.
+level: medium

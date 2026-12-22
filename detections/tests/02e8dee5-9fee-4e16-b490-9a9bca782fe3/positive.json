@@ -1,0 +1,7 @@
+{
+  "rule_id": "02e8dee5-9fee-4e16-b490-9a9bca782fe3",
+  "dataset": "t1003_001_atomic_red_team_createdump_windows_sysmon",
+  "expect": "match",
+  "note": "the rule matches no malicious event of t1003_001_atomic_red_team_createdump_windows_sysmon",
+  "events": []
+}

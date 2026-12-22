@@ -1,0 +1,21 @@
+title: Exfiltration of Data Using Rclone
+id: 02774616-b8e1-457e-98e5-89ac1ad887bd
+status: experimental
+description: Detects the use of Rclone for data exfiltration.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.exfiltration
+  - attack.t1537
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_process:
+    ProcessName|contains: rclone
+  selection_network:
+    DestAddress|contains: http://bianlivemqbawcco4cx4a672k2fip3guyxudzurfqvdszafam3ofqgqd.onion
+  condition: all of selection_*
+falsepositives:
+  - Rclone is used for legitimate file synchronization purposes.
+level: high

@@ -1,0 +1,21 @@
+title: Suspicious UPX Packing Detected
+id: ea0bc22d-b349-4a0a-8a73-b2d81c299099
+status: experimental
+description: Detection of processes using UPX for packing, which is a technique used by BianLian group actors to conceal their code.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.stealth
+  - attack.t1027.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_process:
+    Image|endswith: \upx.exe
+  selection_file_path:
+    CommandLine|contains: UPX
+  condition: 1 of selection_process and 1 of selection_file_path
+falsepositives:
+  - Legitimate use of UPX for legitimate purposes such as compression or optimization.
+level: medium

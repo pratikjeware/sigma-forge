@@ -1,0 +1,7 @@
+{
+  "rule_id": "9a85168d-fd0b-4dc1-bfdd-10196dbc3b53",
+  "dataset": "t1033_whoami_priv_whoami_priv_sysmon",
+  "expect": "match",
+  "note": "the rule matches no malicious event of t1033_whoami_priv_whoami_priv_sysmon",
+  "events": []
+}

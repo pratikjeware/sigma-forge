@@ -1,0 +1,26 @@
+title: BianLian Actor Domain Admin Account Creation
+id: d266b9c9-40c3-486f-94e7-f917c0e42afb
+status: experimental
+description: Detects the creation of new domain admin accounts by BianLian actors for lateral movement.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.stealth
+  - attack.t1078.002
+logsource:
+  product: windows
+  service: security
+detection:
+  registry_creation:
+    EventID|contains: '4624'
+    ObjectType|contains: User
+    NewValue|contains: Domain Admins
+  network_creation:
+    EventID|contains: '4624'
+    ObjectType|contains: User
+    NewValue|contains: Domain Admins
+  condition: 1 of registry_creation or 1 of network_creation
+falsepositives:
+  - Administrative actions by legitimate users
+  - System-generated events for domain admin account creation
+level: high

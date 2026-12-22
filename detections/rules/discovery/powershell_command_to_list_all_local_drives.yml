@@ -1,0 +1,26 @@
+title: PowerShell Command to List All Local Drives
+id: 9a72edeb-8e6e-4429-b1f1-321cd955e5e5
+status: experimental
+description: Detects the use of PowerShell to list all local drives, which is indicative of System Information Discovery (T1082).
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_img:
+    Image|endswith:
+      - \powershell.exe
+      - \pwsh.exe
+  selection_cli:
+    CommandLine|contains:
+      - Get-PSDrive
+      - 'ls C:'
+      - 'dir C:'
+  condition: all of selection_*
+falsepositives:
+  - Administrators may use PowerShell to list local drives for legitimate administrative purposes.
+level: medium

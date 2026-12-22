@@ -1,0 +1,31 @@
+title: Encrypted Files After Exfiltration for Double Extortion
+id: b4a5843b-2f93-41c3-93df-436977c08601
+status: experimental
+description: Detects potential double extortion activities by identifying encrypted files and associated artifacts.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.impact
+  - attack.t1486
+logsource:
+  product: windows
+  service: security
+detection:
+  selection_file_creation:
+    EventID|contains: '4663'
+    ObjectType|contains: File
+    ObjectName|contains:
+      - '*.bianlian'
+      - encryptor.exe
+      - instruction.txt
+      - desktop
+      - SQL
+      - Personal Data
+  selection_registry_changes:
+    EventID|contains: '4663'
+    ObjectType|contains: Registry Value
+    ObjectName|contains: encrypted data
+  condition: 1 of selection_*
+falsepositives:
+  - Legitimate file creation and registry changes for legitimate purposes.
+level: high
