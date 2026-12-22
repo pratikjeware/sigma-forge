@@ -1,9 +1,9 @@
-title: DSRM Account Password Reset - Persistence
+title: DSRM Administrator Password Reset by Attacker
 id: 12f9bae4-0e70-410a-afbf-07898c45b529
 status: experimental
-description: Detects the resetting of the DSRM account password on a domain controller, which is a technique used for persistence.
+description: Detects an attacker resetting the password of the Directory Services Restore Mode (DSRM) administrator account on a domain controller.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.persistence
   - attack.t1098
@@ -11,12 +11,11 @@ logsource:
   product: windows
   service: security
 detection:
-  password_change:
-    EventID: 4724
-    ObjectClass: user
-    ObjectDN: CN=Directory Services Restore Mode,CN=Users,DC=domain,DC=com
-    NewValue: password
-  condition: 1 of password_change
+  dsrm_password_change:
+    EventID|contains: '4720'
+    TargetUserName|endswith: $
+    TargetName|contains: DSRM
+  condition: dsrm_password_change
 falsepositives:
-  - Administrative password changes for DSRM account during routine maintenance or updates.
+  - Administrative changes to the DSRM account may be legitimate for legitimate purposes.
 level: high

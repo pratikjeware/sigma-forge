@@ -1,0 +1,24 @@
+title: Potential Deobfuscation/Decode of Files Using expand.exe
+id: a3ef26eb-b52e-437f-bbfd-daf28c962d35
+status: experimental
+description: Detects the use of expand.exe to extract a payload from a cabinet (.cab) archive into a writable directory, indicative of T1140 Deobfuscate/Decode Files or Information.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.stealth
+  - attack.t1140
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  process_name:
+    Image|endswith: expand.exe
+  command_line:
+    CommandLine|contains:
+      - '-F:'
+      - -F:*
+      - -F:*.*
+  condition: all of process_name and command_line
+falsepositives:
+  - Administrative tasks that involve extracting files from archives for legitimate purposes.
+level: medium

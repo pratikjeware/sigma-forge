@@ -1,9 +1,9 @@
-title: Mavinject.exe Process Injection
+title: Mavinject.exe Execution for DLL Injection
 id: 81d08cd2-6c42-4ae8-b3d9-73517d66331b
 status: experimental
-description: Detects the use of mavinject.exe to inject a malicious DLL into a running process.
+description: Detects the execution of mavinject.exe with the intent to inject a malicious DLL into a running process, indicative of T1218.013 (Stealthy Process Injection) technique.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.stealth
   - attack.t1218.013
@@ -11,11 +11,15 @@ logsource:
   product: windows
   category: process_creation
 detection:
-  selection:
-    Image|endswith: \mavinject.exe
-    CommandLine|contains: -inject
-    ParentCommandLine|contains: -target
-  condition: all of selection
+  selection_mavinject:
+    OriginalFileName|endswith:
+      - mavinject32.exe
+      - mavinject64.exe
+  selection_dll_injection:
+    CommandLine|contains:
+      - /inject
+      - /dll
+  condition: all of selection_*
 falsepositives:
-  - Legitimate use of mavinject.exe for application virtualization purposes may trigger this rule.
+  - Legitimate use of mavinject.exe for legitimate purposes such as debugging or virtualization.
 level: high

@@ -1,0 +1,21 @@
+title: AWS IAM User Console Password Update
+id: 579b1339-53d7-4beb-a6fc-81dbf03bb6ed
+status: experimental
+description: Detects an attacker changing another IAM user's console password through the UpdateLoginProfile API.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.persistence
+  - attack.t1078
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  api_call:
+    eventName|contains: UpdateLoginProfile
+  target_user:
+    requestParameters.userName|contains: '*'
+  condition: api_call and target_user
+falsepositives:
+  - Administrative changes to IAM user passwords are common and necessary for account management.
+level: high

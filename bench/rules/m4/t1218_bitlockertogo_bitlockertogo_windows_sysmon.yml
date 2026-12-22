@@ -1,0 +1,19 @@
+title: Suspicious BitLockerToGo.exe Execution
+id: 0c604f4d-21f2-4af9-924e-d0707fdc60ba
+status: experimental
+description: Detects the execution of the BitLockerToGo.exe binary, which is often used for system binary proxy execution.
+author: Sigma Forge
+date: 2026-12-22
+tags:
+  - attack.stealth
+  - attack.t1218
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_process:
+    Image|endswith: \BitLockerToGo.exe
+  condition: selection_process
+falsepositives:
+  - Legitimate use of BitLockerToGo.exe for legitimate purposes.
+level: medium

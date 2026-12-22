@@ -31,10 +31,10 @@
       "tasks": 46,
       "static_pass_rate": {
         "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
+        "static": 0.5,
+        "final": 0.5
       },
-      "field_hallucination_rate": 0.913,
+      "field_hallucination_rate": 0.9565,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
@@ -42,127 +42,49 @@
       },
       "mean_f1": {
         "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
+        "static": 0.2145,
+        "final": 0.2362
       },
-      "zero_hit_rate": 1.0,
-      "mean_gain": 0.0,
-      "mean_attempts": 3.7609,
-      "mean_tokens": 976.587,
-      "mean_generation_s": 51.6497
+      "zero_hit_rate": 0.7174,
+      "mean_gain": 0.2362,
+      "mean_attempts": 3.8043,
+      "mean_tokens": 890.3696,
+      "mean_generation_s": 55.5976
     },
     {
       "model": "qwen2.5:7b-instruct",
       "variant": "examples",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.4783,
-        "static": 0.587,
-        "final": 0.587
+        "single_shot": 0.8261,
+        "static": 0.8913,
+        "final": 0.8913
       },
-      "field_hallucination_rate": 0.1522,
+      "field_hallucination_rate": 0.0652,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
         "final": 0.0
       },
       "mean_f1": {
-        "single_shot": 0.1681,
-        "static": 0.2113,
-        "final": 0.2109
+        "single_shot": 0.237,
+        "static": 0.2588,
+        "final": 0.3705
       },
-      "zero_hit_rate": 0.7609,
-      "mean_gain": 0.0428,
-      "mean_attempts": 2.3913,
-      "mean_tokens": 585.5217,
-      "mean_generation_s": 32.0651
+      "zero_hit_rate": 0.587,
+      "mean_gain": 0.1334,
+      "mean_attempts": 2.087,
+      "mean_tokens": 500.2391,
+      "mean_generation_s": 29.6297
     },
     {
       "model": "qwen2.5:7b-instruct",
       "variant": "examples-fields",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.5,
-        "static": 0.5217,
-        "final": 0.5217
-      },
-      "field_hallucination_rate": 0.0217,
-      "median_f1": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
-      },
-      "mean_f1": {
-        "single_shot": 0.1329,
-        "static": 0.1329,
-        "final": 0.1422
-      },
-      "zero_hit_rate": 0.8478,
-      "mean_gain": 0.0093,
-      "mean_attempts": 2.4348,
-      "mean_tokens": 612.3261,
-      "mean_generation_s": 29.5575
-    },
-    {
-      "model": "llama3.1:8b",
-      "variant": "no-rag",
-      "tasks": 46,
-      "static_pass_rate": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
-      },
-      "field_hallucination_rate": 0.587,
-      "median_f1": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
-      },
-      "mean_f1": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
-      },
-      "zero_hit_rate": 1.0,
-      "mean_gain": 0.0,
-      "mean_attempts": 4.0,
-      "mean_tokens": 697.2174,
-      "mean_generation_s": 61.6638
-    },
-    {
-      "model": "llama3.1:8b",
-      "variant": "examples",
-      "tasks": 46,
-      "static_pass_rate": {
-        "single_shot": 0.4783,
-        "static": 0.5435,
-        "final": 0.5435
-      },
-      "field_hallucination_rate": 0.0435,
-      "median_f1": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
-      },
-      "mean_f1": {
-        "single_shot": 0.1065,
-        "static": 0.1065,
-        "final": 0.1717
-      },
-      "zero_hit_rate": 0.8261,
-      "mean_gain": 0.0652,
-      "mean_attempts": 2.8261,
-      "mean_tokens": 496.2826,
-      "mean_generation_s": 33.4517
-    },
-    {
-      "model": "llama3.1:8b",
-      "variant": "examples-fields",
-      "tasks": 46,
-      "static_pass_rate": {
-        "single_shot": 0.6304,
-        "static": 0.7391,
-        "final": 0.7391
+        "single_shot": 0.7391,
+        "static": 0.913,
+        "final": 0.913
       },
       "field_hallucination_rate": 0.0,
       "median_f1": {
@@ -171,24 +93,24 @@
         "final": 0.0
       },
       "mean_f1": {
-        "single_shot": 0.1508,
-        "static": 0.1508,
-        "final": 0.2343
+        "single_shot": 0.1731,
+        "static": 0.2601,
+        "final": 0.3398
       },
-      "zero_hit_rate": 0.7609,
-      "mean_gain": 0.0835,
-      "mean_attempts": 2.7391,
-      "mean_tokens": 556.8696,
-      "mean_generation_s": 41.751
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.1667,
+      "mean_attempts": 2.1739,
+      "mean_tokens": 588.1304,
+      "mean_generation_s": 35.7431
     },
     {
-      "model": "qwen2.5-coder:7b",
+      "model": "llama3.1:8b",
       "variant": "no-rag",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.0652,
-        "static": 0.2391,
-        "final": 0.2391
+        "single_shot": 0.087,
+        "static": 0.5652,
+        "final": 0.5652
       },
       "field_hallucination_rate": 0.7391,
       "median_f1": {
@@ -197,24 +119,24 @@
         "final": 0.0
       },
       "mean_f1": {
-        "single_shot": 0.0,
-        "static": 0.0489,
-        "final": 0.0489
+        "single_shot": 0.0214,
+        "static": 0.0721,
+        "final": 0.1221
       },
-      "zero_hit_rate": 0.9348,
-      "mean_gain": 0.0489,
-      "mean_attempts": 3.3913,
-      "mean_tokens": 592.4348,
-      "mean_generation_s": 46.0974
+      "zero_hit_rate": 0.8478,
+      "mean_gain": 0.1007,
+      "mean_attempts": 3.7826,
+      "mean_tokens": 632.5217,
+      "mean_generation_s": 52.932
     },
     {
-      "model": "qwen2.5-coder:7b",
+      "model": "llama3.1:8b",
       "variant": "examples",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.7609,
-        "static": 0.8261,
-        "final": 0.8261
+        "single_shot": 0.7826,
+        "static": 0.9348,
+        "final": 0.9348
       },
       "field_hallucination_rate": 0.0217,
       "median_f1": {
@@ -223,24 +145,24 @@
         "final": 0.0
       },
       "mean_f1": {
-        "single_shot": 0.2362,
-        "static": 0.2362,
-        "final": 0.2724
+        "single_shot": 0.1747,
+        "static": 0.23,
+        "final": 0.3387
       },
-      "zero_hit_rate": 0.6957,
-      "mean_gain": 0.0362,
-      "mean_attempts": 1.913,
-      "mean_tokens": 396.4348,
-      "mean_generation_s": 31.2164
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.164,
+      "mean_attempts": 2.7826,
+      "mean_tokens": 708.1739,
+      "mean_generation_s": 54.8774
     },
     {
-      "model": "qwen2.5-coder:7b",
+      "model": "llama3.1:8b",
       "variant": "examples-fields",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.6957,
-        "static": 0.7826,
-        "final": 0.7826
+        "single_shot": 0.8261,
+        "static": 0.9565,
+        "final": 0.9565
       },
       "field_hallucination_rate": 0.0,
       "median_f1": {
@@ -249,15 +171,93 @@
         "final": 0.0
       },
       "mean_f1": {
-        "single_shot": 0.1697,
-        "static": 0.2262,
-        "final": 0.3101
+        "single_shot": 0.2357,
+        "static": 0.2792,
+        "final": 0.3138
       },
       "zero_hit_rate": 0.6304,
-      "mean_gain": 0.1404,
-      "mean_attempts": 2.0217,
-      "mean_tokens": 430.2174,
-      "mean_generation_s": 31.8896
+      "mean_gain": 0.0781,
+      "mean_attempts": 2.4565,
+      "mean_tokens": 494.8913,
+      "mean_generation_s": 35.1267
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "no-rag",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.1522,
+        "static": 0.8043,
+        "final": 0.8043
+      },
+      "field_hallucination_rate": 0.8478,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.0,
+        "static": 0.265,
+        "final": 0.3432
+      },
+      "zero_hit_rate": 0.6304,
+      "mean_gain": 0.3432,
+      "mean_attempts": 2.8696,
+      "mean_tokens": 495.2826,
+      "mean_generation_s": 53.6369
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "examples",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8696,
+        "static": 1.0,
+        "final": 1.0
+      },
+      "field_hallucination_rate": 0.0217,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.2848,
+        "static": 0.3631,
+        "final": 0.3824
+      },
+      "zero_hit_rate": 0.5652,
+      "mean_gain": 0.0976,
+      "mean_attempts": 1.8696,
+      "mean_tokens": 406.9783,
+      "mean_generation_s": 27.9197
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "variant": "examples-fields",
+      "tasks": 46,
+      "static_pass_rate": {
+        "single_shot": 0.8913,
+        "static": 0.9783,
+        "final": 0.9783
+      },
+      "field_hallucination_rate": 0.0,
+      "median_f1": {
+        "single_shot": 0.0,
+        "static": 0.0,
+        "final": 0.0
+      },
+      "mean_f1": {
+        "single_shot": 0.2977,
+        "static": 0.3542,
+        "final": 0.3977
+      },
+      "zero_hit_rate": 0.5652,
+      "mean_gain": 0.1,
+      "mean_attempts": 1.7391,
+      "mean_tokens": 380.4783,
+      "mean_generation_s": 25.0127
     }
   ],
   "extraction_f1": {

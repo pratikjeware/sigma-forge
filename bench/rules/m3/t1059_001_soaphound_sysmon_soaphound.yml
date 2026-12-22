@@ -1,9 +1,9 @@
-title: Detection of SOAPHound Execution
+title: HackTool - SOAPHound Execution
 id: 67f4ff04-9f34-49e8-a100-6f254c07e2c3
 status: experimental
-description: Detects the execution of SOAPHound, a .NET tool that queries Active Directory Web Services to collect BloodHound data.
+description: Detection of SOAPHound, a .NET tool that queries Active Directory Web Services to collect BloodHound data, executed from the command line.
 author: Sigma Forge
-date: 2026-12-21
+date: 2026-12-22
 tags:
   - attack.execution
   - attack.t1059.001
@@ -12,12 +12,12 @@ logsource:
   category: process_creation
 detection:
   selection_img:
-    Image|contains: SOAPHound.exe
+    Image|endswith: \SOAPHound.exe
   selection_cli:
     CommandLine|contains:
-      - query Active Directory Web Services
+      - Active Directory Web Services
       - collect BloodHound data
-  condition: 1 of selection_*
+  condition: all of selection_*
 falsepositives:
-  - SOAPHound may be used for legitimate purposes such as network diagnostics and troubleshooting.
+  - Legitimate use of SOAPHound for legitimate purposes.
 level: medium
