@@ -208,7 +208,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    T[TTP<br/>technique · tactic · behaviour] --> L{field dictionary<br/>for the log source?}
+    T[TTP<br/>technique · tactic · behaviour] --> L{field dictionary<br/>for the log source?<br/>exact · platform · alias · only}
     L -- no --> SK[skipped]
     L -- yes --> RT[retrieve 3 SigmaHQ rules<br/>same log source, reference rule excluded]
     SI[(SigmaHQ index<br/>numpy .npz)] -.-> RT
@@ -307,7 +307,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     REP[Report URL / file] --> EX[extract TTPs]
-    EX --> D{field dictionary<br/>for the log source?}
+    EX --> D{field dictionary<br/>for the log source?<br/>exact · platform · alias · only}
     D -- no --> NE[not emitted, with reason]
     D -- yes --> DS{labelled dataset<br/>same technique and table?}
     DS -- yes --> GD[generate + static repair<br/>+ dynamic repair on dev]

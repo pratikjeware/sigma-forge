@@ -91,6 +91,7 @@ nav:
       - decisions/0025-generation-prompt-and-per-stage-models.md
       - decisions/0025-streamlit-web-ui.md
       - decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md
+      - decisions/0027-map-suggested-log-sources.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

@@ -2,7 +2,10 @@
 
 For each TTP the stages of M3 and M4 run as in the benchmarks, then M5's:
 
-1. the TTP's suggested log source must have a field dictionary, else it is not emitted;
+1. the TTP's suggested log source must map to a field dictionary
+   (:func:`~forge.fields.resolve.resolve_dictionary`: exact, the platform as product,
+   an alias such as ``process`` → ``process_creation``, or the product's only
+   dictionary; ADR 0027), else it is not emitted;
 2. the labelled dataset for the TTP is the first manifest entry whose techniques include
    the TTP's technique (exact ID) and whose table is the one the log source's rules run
    on (:func:`find_dataset`); without one the rule is generated with static repair only;
@@ -28,6 +31,7 @@ from forge.execute.loader import EventStore
 from forge.execute.split import Split
 from forge.execute.sqlite_exec import logsource_table
 from forge.fields.dictionary import FieldDictionaries, FieldDictionary
+from forge.fields.resolve import resolve_dictionary
 from forge.generate.dynamic import RuleTester
 from forge.generate.generator import AttemptKind, GenerationResult
 from forge.models import TTP
@@ -132,11 +136,12 @@ class DetectionPipeline:
 
     def run(self, ttp: TTP) -> TTPOutcome:
         """Generate, score, convert and sample tests for one TTP."""
-        dictionary = self._dictionaries.for_logsource(ttp.suggested_logsource.model_dump())
-        if dictionary is None:
+        resolved = resolve_dictionary(ttp, self._dictionaries)
+        if resolved is None:
             shown = ttp.suggested_logsource.model_dump(exclude_none=True)
             reason = f"no field dictionary for log source {shown}"
             return TTPOutcome(ttp, None, None, NotEmitted(**_ids(ttp), reason=reason))
+        dictionary = resolved.dictionary
         table = logsource_table(dictionary.logsource.as_sigma())
         dataset = find_dataset(self._manifest, self._store.loaded(), ttp.technique_id, table)
         dev = None
@@ -160,6 +165,7 @@ class DetectionPipeline:
             rule_yaml=rule,
             ttp=ttp,
             logsource=dictionary.logsource.label,
+            logsource_note=resolved.note,
             dataset_id=dataset,
             dev=final.test.score if final.test is not None else None,
             held_out=held_out,

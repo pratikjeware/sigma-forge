@@ -95,7 +95,7 @@ def run(
     """Report in, tested detections out: extract, generate, score, convert, emit, PR.
 
     Extracts the report's TTPs with FORGE_EXTRACT_MODEL, generates with --model (default
-    FORGE_MODEL) one rule per TTP whose log source has a field dictionary (with dynamic
+    FORGE_MODEL) one rule per TTP whose log source maps to a field dictionary (with dynamic
     repair on the dev split when a labelled dataset exists for the technique), scores it
     on the held-out split, converts it, and writes
     rules/<tactic>/<title>.yml, tests/<id>/positive.json and negative.json,

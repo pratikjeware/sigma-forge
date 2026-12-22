@@ -26,6 +26,8 @@ class RuleRecord(BaseModel):
         rule_yaml: The rule as validated.
         ttp: The TTP it detects, with the report's evidence.
         logsource: Log source label, e.g. ``windows/process_creation``.
+        logsource_note: How the model's suggested log source was mapped, when it was not
+            an exact match (ADR 0027).
         dataset_id: The labelled dataset it was tested on, if there is one.
         dev: Its score on the dataset's dev split (what repair saw).
         held_out: Its score on the held-out split (never seen by repair).
@@ -46,6 +48,7 @@ class RuleRecord(BaseModel):
     rule_yaml: str
     ttp: TTP
     logsource: str
+    logsource_note: str | None = None
     dataset_id: str | None
     dev: Score | None
     held_out: Score | None

@@ -33,3 +33,4 @@ editing it.
 | [0025](0025-generation-prompt-and-per-stage-models.md) | Fix the generation prompt's condition and `all` guidance; default models per stage | Accepted |
 | [0025](0025-streamlit-web-ui.md) | A local Streamlit UI over the `forge run` flow, bound to loopback | Accepted |
 | [0026](0026-pip-audit-ignore-for-unfixed-pillow-advisory.md) | Ignore one unfixed Pillow advisory in pip-audit until a fix ships | Accepted |
+| [0027](0027-map-suggested-log-sources.md) | Map loosely suggested log sources to field dictionaries | Accepted |
