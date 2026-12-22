@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- pySigma findings are sorted within each validator. `dangling_detection` built its
+  issues from a set, so their order (and the repair prompt and its cache key) changed
+  with each process's hash seed, and `forge bench --cached` could miss.
+
 ### Changed
 
 - The generation prompts say that `all` goes only with `contains` and two or more values,
