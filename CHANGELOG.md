@@ -14,6 +14,13 @@ All notable changes to this project are documented here. The format follows
   at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
   replaced; the M3, M4 and M6 reports keep both runs.
 
+### Security
+
+- CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
+  exists yet, and Sigma Forge never reaches that code. The ignore is to be removed once
+  Pillow ships a fix ([ADR 0026](docs/decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md),
+  issue #30).
+
 ### Fixed
 
 - pySigma findings are sorted within each validator. `dangling_detection` built its
