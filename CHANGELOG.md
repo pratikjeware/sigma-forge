@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Demo GIF of the web UI (`docs/assets/demo.gif`, embedded in the README), recorded from
+  a real `forge ui` run of the archived CISA AA23-136A advisory (M7).
 - Second benchmark run (2026-12-22) after ADR 0025: M3 static pass rate 0.978 with
   qwen2.5-coder:7b (bar 0.85, met; was 0.522), M4 mean held-out F1 0.298 → 0.398 after
   repair (+0.100, met), all nine Sigma-Bench cells re-run, and the prompt-suite baseline

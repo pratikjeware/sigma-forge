@@ -43,6 +43,11 @@ the steps live, inspect each rule with a diff of every repair iteration, its sco
 conversions and test events, then download the files or open the pull request; a
 second page browses every recorded run.
 
+![forge ui: a CISA advisory run end to end, then a rule's iterations and conversions](docs/assets/demo.gif)
+
+Recorded from a real run on 2026-12-22 with llama3.1:8b (extraction) and qwen2.5-coder:7b
+(generation) on an Apple M5 with 16 GB, sped up.
+
 | Result (local models on an Apple M5, 16 GB) | Value |
 |---|---|
 | TTP extraction, technique-level F1 on 10 held-out CISA advisories (llama3.1:8b) | **0.632** (P 0.658, R 0.609) |
