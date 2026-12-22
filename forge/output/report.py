@@ -68,7 +68,7 @@ def _score_row(split: str, s: Score | None) -> str:
 def _scores(record: RuleRecord) -> list[str]:
     if record.dataset_id is None:
         return [
-            "Not tested: no labelled dataset for "
+            "Not tested: no labelled dataset records this behaviour of "
             f"{record.ttp.technique_id} in this log source. Review the logic by hand."
         ]
     return [

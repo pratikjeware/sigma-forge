@@ -16,6 +16,7 @@ Example:
     (True, False)
 """
 
+import re
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Final, Literal
@@ -47,6 +48,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1003.001]
+    behaviour_terms: [createdump]
     license: Apache-2.0
     malicious_filter:
       any_of:
@@ -162,6 +164,8 @@ class DatasetEntry(_Strict):
         format: How the loader parses the file.
         logsource: Sigma log source, which selects the SQLite table.
         technique_ids: ATT&CK techniques the attack events exercise.
+        behaviour_terms: Words by which a report names what was run (program, API call,
+            technique nickname). One of them in a TTP means it is about this activity.
         license: SPDX identifier of the data licence.
         malicious_filter: Labels the attack events; all others are benign.
         reference_rule: A SigmaHQ rule (path under ``rules/`` at the pinned SigmaHQ
@@ -179,6 +183,10 @@ class DatasetEntry(_Strict):
     technique_ids: Annotated[
         list[Annotated[str, Field(pattern=_TECHNIQUE)]], Field(min_length=1, max_length=20)
     ]
+    behaviour_terms: Annotated[
+        list[Annotated[str, Field(min_length=3, max_length=80)]],
+        Field(min_length=1, max_length=20),
+    ]
     license: Literal["Apache-2.0"]
     malicious_filter: MaliciousFilter
     reference_rule: Annotated[str, Field(pattern=r"^[a-z0-9_/-]+\.yml$")] | None = None
@@ -190,6 +198,21 @@ class DatasetEntry(_Strict):
             msg = "must not contain '.' or '..' segments"
             raise ValueError(msg)
         return path
+
+    def describes(self, text: str) -> bool:
+        """Whether ``text`` names this dataset's activity (a whole-word, any-case match).
+
+        Example:
+            >>> entry = parse_manifest(EXAMPLE_MANIFEST).datasets[0]
+            >>> entry.describes("Dumped LSASS with CreateDump.exe")
+            True
+            >>> entry.describes("Harvested credentials from LSASS memory")
+            False
+        """
+        return any(
+            re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text, re.IGNORECASE)
+            for term in self.behaviour_terms
+        )
 
     @property
     def file_name(self) -> str:

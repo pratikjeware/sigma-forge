@@ -2,8 +2,10 @@ import datetime
 import uuid
 from pathlib import Path
 
+from forge.bench.generation import load_tasks
 from forge.convert.targets import ConversionStatus, RuleConverter, Target
-from forge.datasets.manifest import Manifest
+from forge.datasets.manifest import Manifest, load_manifest
+from forge.execute.sqlite_exec import logsource_table
 from forge.generate.draft import RuleMetadata
 from forge.generate.generator import GeneratorConfig, RuleGenerator
 from forge.llm.client import LLMSchemaError
@@ -15,6 +17,7 @@ from tests.factories import entry, manifest_yaml
 from tests.generation_factories import ScriptedChat, draft, ttp
 from tests.rule_factories import dictionaries, validator
 
+REPO = Path(__file__).resolve().parents[2]
 STAMP = RuleMetadata(id=uuid.UUID(int=9, version=4), date=datetime.date(2026, 1, 2), author="T")
 NARROW = draft(
     selections=[
@@ -43,10 +46,43 @@ def pipeline(tmp_path: Path, chat: ScriptedChat, *ids: str) -> DetectionPipeline
 def test_find_dataset_matches_technique_and_table() -> None:
     catalogue = manifest("a", "b")
     loaded = {"a": "windows_security", "b": "windows_sysmon"}
-    assert find_dataset(catalogue, loaded, "T1033", "windows_sysmon") == "b"
-    assert find_dataset(catalogue, loaded, "T1033", None) is None
-    assert find_dataset(catalogue, loaded, "T1059", "windows_sysmon") is None
-    assert find_dataset(catalogue, {}, "T1033", "windows_sysmon") is None
+    assert find_dataset(catalogue, loaded, ttp("T1033"), "windows_sysmon") == "b"
+    assert find_dataset(catalogue, loaded, ttp(), None) is None
+    assert find_dataset(catalogue, loaded, ttp("T1059"), "windows_sysmon") is None
+    assert find_dataset(catalogue, {}, ttp("T1033"), "windows_sysmon") is None
+
+
+def test_rule_for_another_behaviour_of_the_technique_is_not_tested(tmp_path: Path) -> None:
+    other = ttp().model_copy(
+        update={
+            "description": "Queried the logged-in users.",
+            "evidence_quote": "query currently logged-in users",
+            "observables": [],
+        }
+    )
+    chat = ScriptedChat([NARROW])  # would be repaired if it were tested on whoami /priv
+    record = pipeline(tmp_path, chat, "whoami").run(other).record
+    assert record is not None
+    assert record.dataset_id is None
+    assert record.held_out is None
+    assert record.dynamic_repairs == 0
+
+
+def test_committed_datasets_are_found_from_their_own_behaviour() -> None:
+    catalogue = load_manifest(REPO / "datasets" / "manifest.yaml")
+    loaded = {d.id: d.logsource.table for d in catalogue.datasets}
+    found = {}
+    for task in load_tasks(REPO / "bench" / "generation" / "tasks.yaml").tasks:
+        behaviour = ttp(task.technique_id).model_copy(
+            update={
+                "description": task.description,
+                "evidence_quote": task.description,
+                "observables": list(task.observables),
+            }
+        )
+        table = logsource_table(task.logsource.as_sigma())
+        found[task.id] = find_dataset(catalogue, loaded, behaviour, table)
+    assert found == {task_id: task_id for task_id in found}
 
 
 def test_repairs_on_dev_scores_held_out_and_converts(tmp_path: Path) -> None:

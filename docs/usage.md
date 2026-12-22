@@ -574,7 +574,7 @@ The whole pipeline for one report (M5): extract the TTPs (as `forge extract`), g
 one rule per TTP whose suggested log source maps to a field dictionary (as `forge generate`;
 exactly, with the platform as product, through an alias such as `process` →
 `process_creation`, or as the product's only dictionary, [ADR 0027](decisions/0027-map-suggested-log-sources.md)), and,
-when a labelled dataset exists for the TTP's technique in that log source's table,
+when a labelled dataset in that log source's table records the behaviour the TTP names,
 repair it on the dev split and score it on the held-out split (as
 `forge bench detection`). Each valid rule is then converted (as `forge convert`) and
 written with its test events and report

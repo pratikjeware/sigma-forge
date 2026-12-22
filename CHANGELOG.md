@@ -33,6 +33,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `forge run` tests and repairs a rule only on a dataset of the behaviour its TTP
+  names, not on any dataset of the same technique ID. The five held-out scores of 0.000 in
+  the first live run came from datasets of other behaviours. Seven datasets with revoked
+  technique IDs can now be picked
+  ([ADR 0030](docs/decisions/0030-match-datasets-by-behaviour.md)).
 - `forge run` and `forge generate` map a TTP's loosely suggested log source to a field
   dictionary: a missing product comes from the TTP's platform, and a reviewed alias
   table maps names such as `process`, `registry` and `security`. The per-rule report

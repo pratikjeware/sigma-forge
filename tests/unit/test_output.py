@@ -147,7 +147,7 @@ def test_report_for_untested_and_unrunnable_rules() -> None:
     untested = record().model_copy(update={"dataset_id": None, "held_out": None, "dev": None})
     paths = plan_paths(Path("/nonexistent"), untested, set())
     text = rule_report(untested, paths, run_record(untested))
-    assert "Not tested: no labelled dataset for T1033" in text
+    assert "Not tested: no labelled dataset records this behaviour of T1033" in text
     summary = run_summary(run_record(untested), {untested.rule_id: paths})
     assert "| none | n/a | n/a | n/a | n/a |" in summary
     broken = record().model_copy(update={"held_out": None})

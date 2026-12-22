@@ -102,6 +102,7 @@ def entry(
                 "service": overrides.get("service", "sysmon"),
             },
             "technique_ids": ["T1033"],
+            "behaviour_terms": ["whoami /priv"],
             "license": "Apache-2.0",
             "malicious_filter": {"any_of": any_of or default},
             "reference_rule": overrides.get("reference_rule"),

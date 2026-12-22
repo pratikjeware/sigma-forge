@@ -36,3 +36,4 @@ editing it.
 | [0027](0027-map-suggested-log-sources.md) | Map loosely suggested log sources to field dictionaries | Accepted |
 | [0028](0028-condition-feedback-and-logic-checks.md) | Per-condition test feedback, logic checks and a prompt that requires only what is known | Accepted |
 | [0029](0029-event-catalogues.md) | Event catalogues: show and check the vendor's real event IDs and names | Accepted |
+| [0030](0030-match-datasets-by-behaviour.md) | `forge run` tests a rule only on data of the same behaviour | Accepted |

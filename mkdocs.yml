@@ -94,6 +94,7 @@ nav:
       - decisions/0027-map-suggested-log-sources.md
       - decisions/0028-condition-feedback-and-logic-checks.md
       - decisions/0029-event-catalogues.md
+      - decisions/0030-match-datasets-by-behaviour.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

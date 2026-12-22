@@ -3,8 +3,10 @@
 # Each file is fetched at the pinned source commit and checked against its SHA-256 (taken from the
 # upstream Git LFS pointer). malicious_filter marks the events that carry out the technique; every
 # other event in the file is benign background. Labels were written by inspecting each file; see
-# docs/evaluation.md for the method. reference_rule is a SigmaHQ rule (relative to rules/ at the
-# commit pinned in scripts/toolchain_smoke.sh) that `forge datasets verify` scores against the labels.
+# docs/evaluation.md for the method. behaviour_terms are the words by which a report names what
+# was run here: `forge run` tests a rule on a file only if its TTP names one (ADR 0030).
+# reference_rule is a SigmaHQ rule (relative to rules/ at the commit pinned in
+# scripts/toolchain_smoke.sh) that `forge datasets verify` scores against the labels.
 ---
 version: 1
 sources:
@@ -23,6 +25,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1003.001]
+    behaviour_terms: ['createdump']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_createdump_lolbin_execution.yml
     malicious_filter:
@@ -41,6 +44,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1033]
+    behaviour_terms: ['whoami /priv']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
     malicious_filter:
@@ -60,6 +64,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1046]
+    behaviour_terms: ['Advanced Port Scanner', 'advanced_port_scanner']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_pua_advanced_port_scanner.yml
     malicious_filter:
@@ -82,6 +87,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1055.001]
+    behaviour_terms: ['rasautou']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_lolbin_rasautou_dll_execution.yml
     malicious_filter:
@@ -101,6 +107,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1059.001]
+    behaviour_terms: ['SOAPHound']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_hktl_soaphound_execution.yml
     malicious_filter:
@@ -120,6 +127,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1059.007]
+    behaviour_terms: ['node.exe', 'Node.js']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_security_susp_node_js_execution.yml
     malicious_filter:
@@ -139,6 +147,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1068]
+    behaviour_terms: ['type= kernel', 'kernel service', 'vulnerable driver', 'BYOVD']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_sc_new_kernel_driver.yml
     malicious_filter:
@@ -158,6 +167,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1069.002]
+    behaviour_terms: ['ldifde']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_ldifde_export.yml
     malicious_filter:
@@ -176,7 +186,8 @@ datasets:
     size_bytes: 29947
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1070.001]
+    technique_ids: [T1070.001, T1685.005]
+    behaviour_terms: ['wevtutil']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_susp_eventlog_clear.yml
     malicious_filter:
@@ -196,6 +207,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1071]
+    behaviour_terms: ['finger.exe', 'finger protocol']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_finger_execution.yml
     malicious_filter:
@@ -215,6 +227,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1090.003]
+    behaviour_terms: ['tor.exe', 'Tor client', 'Tor Browser']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_browsers_tor_execution.yml
     malicious_filter:
@@ -233,6 +246,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1112]
+    behaviour_terms: ['SafeBoot']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_reg_add_safeboot.yml
     malicious_filter:
@@ -253,6 +267,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1140]
+    behaviour_terms: ['expand.exe']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_expand_cabinet_files.yml
     malicious_filter:
@@ -272,6 +287,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1185]
+    behaviour_terms: ['headless']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_browsers_chromium_mockbin_abuse.yml
     malicious_filter:
@@ -291,6 +307,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1218.013]
+    behaviour_terms: ['mavinject']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_lolbin_mavinject_process_injection.yml
     malicious_filter:
@@ -310,6 +327,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1218]
+    behaviour_terms: ['BitLockerToGo']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_bitlockertogo_execution.yml
     malicious_filter:
@@ -328,6 +346,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1218]
+    behaviour_terms: ['aspnet_compiler']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_aspnet_compiler_exectuion.yml
     malicious_filter:
@@ -346,6 +365,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1490]
+    behaviour_terms: ['bcdedit', 'vssadmin', 'wbadmin', 'shadow copies', 'shadowcopy']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml
     malicious_filter:
@@ -381,6 +401,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1505.001]
+    behaviour_terms: ['sqlservr', 'xp_cmdshell', 'SQL stored procedures']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_mssql_susp_child_process.yml
     malicious_filter:
@@ -399,6 +420,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1546.003]
+    behaviour_terms: ['mofcomp']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_mofcomp_execution.yml
     malicious_filter:
@@ -418,6 +440,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1553.003]
+    behaviour_terms: ['Subject Interface Package', 'CryptSIP']
     license: Apache-2.0
     reference_rule: windows/registry/registry_set/registry_set_sip_persistence.yml
     malicious_filter:
@@ -439,6 +462,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1556]
+    behaviour_terms: ['LsaCfgFlags', 'RunAsPPL', 'Credential Guard', 'LSA protection']
     license: Apache-2.0
     reference_rule: windows/registry/registry_set/registry_set_credential_guard_disabled.yml
     malicious_filter:
@@ -458,6 +482,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1558.003]
+    behaviour_terms: ['setspn']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_setspn_spn_enumeration.yml
     malicious_filter:
@@ -476,7 +501,8 @@ datasets:
     size_bytes: 19322
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1562.001]
+    technique_ids: [T1562.001, T1685]
+    behaviour_terms: ['HVCI', 'HypervisorEnforcedCodeIntegrity']
     license: Apache-2.0
     reference_rule: windows/registry/registry_set/registry_set_deviceguard_hypervisorenforcedcodeintegrity_disabled.yml
     malicious_filter:
@@ -498,7 +524,8 @@ datasets:
     size_bytes: 996035
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1562.001]
+    technique_ids: [T1562.001, T1685]
+    behaviour_terms: ['dism']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_dism_remove.yml
     malicious_filter:
@@ -517,7 +544,8 @@ datasets:
     size_bytes: 5439
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1562.001]
+    technique_ids: [T1562.001, T1685]
+    behaviour_terms: ['MpCmdRun']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_mpcmdrun_remove_windows_defender_definition.yml
     malicious_filter:
@@ -536,7 +564,8 @@ datasets:
     size_bytes: 4685
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1562.001]
+    technique_ids: [T1562.001, T1685]
+    behaviour_terms: ['fltmc']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_fltmc_unload_driver_sysmon.yml
     malicious_filter:
@@ -555,7 +584,8 @@ datasets:
     size_bytes: 33756
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
-    technique_ids: [T1562.002]
+    technique_ids: [T1562.002, T1685.001]
+    behaviour_terms: ['auditpol']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_auditpol_susp_execution.yml
     malicious_filter:
@@ -574,6 +604,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1563.002]
+    behaviour_terms: ['tscon']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_tscon_rdp_redirect.yml
     malicious_filter:
@@ -593,6 +624,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1566.002]
+    behaviour_terms: ['Microsoft Office', 'Microsoft Word', 'winword']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_office_susp_child_processes.yml
     malicious_filter:
@@ -611,6 +643,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: sysmon}
     technique_ids: [T1572]
+    behaviour_terms: ['ngrok']
     license: Apache-2.0
     reference_rule: windows/process_creation/proc_creation_win_pua_ngrok.yml
     malicious_filter:
@@ -630,6 +663,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1003.006]
+    behaviour_terms: ['DCSync']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_ad_replication_machine_account.yml
     malicious_filter:
@@ -653,6 +687,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1071.004]
+    behaviour_terms: ['DNS record object', 'dnsNode', 'DNS node object']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_kerberos_coercion_via_dns_object.yml
     malicious_filter:
@@ -674,6 +709,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1098]
+    behaviour_terms: ['DSRM', 'Directory Services Restore Mode']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_susp_dsrm_password_change.yml
     malicious_filter:
@@ -694,6 +730,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1187]
+    behaviour_terms: ['PetitPotam']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_petitpotam_susp_tgt_request.yml
     malicious_filter:
@@ -712,6 +749,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1558.003]
+    behaviour_terms: ['Kerberoasted', 'Kerberoasting', 'RC4 encryption']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_susp_rc4_kerberos.yml
     malicious_filter:
@@ -729,7 +767,8 @@ datasets:
     size_bytes: 1036
     format: xml_wineventlog
     logsource: {product: windows, service: security}
-    technique_ids: [T1562.001]
+    technique_ids: [T1562.001, T1685]
+    behaviour_terms: ['audit policy']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_disable_event_auditing_critical.yml
     malicious_filter:
@@ -747,6 +786,7 @@ datasets:
     format: xml_wineventlog
     logsource: {product: windows, service: security}
     technique_ids: [T1685]
+    behaviour_terms: ['EDRSilencer']
     license: Apache-2.0
     reference_rule: windows/builtin/security/win_security_hktl_edr_silencer.yml
     malicious_filter:
@@ -764,6 +804,7 @@ datasets:
     format: json_lines
     logsource: {product: aws, service: cloudtrail}
     technique_ids: [T1078]
+    behaviour_terms: ['CreateAccessKey']
     license: Apache-2.0
     reference_rule: cloud/aws/cloudtrail/aws_iam_backdoor_users_keys.yml
     malicious_filter:
@@ -781,6 +822,7 @@ datasets:
     format: json_lines
     logsource: {product: aws, service: cloudtrail}
     technique_ids: [T1078]
+    behaviour_terms: ['UpdateLoginProfile']
     license: Apache-2.0
     reference_rule: cloud/aws/cloudtrail/aws_update_login_profile.yml
     malicious_filter:
@@ -798,6 +840,7 @@ datasets:
     format: json_lines
     logsource: {product: aws, service: cloudtrail}
     technique_ids: [T1110.002]
+    behaviour_terms: ['ModifyDBInstance']
     license: Apache-2.0
     reference_rule: cloud/aws/cloudtrail/aws_rds_change_master_password.yml
     malicious_filter:
@@ -815,6 +858,7 @@ datasets:
     format: json_lines
     logsource: {product: aws, service: cloudtrail}
     technique_ids: [T1537]
+    behaviour_terms: ['ModifySnapshotAttribute', 'snapshot permissions', 'EBS snapshot']
     license: Apache-2.0
     reference_rule: cloud/aws/cloudtrail/aws_snapshot_backup_exfiltration.yml
     malicious_filter:
@@ -832,6 +876,7 @@ datasets:
     format: json_lines
     logsource: {product: okta, service: okta}
     technique_ids: [T1078.004]
+    behaviour_terms: ['ThreatInsight']
     license: Apache-2.0
     reference_rule: identity/okta/okta_security_threat_detected.yml
     malicious_filter:
@@ -849,6 +894,7 @@ datasets:
     format: json_lines
     logsource: {product: okta, service: okta}
     technique_ids: [T1098.001]
+    behaviour_terms: ['Okta API token', 'API token']
     license: Apache-2.0
     reference_rule: identity/okta/okta_api_token_created.yml
     malicious_filter:
@@ -866,6 +912,7 @@ datasets:
     format: json_lines
     logsource: {product: okta, service: okta}
     technique_ids: [T1556.006]
+    behaviour_terms: ['MFA factor', 'MFA factors', 'MFA method']
     license: Apache-2.0
     reference_rule: identity/okta/okta_mfa_reset_or_deactivated.yml
     malicious_filter:
@@ -882,6 +929,7 @@ datasets:
     format: json_lines
     logsource: {product: okta, service: okta}
     technique_ids: [T1556]
+    behaviour_terms: ['identity provider']
     license: Apache-2.0
     reference_rule: identity/okta/okta_identity_provider_created.yml
     malicious_filter:

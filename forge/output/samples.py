@@ -59,7 +59,7 @@ def sample_tests(
         store: The event store.
         rule_yaml: The emitted rule.
         table: The table of the rule's log source, or ``None`` if it has none.
-        dataset_id: The labelled dataset of the rule's technique, if there is one.
+        dataset_id: The labelled dataset of the rule's behaviour, if there is one.
 
     Returns:
         The events, with a note when one of the lists could not be filled.
@@ -90,7 +90,7 @@ def _note(
 ) -> str | None:
     notes = []
     if dataset_id is None:
-        notes.append("no labelled dataset for this technique, so no positive events")
+        notes.append("no labelled dataset of this behaviour, so no positive events")
     elif not positive:
         notes.append(f"the rule matches no malicious event of {dataset_id}")
     if not negative:
