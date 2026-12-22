@@ -46,7 +46,9 @@ second page browses every recorded run.
 ![forge ui: a CISA advisory run end to end, then a rule's iterations and conversions](docs/assets/demo.gif)
 
 Recorded from a real run on 2026-12-22 with llama3.1:8b (extraction) and qwen2.5-coder:7b
-(generation) on an Apple M5 with 16 GB, sped up.
+(generation) on an Apple M5 with 16 GB, sped up. The held-out F1 of 0.000 it shows for some
+rules does not measure them: the run tested them on data of other behaviours, which
+`forge run` no longer does ([ADR 0030](docs/decisions/0030-match-datasets-by-behaviour.md)).
 
 | Result (local models on an Apple M5, 16 GB) | Value |
 |---|---|
