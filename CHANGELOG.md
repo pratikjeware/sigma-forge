@@ -29,6 +29,9 @@ All notable changes to this project are documented here. The format follows
   shows the mapping. The first live run (AA23-136A, llama3.1:8b) wrote no rule because
   none of its 61 TTPs matched exactly
   ([ADR 0027](docs/decisions/0027-map-suggested-log-sources.md)).
+- The KQL sidecar reports a rule that pySigma-backend-kusto rejects with `ValueError`
+  or `NotImplementedError` (for example an EventID wildcard such as `*4660*`) as a
+  failed KQL conversion. Before, the sidecar crashed and `forge run` stopped.
 - pySigma findings are sorted within each validator. `dangling_detection` built its
   issues from a set, so their order (and the repair prompt and its cache key) changed
   with each process's hash seed, and `forge bench --cached` could miss.

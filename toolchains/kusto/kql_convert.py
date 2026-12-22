@@ -8,7 +8,8 @@ subprocess with a fixed argument list:
 
 The rule's YAML is read from stdin (at most 1 MiB). The answer is one JSON object on
 stdout: ``{"queries": [...]}`` on success (exit 0) or ``{"error": "..."}`` when pySigma
-rejects the rule or the pipeline cannot map it (exit 1). Any other failure is a crash
+rejects the rule or the pipeline cannot map it (exit 1), including the ``ValueError`` and
+``NotImplementedError`` the Kusto backend raises for some rules. Any other failure is a crash
 with a traceback on stderr (exit 2 or higher), which Sigma Forge reports as such.
 
 Versions checked: pySigma 1.5.1, pySigma-backend-kusto 1.0.1 (toolchains/kusto/uv.lock).
@@ -40,6 +41,8 @@ def convert(rule_yaml: str, pipeline: str) -> list[str]:
 
     Raises:
         SigmaError: If the rule is invalid or the pipeline cannot map it.
+        ValueError: If the event-ID table mapping meets a non-integer EventID.
+        NotImplementedError: If the backend does not support a rule feature.
     """
     backend = KustoBackend(PIPELINES[pipeline]())
     return [str(query) for query in backend.convert(SigmaCollection.from_yaml(rule_yaml))]
@@ -59,8 +62,12 @@ def main(argv: list[str]) -> int:
         return _answer({"error": f"rule is larger than {MAX_RULE_BYTES} bytes"}, 1)
     try:
         queries = convert(rule_yaml, argv[0])
-    except SigmaError as exc:
-        return _answer({"error": str(exc)}, 1)
+    except (SigmaError, NotImplementedError, ValueError) as exc:
+        # pySigma-backend-kusto 1.0.1 also rejects rules with plain exceptions: its
+        # event-ID table mapping calls int() on the EventID value, so a wildcard such as
+        # "*4660*" raises ValueError, and unsupported features raise NotImplementedError.
+        # Each one means this rule has no KQL, not that the toolchain is broken.
+        return _answer({"error": f"{type(exc).__name__}: {exc}"}, 1)
     return _answer({"queries": queries}, 0)
 
 
