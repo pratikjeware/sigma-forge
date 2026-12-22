@@ -24,9 +24,9 @@ Sigma Forge:
 ## Decision
 
 The main `pip-audit` step in CI and the command in `docs/development.md` pass
-(the KQL sidecar's lockfile has no Pillow and keeps no ignore)
 `--ignore-vuln CVE-2026-137940` for this one advisory ID. The CI line carries a comment
-that links issue #30. The gate stays strict for every other advisory and package.
+that links issue #30. The KQL sidecar's lockfile has no Pillow, so its step gets no
+ignore. The gate stays strict for every other advisory and package.
 
 ## Consequences
 
