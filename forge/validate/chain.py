@@ -1,6 +1,6 @@
-"""The validator chain: ``sigma check``, field dictionary, ATT&CK tags, IOC-only lint.
+"""The validator chain: ``sigma check``, fields, logic, ATT&CK tags, IOC-only lint.
 
-A rule passes when no validator reports an error. The field, tag and IOC checks need a
+A rule passes when no validator reports an error. The checks after ``sigma check`` need a
 parsed rule, so a rule ``sigma check`` cannot parse gets only the parse findings (the
 model fixes those first).
 """
@@ -13,6 +13,7 @@ from forge.validate.attack_tags import ExpectedAttack, check_tags
 from forge.validate.fields import check_fields
 from forge.validate.findings import Finding
 from forge.validate.ioc import check_ioc_only
+from forge.validate.logic import ReportText, check_logic
 from forge.validate.schema import SigmaChecker
 
 
@@ -64,13 +65,19 @@ class RuleValidator:
         """The field dictionaries the chain checks against."""
         return self._dictionaries
 
-    def validate(self, rule_yaml: str, expected: ExpectedAttack | None = None) -> ValidationReport:
+    def validate(
+        self,
+        rule_yaml: str,
+        expected: ExpectedAttack | None = None,
+        report: ReportText | None = None,
+    ) -> ValidationReport:
         """Validate one rule.
 
         Args:
             rule_yaml: The rule as YAML.
             expected: The TTP the rule was generated for; its technique and tactic tags
                 are then required.
+            report: The TTP's text; command lines must not be searched for its prose.
 
         Returns:
             The findings of every validator.
@@ -79,9 +86,12 @@ class RuleValidator:
         if checked.rule is None:
             return ValidationReport(checked.findings)
         rule = checked.rule
+        # An invalid condition has no logic to check; the model fixes the condition first.
+        bad_condition = any(f.code == "sigma.condition" for f in checked.findings)
         findings = [
             *checked.findings,
             *check_fields(rule, self._dictionaries),
+            *([] if bad_condition else check_logic(rule, report)),
             *check_tags((str(t) for t in rule.tags), self._catalog, expected),
             *check_ioc_only(rule),
         ]

@@ -197,3 +197,19 @@ def test_samples_are_capped(tmp_path: Path) -> None:
     assert test.score.fn == 10
     assert test.score.zero_hit
     assert len(test.fn_samples) == MAX_SAMPLES
+
+
+def test_condition_hits_only_for_imperfect_rules_and_mapping_selections(store: EventStore) -> None:
+    scorer = DatasetScorer(
+        store, "whoami", split_table(store, "windows_sysmon"), Split.DEV, lambda _: True
+    )
+    assert scorer.test(rule_yaml()).conditions == ()
+    detection = (
+        "    a:\n        Image|endswith: '\\whoami.exe'\n        CommandLine|contains: zzz\n"
+        "    b:\n        - Image: x\n        - Image: y\n    condition: a or b\n"
+    )
+    hits = scorer.test(rule_yaml(detection=detection)).conditions
+    assert [(h.selection, h.condition, h.tp, h.fp) for h in hits] == [
+        ("a", 'Image|endswith: "\\\\whoami.exe"', 2, 0),
+        ("a", 'CommandLine|contains: "zzz"', 0, 0),
+    ]

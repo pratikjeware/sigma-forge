@@ -50,7 +50,7 @@ forge/                 package (see Architecture for the module map)
                        example corpus and retriever
   extract/             two-step TTP extractor and its prompt templates (prompts/*.md)
   fields/              field dictionary model, loader, curation helpers, reference page
-  validate/            static validator chain: sigma check, fields, ATT&CK tags, IOC lint
+  validate/            static validator chain: sigma check, fields, logic, ATT&CK tags, IOC lint
   generate/            RuleDraft schema and YAML rendering, generator with the static and
                        dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
   bench/               gold sets, snapshot fetching, metrics, extraction, generation and

@@ -62,6 +62,7 @@ from forge.generate.generator import (
     GeneratorConfig,
     RuleGenerator,
     generation_messages,
+    report_text,
 )
 from forge.llm.cache import FileResponseCache
 from forge.llm.client import ChatMessage, GenerationOptions, OllamaClient
@@ -338,7 +339,11 @@ def _grade_generation(case: GenerationCase, output: str, res: Resources) -> Grad
         rule = render_rule(draft, task.logsource.as_sigma(), _STAMP)
     except DraftError as exc:
         return Grade(passed=False, score=0.0, reason=f"draft cannot be rendered: {exc}")
-    report = res.validator.validate(rule, ExpectedAttack(task.technique_id, task.tactic))
+    report = res.validator.validate(
+        rule,
+        ExpectedAttack(task.technique_id, task.tactic),
+        report_text(task_ttp(task, res.catalog)),
+    )
     errors = sorted({f.code for f in report.findings if f.blocking})
     if errors:
         return Grade(passed=False, score=0.0, reason=f"validation errors: {', '.join(errors)}")

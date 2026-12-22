@@ -59,6 +59,23 @@ package (pySigma 2.4.0); the finding message carries the validator's own descrip
 False positives: a field that a real log source emits but the dictionary lacks. Add it
 to the dictionary with its source (see [Development](../development.md#adding-or-curating-a-field-dictionary)).
 
+## Logic
+
+[ADR 0028](../decisions/0028-condition-feedback-and-logic-checks.md). A rule can be valid
+and still never fire; these checks find that without test data. None of them reports
+anything on the 3,164 SigmaHQ rules at the pinned commit (`logic.report-text` needs a
+report, so it was not part of that check).
+
+| Code | Severity | Meaning | How to fix |
+|---|---|---|---|
+| `logic.contradiction` | error | The condition requires two different exact values of `EventID`, `eventName` or `eventType` in one event | Join the selections with `or`, or keep one event |
+| `logic.event-id` | error | `EventID` is matched in part (`contains`, a wildcard), which also hits unrelated events | Write the whole number, no modifier |
+| `logic.report-text` | error | `CommandLine` or `ParentCommandLine` is searched for a phrase of four or more words copied from the report's prose (not from an observable). Checked only when a rule is generated for a TTP | Use the program name and arguments the attacker typed |
+
+False positives: a report that names a product or group of four or more words which also
+appears in command lines, such as a security product's service name. List it as an
+observable.
+
 ## ATT&CK tags
 
 Stricter than SigmaHQ's conventions on purpose: these checks judge generated rules

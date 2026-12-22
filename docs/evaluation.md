@@ -246,8 +246,9 @@ the model.
    prompts, so the same cache keys).
 2. Run each statically valid rule on the dev half. If it cannot run, its recall is
    below `FORGE_MIN_RECALL` (0.8), or it matches more than `FORGE_MAX_FALSE_POSITIVES`
-   (0) benign events, send the counts and up to five missed and five falsely matched
-   dev events back, at most `FORGE_MAX_DYNAMIC_REPAIRS` (3) times. A repaired rule is
+   (0) benign events, send the counts, what each condition matches on its own
+   ([ADR 0028](decisions/0028-condition-feedback-and-logic-checks.md)) and up to five
+   missed and five falsely matched dev events back, at most `FORGE_MAX_DYNAMIC_REPAIRS` (3) times. A repaired rule is
    validated again and can use the remaining static repairs.
 3. The final rule is the valid attempt with the best dev F1 (the earliest on ties).
 4. Score three rules per task on the held-out half: the first draft

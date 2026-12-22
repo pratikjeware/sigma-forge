@@ -54,6 +54,7 @@ from forge.score import RuleTest
 from forge.validate.attack_tags import ExpectedAttack
 from forge.validate.chain import RuleValidator
 from forge.validate.findings import Finding, error
+from forge.validate.logic import ReportText
 
 logger = logging.getLogger(__name__)
 
@@ -116,6 +117,15 @@ class AttemptKind(StrEnum):
 class _Budget:
     static: int
     dynamic: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Target:
+    """What every attempt for one TTP is rendered for and validated against."""
+
+    dictionary: FieldDictionary
+    expected: ExpectedAttack
+    report: ReportText
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,6 +282,14 @@ def ttp_text(ttp: TTP) -> str:
     return "\n".join(lines)
 
 
+def report_text(ttp: TTP) -> ReportText:
+    """The TTP's prose and literal observables, for the validator's report-text check."""
+    return ReportText(
+        prose=f"{ttp.description}\n{ttp.evidence_quote}",
+        observables=tuple(o.value for o in ttp.observables),
+    )
+
+
 def generation_messages(
     ttp: TTP,
     dictionary: FieldDictionary,
@@ -370,7 +388,7 @@ class RuleGenerator:
         """
         examples = self._retrieve(ttp, dictionary, exclude_ids)
         first = generation_messages(ttp, dictionary, examples, show_fields=self._config.show_fields)
-        expected = ExpectedAttack(ttp.technique_id, ttp.tactic)
+        target = _Target(dictionary, ExpectedAttack(ttp.technique_id, ttp.tactic), report_text(ttp))
         budget = _Budget(
             static=self._config.max_repairs,
             dynamic=self._config.max_dynamic_repairs if tester is not None else 0,
@@ -378,7 +396,7 @@ class RuleGenerator:
         attempts: list[Attempt] = []
         step: tuple[list[ChatMessage], AttemptKind] | None = (first, AttemptKind.FIRST)
         while step is not None:
-            attempt = self._attempt(step[0], dictionary, expected, step[1])
+            attempt = self._attempt(step[0], target, step[1])
             if attempt.passed and attempt.rule_yaml is not None and tester is not None:
                 attempt = replace(attempt, test=tester.test(attempt.rule_yaml))
             repeated = bool(attempts) and attempt.draft == attempts[-1].draft
@@ -427,8 +445,7 @@ class RuleGenerator:
     def _attempt(
         self,
         messages: list[ChatMessage],
-        dictionary: FieldDictionary,
-        expected: ExpectedAttack,
+        target: _Target,
         kind: AttemptKind,
     ) -> Attempt:
         try:
@@ -443,7 +460,7 @@ class RuleGenerator:
             return Attempt(draft=None, rule_yaml=None, findings=(), failure=failure, kind=kind)
         draft = answer.value
         try:
-            rule_yaml = render_rule(draft, dictionary.logsource.as_sigma(), self._stamp())
+            rule_yaml = render_rule(draft, target.dictionary.logsource.as_sigma(), self._stamp())
         except DraftError as exc:
             return Attempt(
                 draft=draft,
@@ -454,7 +471,7 @@ class RuleGenerator:
                 cached=answer.cached,
                 kind=kind,
             )
-        report = self._validator.validate(rule_yaml, expected)
+        report = self._validator.validate(rule_yaml, target.expected, target.report)
         return Attempt(
             draft=draft,
             rule_yaml=rule_yaml,

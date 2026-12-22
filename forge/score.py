@@ -10,7 +10,9 @@ README's event-level metrics for one dataset and one split (:mod:`forge.execute.
   are attacks of other techniques, neither a hit nor a false alarm for this one;
 * **precision, recall, F1**, the **zero-hit** flag (no TP) and the **noise score**
   (FP per 10,000 benign events);
-* up to five **FN and FP samples**, rendered for the repair prompt.
+* up to five **FN and FP samples**, rendered for the repair prompt;
+* for a rule that misses or falsely matches events, how many events **each condition
+  matches on its own**, which shows the condition that blocks a match (ADR 0028).
 
 :class:`DatasetScorer` is bound to one dataset *and one split* when it is built, so the
 dynamic repair loop, which only receives the dev scorer, has no way to read held-out
@@ -23,6 +25,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Final
 
+import yaml
 from pydantic import BaseModel, ConfigDict
 
 from forge.errors import ForgeError
@@ -103,6 +106,23 @@ def _ratio(part: int, whole: int) -> float | None:
 
 
 @dataclass(frozen=True, slots=True)
+class ConditionHits:
+    """How many events of the split one field condition matches on its own.
+
+    Attributes:
+        selection: The selection the condition belongs to.
+        condition: The condition as written in the rule, ``field|modifiers: values``.
+        tp: Malicious events of the dataset it matches.
+        fp: Benign events it matches.
+    """
+
+    selection: str
+    condition: str
+    tp: int
+    fp: int
+
+
+@dataclass(frozen=True, slots=True)
 class RuleTest:
     """What testing a rule on one split produced.
 
@@ -111,12 +131,15 @@ class RuleTest:
         fn_samples: Up to five missed malicious events, rendered for the model.
         fp_samples: Up to five matched benign events, rendered for the model.
         error: Why the rule could not run on the event store, if it could not.
+        conditions: Each condition's own matches, for a rule that missed or falsely
+            matched events (empty otherwise).
     """
 
     score: Score | None
     fn_samples: tuple[str, ...] = ()
     fp_samples: tuple[str, ...] = ()
     error: str | None = None
+    conditions: tuple[ConditionHits, ...] = ()
 
 
 def render_event(raw: str, keep: Callable[[str], bool]) -> str:
@@ -215,7 +238,34 @@ class DatasetScorer:
             score=score,
             fn_samples=self._samples(self._malicious - tp),
             fp_samples=self._samples(fp),
+            conditions=self._condition_hits(rule_yaml) if score.fn or score.fp else (),
         )
+
+    def _condition_hits(self, rule_yaml: str) -> tuple[ConditionHits, ...]:
+        """Run every field condition of a rule that already ran as a rule of its own.
+
+        Selections that are not a plain mapping (keyword lists, lists of mappings) are
+        left out; the generator never writes them.
+        """
+        rule = yaml.safe_load(rule_yaml)
+        hits = []
+        for name, selection in rule["detection"].items():
+            if not isinstance(selection, dict):
+                continue
+            for key, value in selection.items():
+                detection = {"selection": {key: value}, "condition": "selection"}
+                alone = yaml.safe_dump({**rule, "detection": detection}, allow_unicode=True)
+                rows = self._executor.run(alone).row_ids
+                shown = json.dumps(value, ensure_ascii=False)[:MAX_VALUE_CHARS]
+                hits.append(
+                    ConditionHits(
+                        selection=str(name),
+                        condition=f"{key}: {shown}",
+                        tp=len(rows & self._malicious),
+                        fp=len(rows & self._benign),
+                    )
+                )
+        return tuple(hits)
 
     def _samples(self, rows: Iterable[int]) -> tuple[str, ...]:
         chosen = sorted(rows)[:MAX_SAMPLES]

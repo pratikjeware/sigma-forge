@@ -14,6 +14,11 @@ All notable changes to this project are documented here. The format follows
   at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
   replaced; the M3, M4 and M6 reports keep both runs.
 
+- Logic checks on every rule: `logic.contradiction` (one event required to be two
+  different events), `logic.event-id` (partial `EventID` match) and, for generated rules,
+  `logic.report-text` (a command line searched for a phrase of the report)
+  ([ADR 0028](docs/decisions/0028-condition-feedback-and-logic-checks.md)).
+
 ### Security
 
 - CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
@@ -38,6 +43,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Dynamic repair tells the model how many malicious and benign dev events each condition
+  of its rule matches on its own, so it can see which condition blocks a match. The
+  generation prompts say to require only what the behaviour states, to match the program
+  and its arguments separately, and never to search for the report's words (ADR 0028).
 - The generation prompts say that `all` goes only with `contains` and two or more values,
   and that conditions name the defined selections (`1 of selection_*` only for that
   prefix); these two mistakes caused 20 of M3's 22 failures

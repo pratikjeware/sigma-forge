@@ -92,6 +92,7 @@ nav:
       - decisions/0025-streamlit-web-ui.md
       - decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md
       - decisions/0027-map-suggested-log-sources.md
+      - decisions/0028-condition-feedback-and-logic-checks.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md
