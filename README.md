@@ -12,11 +12,10 @@
 ## Status and quickstart
 
 **Milestones M0 (Foundations), M1 (Datasets and execution engine), M2 (Ingestion and
-TTP extraction) and M6 (Sigma-Bench, except the larger gold set) are done; M3 (Rule
-generation and static validation) and M4 (Dynamic testing, scoring and repair) are
-built and measured but miss their acceptance bars; M5 (Conversion, output and PR
-workflow) and M7 (UI, docs and publication) are built, with their acceptance runs
-pending.** M0 gives the `uv` project, quality gates in pre-commit and
+TTP extraction), M3 (Rule generation and static validation), M4 (Dynamic testing,
+scoring and repair) and M6 (Sigma-Bench, except the larger gold set) are done; M5
+(Conversion, output and PR workflow) and M7 (UI, docs and publication) are built, with
+their acceptance runs pending.** M0 gives the `uv` project, quality gates in pre-commit and
 CI, the documentation site, a typed Ollama client with JSON-schema structured output and
 a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
 and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
@@ -50,10 +49,9 @@ second page browses every recorded run.
 | Same, all 15 gold reports | 0.622 |
 | SigmaHQ reference rules with recall ≥ 0.9 and no benign matches (M1) | 38 / 46 |
 | SigmaHQ reference rules, held-out median F1 (mean) on the M4 split, the baseline for generated rules | **1.000** (0.919) |
-| Generated rules passing static validation after repair, qwen2.5:7b-instruct (M3, bar 0.85) | 0.522 |
-| Same, best model in Sigma-Bench: qwen2.5-coder:7b with SigmaHQ examples (M6) | 0.826 |
-| Generated rules, held-out median F1 (mean) after repair, qwen2.5:7b-instruct (M4) | 0.000 (0.142) |
-| Same, best Sigma-Bench cell: qwen2.5-coder:7b, examples + field dictionary (M6) | 0.000 (0.310) |
+| Generated rules passing static validation after repair, qwen2.5-coder:7b (M3, bar 0.85) | **0.978** (45 / 46) |
+| Generated rules, held-out median F1 (mean): single-shot → after repair, qwen2.5-coder:7b (M4) | 0.000 (0.298) → 0.000 (**0.398**) |
+| Generated rules matching no held-out event (M4) | 56.5% |
 
 Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
 [`docs/milestones/M1.md`](docs/milestones/M1.md),
@@ -84,10 +82,10 @@ FORGE_MIN_CONFIDENCE=0.85 uv run forge bench extraction --model llama3.1:8b   # 
 uv run forge sigma index                  # embed SigmaHQ rules as generation examples (needs Ollama)
 uv run forge validate vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
 uv run forge extract report.pdf --json > ttps.json && uv run forge generate ttps.json --out generated/
-uv run forge bench generation --model qwen2.5:7b-instruct   # 46 tasks, static pass rate
+uv run forge bench generation --model qwen2.5-coder:7b   # 46 tasks, static pass rate
 uv run forge score rule.yml --dataset t1033_whoami_priv_whoami_priv_sysmon   # dev and held-out scores
 uv run forge bench reference              # SigmaHQ reference rules on the held-out split, no model
-uv run forge bench detection --model qwen2.5:7b-instruct    # dynamic repair, held-out F1
+uv run forge bench detection --model qwen2.5-coder:7b    # dynamic repair, held-out F1
 uv sync --project toolchains/kusto --locked   # KQL conversion sidecar (pySigma 1.x)
 uv run forge convert vendor/sigma/rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml
 uv run forge run https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-136a --out ../my-detections/detections --pr
@@ -95,7 +93,7 @@ uv run forge ui                           # the same run in the browser at http:
 uv run forge bench ablation               # Sigma-Bench: 3 models x 3 contexts, hours per cell
 uv run forge bench report                 # results table, charts and the README block
 uv run forge bench --cached               # reproduce all of it from the LLM cache
-scripts/prompt_suite.sh qwen2.5:7b-instruct   # promptfoo prompt regression suite (Node.js)
+scripts/prompt_suite.sh   # promptfoo prompt regression suite (Node.js)
 ```
 
 ### Sigma-Bench results
@@ -464,7 +462,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] Validators chain: `sigma check`, field validator, tag validator, "IOC-only" lint (warn if only hashes/IPs).
 - [x] Repair loop for static errors (≤ 3 iterations). A plain loop, kept in M4 ([ADR 0019](docs/decisions/0019-plain-python-orchestration.md)).
 
-**Acceptance:** ≥ 85% of generated rules pass static validation after repair. *Not met: 0.522 with qwen2.5:7b-instruct (0.83 for qwen2.5-coder:7b in Sigma-Bench); most failures are conditions naming missing selections and `all` without `contains` ([M3 report](docs/milestones/M3.md)).*
+**Acceptance:** ≥ 85% of generated rules pass static validation after repair. *Met: 0.978 with qwen2.5-coder:7b after [ADR 0025](docs/decisions/0025-generation-prompt-and-per-stage-models.md) fixed the prompt's condition and `all` guidance (the first run, with qwen2.5:7b-instruct and the old prompt, reached 0.522; [M3 report](docs/milestones/M3.md)).*
 
 ---
 
@@ -475,7 +473,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] Guard against **overfitting**: hold out part of each dataset (e.g. 50/50 split by host or time); repair only sees the dev split, final score on held-out split. *(By event time, per label; one host per file rules out a host split. Canary tests assert the loop never sees held-out events.)*
 - [x] Persist all iterations to SQLite for analysis. *(`FORGE_RUNS_DB`.)*
 
-**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot. *Reported: median 0.000 (mean 0.142) against 1.000 (0.919) for the SigmaHQ reference rules. Repair gain not met with qwen2.5:7b-instruct (+0.009, 1 task better, 1 worse); in Sigma-Bench repair adds up to +0.140 mean F1 where rules are valid ([M4 report](docs/milestones/M4.md)).*
+**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot. *Met: median 0.000, mean 0.298 single-shot → 0.398 after repair (+0.100; 5 tasks better, 0 worse) with qwen2.5-coder:7b, against median 1.000 (mean 0.919) for the SigmaHQ reference rules; 56.5% of generated rules still match no held-out event ([M4 report](docs/milestones/M4.md)).*
 
 ---
 
@@ -499,7 +497,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] **promptfoo** suite to catch prompt regressions in CI (small fixed set, runs on local model in CI is heavy — run nightly locally or with a tiny model). *(Ten cases run locally with `scripts/prompt_suite.sh`; a run is recorded as the baseline unless a passing case regressed, and CI checks no prompt changed since that run ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).)*
 - [x] Charts (matplotlib) committed to `bench/results/` (`m6-f1-by-stage.svg`, `m6-static-validity.svg`, drawn by `forge bench report`).
 
-**Acceptance:** results table + charts in README showing which design choices matter. *Met (runs 2026-12-21): SigmaHQ examples matter most, then the model (qwen2.5-coder:7b best); the field list removes invented fields without reliably raising F1; median held-out F1 stays 0.000 in every cell ([M6 report](docs/milestones/M6.md)).*
+**Acceptance:** results table + charts in README showing which design choices matter. *Met (runs 2026-12-21 and 2026-12-22): the prompt's Sigma guidance mattered most, then SigmaHQ examples, then the model (qwen2.5-coder:7b best); the field list removes invented fields without reliably raising F1; repair helps in every cell; median held-out F1 stays 0.000 ([M6 report](docs/milestones/M6.md)).*
 
 ---
 

@@ -43,4 +43,7 @@ llama3.1:8b for extraction (F1 0.632). One `FORGE_MODEL` served both stages, so
   instructions (`--model llama3.1:8b`); M2 results are unaffected (no extraction prompt
   changed).
 - Whether the prompt fix closes the gap is measured, not assumed; the M3 and M6 reports
-  record the result.
+  record the result. Measured on 2026-12-22: M3 static pass 0.522 → 0.978 (qwen2.5-coder:7b;
+  0.913 for qwen2.5:7b-instruct with the same prompt), M4 repair gain +0.009 → +0.100, and
+  static pass with SigmaHQ examples 0.54–0.83 → 0.89–1.00 across the M6 grid. Median
+  held-out F1 is still 0.000.

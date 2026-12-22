@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Second benchmark run (2026-12-22) after ADR 0025: M3 static pass rate 0.978 with
+  qwen2.5-coder:7b (bar 0.85, met; was 0.522), M4 mean held-out F1 0.298 → 0.398 after
+  repair (+0.100, met), all nine Sigma-Bench cells re-run, and the prompt-suite baseline
+  at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
+  replaced; the M3, M4 and M6 reports keep both runs.
+
 ### Fixed
 
 - pySigma findings are sorted within each validator. `dangling_detection` built its
