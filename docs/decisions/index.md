@@ -35,3 +35,4 @@ editing it.
 | [0026](0026-pip-audit-ignore-for-unfixed-pillow-advisory.md) | Ignore one unfixed Pillow advisory in pip-audit until a fix ships | Accepted |
 | [0027](0027-map-suggested-log-sources.md) | Map loosely suggested log sources to field dictionaries | Accepted |
 | [0028](0028-condition-feedback-and-logic-checks.md) | Per-condition test feedback, logic checks and a prompt that requires only what is known | Accepted |
+| [0029](0029-event-catalogues.md) | Event catalogues: show and check the vendor's real event IDs and names | Accepted |

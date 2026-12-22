@@ -54,6 +54,7 @@ package (pySigma 2.4.0); the finding message carries the validator's own descrip
 | `fields.logsource` | error | No dictionary covers the rule's log source | Use one of the listed log sources |
 | `fields.keyword` | error | The rule has a keyword (full-text) search | Match a named field |
 | `fields.unknown` | error | A field is not in the log source's dictionary; a case-only mismatch names the right spelling | Use a dictionary field |
+| `fields.event` | error | An event that does not exist, for a log source whose event catalogue is complete (Okta `eventType`, [ADR 0029](../decisions/0029-event-catalogues.md)); the message names similar real events | Use a real event |
 | `fields.value` | warning | A plain (no modifier) value is not among the field's known values, such as an unknown CloudTrail `eventSource` | Check the value; it may be a typo |
 
 False positives: a field that a real log source emits but the dictionary lacks. Add it

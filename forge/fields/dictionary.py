@@ -22,7 +22,6 @@ Example:
     (True, True, False)
 """
 
-import datetime
 import difflib
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -33,8 +32,11 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from forge.errors import ForgeError
+from forge.fields.events import EventCatalog
+from forge.fields.sources import DictionarySource
 
 WILDCARD_SUFFIX: Final = ".*"
+EVENTS_DIR: Final = "events"
 MAX_DICTIONARY_BYTES: Final = 1024 * 1024
 _SUGGESTIONS: Final = 3
 
@@ -77,22 +79,6 @@ class DictionaryLogSource(BaseModel):
         }
 
 
-class DictionarySource(BaseModel):
-    """Where a dictionary's fields come from.
-
-    Attributes:
-        title: What the source is.
-        url: A link (or repository path) to it.
-        checked: The date it was read.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    title: Annotated[str, Field(max_length=300)]
-    url: Annotated[str, Field(max_length=500)]
-    checked: datetime.date
-
-
 class FieldDictionary(BaseModel):
     """The fields of one log source.
 
@@ -103,6 +89,7 @@ class FieldDictionary(BaseModel):
         sources: Provenance of the field list.
         fields: Allowed field names; ``prefix.*`` allows any nested key.
         known_values: Optional lists of known values per field (warnings only).
+        events: The log source's event catalogue, from ``events/<name>.yaml`` (ADR 0029).
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -113,6 +100,7 @@ class FieldDictionary(BaseModel):
     sources: tuple[DictionarySource, ...] = ()
     fields: Annotated[tuple[FieldName, ...], Field(min_length=1)]
     known_values: Mapping[str, tuple[str, ...]] = Field(default_factory=dict)
+    events: EventCatalog | None = None
 
     @field_validator("fields")
     @classmethod
@@ -171,12 +159,7 @@ def _key(logsource: Mapping[str, str | None]) -> tuple[str | None, ...]:
     )
 
 
-def load_dictionary(path: Path) -> FieldDictionary:
-    """Read and validate one dictionary file.
-
-    Raises:
-        FieldDictionaryError: If the file is missing, too large, not YAML or invalid.
-    """
+def _read_mapping(path: Path) -> dict[str, object]:
     try:
         if path.stat().st_size > MAX_DICTIONARY_BYTES:
             msg = f"Field dictionary {path} is larger than {MAX_DICTIONARY_BYTES} bytes"
@@ -188,8 +171,21 @@ def load_dictionary(path: Path) -> FieldDictionary:
     if not isinstance(data, dict):
         msg = f"Field dictionary {path} must be a YAML mapping"
         raise FieldDictionaryError(msg)
+    return data
+
+
+def load_dictionary(path: Path) -> FieldDictionary:
+    """Read and validate one dictionary file and its event catalogue, if it has one.
+
+    Raises:
+        FieldDictionaryError: If a file is missing, too large, not YAML or invalid.
+    """
+    data = {**_read_mapping(path), "name": path.stem}
+    catalog = path.parent / EVENTS_DIR / path.name
+    if catalog.exists():
+        data["events"] = _read_mapping(catalog)
     try:
-        return FieldDictionary.model_validate({**data, "name": path.stem})
+        return FieldDictionary.model_validate(data)
     except ValidationError as exc:
         msg = f"Invalid field dictionary {path}: {exc}"
         raise FieldDictionaryError(msg) from exc
@@ -200,11 +196,17 @@ def load_dictionaries(directory: Path) -> FieldDictionaries:
 
     Raises:
         FieldDictionaryError: If the directory holds no dictionary, a file is invalid,
-            or two files describe the same log source.
+            two files describe the same log source, or an event catalogue has no
+            dictionary of the same name.
     """
     paths = sorted(directory.glob("*.yaml"))
     if not paths:
         msg = f"No field dictionaries (*.yaml) in {directory}; set FORGE_FIELD_DICTIONARIES_DIR."
+        raise FieldDictionaryError(msg)
+    names = {p.name for p in paths}
+    orphans = [p for p in sorted((directory / EVENTS_DIR).glob("*.yaml")) if p.name not in names]
+    if orphans:
+        msg = f"Event catalogue {orphans[0]} has no field dictionary of the same name"
         raise FieldDictionaryError(msg)
     loaded = [load_dictionary(p) for p in paths]
     _reject_duplicates(loaded)

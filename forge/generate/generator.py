@@ -59,6 +59,7 @@ from forge.validate.logic import ReportText
 logger = logging.getLogger(__name__)
 
 _PROMPTS: Final = resources.files("forge.generate") / "prompts"
+EVENTS_SHOWN: Final = 15
 NO_EXAMPLES: Final = "(none for this log source)"
 FAILURE_SCHEMA: Final = "model answer does not match the RuleDraft schema"
 FAILURE_ABORTED: Final = "model generation aborted (repetition)"
@@ -312,6 +313,7 @@ def generation_messages(
         _prompt(f"generate_user{suffix}.md"),
         logsource=_flow(dictionary.logsource.as_sigma()),
         fields=", ".join(dictionary.fields),
+        events=_events(ttp, dictionary),
         examples=shown,
         ttp=ttp_text(ttp),
         tags=", ".join(ExpectedAttack(ttp.technique_id, ttp.tactic).tags),
@@ -320,6 +322,20 @@ def generation_messages(
         ChatMessage(role="system", content=_prompt(f"generate_system{suffix}.md")),
         ChatMessage(role="user", content=user),
     ]
+
+
+def _events(ttp: TTP, dictionary: FieldDictionary) -> str:
+    """The documented events closest to the behaviour, or nothing without a catalogue."""
+    if dictionary.events is None:
+        return ""
+    found = dictionary.events.search(ttp_text(ttp), EVENTS_SHOWN)
+    if not found:
+        return ""
+    listed = "\n".join(f"- {event}" for event in found)
+    return (
+        f"\n\nReal {dictionary.events.field} values of this log source that may fit. Use the one "
+        f"the behaviour causes; if none fits, use one you are sure exists:\n{listed}"
+    )
 
 
 def repair_messages(

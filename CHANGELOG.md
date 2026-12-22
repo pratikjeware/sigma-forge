@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   `logic.report-text` (a command line searched for a phrase of the report)
   ([ADR 0028](docs/decisions/0028-condition-feedback-and-logic-checks.md)).
 
+- Event catalogues for Windows Security (Microsoft's list) and Okta (every event type):
+  the generation prompt shows the events closest to the behaviour, and an Okta event type
+  that does not exist is a `fields.event` error
+  ([ADR 0029](docs/decisions/0029-event-catalogues.md)).
+
 ### Security
 
 - CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
