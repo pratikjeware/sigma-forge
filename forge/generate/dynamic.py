@@ -9,10 +9,10 @@ dataset (:class:`~forge.score.DatasetScorer`). The rule is sent back for repair 
   never triggers this;
 * it matches more than ``max_false_positives`` benign dev events.
 
-The repair turn lists the problems with the counts, what each condition of the rule
-matches on its own (so the model sees which one blocks the match, ADR 0028) and up to
-five missed and five falsely matched events each, rendered as compact JSON of the
-dictionary fields.
+The repair turn lists the problems with the counts and up to five missed and five
+falsely matched events each, rendered as compact JSON of the dictionary fields. What each
+condition matches on its own is not shown: telling the model did not help, so
+:mod:`forge.generate.prune` acts on it instead (ADR 0031).
 """
 
 from collections.abc import Sequence
@@ -23,7 +23,7 @@ from typing import Final, Protocol
 from forge.extract.extractor import fill
 from forge.generate.draft import RuleDraft
 from forge.llm.client import ChatMessage
-from forge.score import ConditionHits, RuleTest, Score
+from forge.score import RuleTest
 
 _PROMPTS: Final = resources.files("forge.generate") / "prompts"
 NONE_SHOWN: Final = "(none)"
@@ -77,16 +77,6 @@ def _samples(events: Sequence[str]) -> str:
     return "\n".join(f"- {event}" for event in events) or NONE_SHOWN
 
 
-def _conditions(hits: Sequence[ConditionHits], score: Score | None) -> str:
-    if score is None or not hits:
-        return NONE_SHOWN
-    return "\n".join(
-        f"- {h.selection}: `{h.condition}` matches {h.tp} of {score.malicious} malicious "
-        f"and {h.fp} benign events"
-        for h in hits
-    )
-
-
 def dynamic_repair_messages(
     first: list[ChatMessage], draft: RuleDraft, problems: Sequence[str], test: RuleTest
 ) -> list[ChatMessage]:
@@ -107,7 +97,6 @@ def dynamic_repair_messages(
         (_PROMPTS / "dynamic_repair_user.md").read_text(encoding="utf-8"),
         problems="\n".join(f"- {p}" for p in problems),
         counts=counts,
-        conditions=_conditions(test.conditions, score),
         fn_samples=_samples(test.fn_samples),
         fp_samples=_samples(test.fp_samples),
     )

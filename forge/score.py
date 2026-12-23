@@ -12,7 +12,7 @@ README's event-level metrics for one dataset and one split (:mod:`forge.execute.
   (FP per 10,000 benign events);
 * up to five **FN and FP samples**, rendered for the repair prompt;
 * for a rule that misses or falsely matches events, how many events **each condition
-  matches on its own**, which shows the condition that blocks a match (ADR 0028).
+  matches on its own**, which shows the condition that blocks a match (ADR 0031).
 
 :class:`DatasetScorer` is bound to one dataset *and one split* when it is built, so the
 dynamic repair loop, which only receives the dev scorer, has no way to read held-out

@@ -60,10 +60,6 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- Dynamic repair tells the model how many malicious and benign dev events each condition
-  of its rule matches on its own, so it can see which condition blocks a match. The
-  generation prompts say to require only what the behaviour states, to match the program
-  and its arguments separately, and never to search for the report's words (ADR 0028).
 - The generation prompts say that `all` goes only with `contains` and two or more values,
   and that conditions name the defined selections (`1 of selection_*` only for that
   prefix); these two mistakes caused 20 of M3's 22 failures

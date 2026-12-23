@@ -129,23 +129,6 @@ def test_dynamic_repair_sends_dev_samples_and_never_held_out_events(
     assert CANARY not in all_text(chat.calls)
 
 
-def test_dynamic_repair_names_the_blocking_condition(
-    chain: RuleValidator, store: EventStore
-) -> None:
-    guessed = draft(
-        selections=selection(
-            ("Image", "endswith", "\\whoami.exe"), ("CommandLine", "contains", "/guessed")
-        )
-    )
-    generator, chat = make(chain, [guessed, GOOD])
-    result = generator.generate(ttp(), PROCESS, tester=dev_scorer(store))
-    repair = chat.calls[1][-1].content
-    # Counts are of the dev half only: two of the dataset's four malicious events.
-    assert '`Image|endswith: "\\\\whoami.exe"` matches 2 of 2 malicious and 0 benign' in repair
-    assert '`CommandLine|contains: "/guessed"` matches 0 of 2 malicious and 0 benign' in repair
-    assert result.selected == 1
-
-
 def test_report_sentence_in_command_line_gets_static_repair(chain: RuleValidator) -> None:
     copied = draft(selections=selection(("CommandLine", "contains", "The actor ran whoami")))
     generator, chat = make(chain, [copied, GOOD])
@@ -228,7 +211,7 @@ def test_dynamic_messages_without_samples_or_score() -> None:
     )
     assert [m.role for m in messages] == ["system", "user", "assistant", "user"]
     assert "Test results: not available." in messages[-1].content
-    assert messages[-1].content.count(NONE_SHOWN) == 3
+    assert messages[-1].content.count(NONE_SHOWN) == 2
 
 
 def test_selection_rules() -> None:

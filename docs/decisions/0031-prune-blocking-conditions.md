@@ -5,12 +5,10 @@
 
 ## Context
 
-[ADR 0028](0028-condition-feedback-and-logic-checks.md) gave the dynamic repair turn the
-number of dev events each condition matches on its own, and told the model that a required
-condition with 0 malicious matches blocks the rule. A benchmark run of that change
-(qwen2.5-coder:7b, scored on the **dev** half only) showed that this is not enough: mean
-dev F1 stayed at 0.49, and the number of rules that find no dev event did not fall. The
-model usually returns the same guessed condition, or replaces it with another guess.
+In most M4 rules that find nothing, one condition matches the attack and a guessed one
+blocks it. [ADR 0028](0028-condition-feedback-and-logic-checks.md) tried to tell the model
+which condition that is. On the **dev** half this did not help: mean dev F1 stayed at 0.49
+(qwen2.5-coder:7b), because the model kept the guess or replaced it with another one.
 
 The information needed to fix such a rule is already in the test result, and applying it
 needs no judgement: while a condition that matches no attack event is required, the rule
@@ -33,8 +31,8 @@ cannot find the attack.
    benchmark results have a `pruned` flag per task. Pruned attempts do not count as model
    answers or repairs.
 
-This changes the position of [ADR 0024](0024-actionable-repair-feedback.md) and ADR 0028,
-which kept all edits with the model so that the benchmark measures the model. The
+This changes the position of [ADR 0024](0024-actionable-repair-feedback.md), which kept all
+edits with the model so that the benchmark measures the model. The
 single-shot and static stages still do that. The final stage measures what Sigma Forge
 produces, which now includes this step.
 
