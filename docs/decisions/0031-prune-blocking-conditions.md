@@ -53,7 +53,7 @@ scorer is created afterwards (ADR 0018). The limits above were chosen on dev res
 ## Result
 
 Held-out, qwen2.5-coder:7b, 46 tasks, together with ADR 0028 and 0029: mean F1
-0.398 → 0.636, rules that match no attack event 26 → 15, no task worse. The seven pruned
+0.398 → 0.635, rules that match no attack event 26 → 15, no task worse. The seven pruned
 rules went from 0.000 to 1.000 ([M4 report](../milestones/M4.md)).
 
 ## Consequences

@@ -58,7 +58,7 @@ rules does not measure them: the run tested them on data of other behaviours, wh
 | SigmaHQ reference rules with recall ≥ 0.9 and no benign matches (M1) | 38 / 46 |
 | SigmaHQ reference rules, held-out median F1 (mean) on the M4 split, the baseline for generated rules | **1.000** (0.919) |
 | Generated rules passing static validation after repair, qwen2.5-coder:7b (M3, bar 0.85) | **1.000** (46 / 46) |
-| Generated rules, held-out median F1 (mean): single-shot → after repair, qwen2.5-coder:7b (M4) | 0.000 (0.298) → 1.000 (**0.636**) |
+| Generated rules, held-out median F1 (mean): single-shot → after repair, qwen2.5-coder:7b (M4) | 0.000 (0.298) → 1.000 (**0.635**) |
 | Generated rules matching no held-out event (M4) | 32.6% (15 / 46) |
 
 Evidence: [`docs/milestones/M0.md`](docs/milestones/M0.md),
@@ -486,7 +486,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] Guard against **overfitting**: hold out part of each dataset (e.g. 50/50 split by host or time); repair only sees the dev split, final score on held-out split. *(By event time, per label; one host per file rules out a host split. Canary tests assert the loop never sees held-out events.)*
 - [x] Persist all iterations to SQLite for analysis. *(`FORGE_RUNS_DB`.)*
 
-**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot. *Met: median 0.000 → 1.000, mean 0.298 single-shot → 0.636 after repair and pruning (+0.338; 16 tasks better, 0 worse) with qwen2.5-coder:7b, against median 1.000 (mean 0.919) for the SigmaHQ reference rules; 15 of 46 generated rules still match no held-out event ([M4 report](docs/milestones/M4.md)).*
+**Acceptance:** median held-out F1 for generated rules reported; repair loop measurably improves F1 vs single-shot. *Met: median 0.000 → 1.000, mean 0.298 single-shot → 0.635 after repair and pruning (+0.338; 16 tasks better, 0 worse) with qwen2.5-coder:7b, against median 1.000 (mean 0.919) for the SigmaHQ reference rules; 15 of 46 generated rules still match no held-out event ([M4 report](docs/milestones/M4.md)).*
 
 ---
 

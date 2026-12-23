@@ -139,7 +139,7 @@ the other benchmark work; it moved there.
 
 ### Carried over from M6
 
-- [ ] Held-out detection quality. Improved on 2026-12-23: mean held-out F1 0.398 → 0.636,
+- [ ] Held-out detection quality. Improved on 2026-12-23: mean held-out F1 0.398 → 0.635,
       rules matching no held-out attack event 56.5% → 32.6%
       ([M4 report](milestones/M4.md)); the SigmaHQ reference rules reach a mean of 0.919.
       Left: the 15 rules that still match nothing, and a test on attack variants and benign
