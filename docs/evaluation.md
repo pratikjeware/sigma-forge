@@ -208,9 +208,10 @@ dynamic score.
 
 ### Results
 
-The run needs a local model and the SigmaHQ index, so it is made on the maintainer's
-machine. Until its result file is committed under `bench/results/`, M3's acceptance is
-pending; see the [M3 report](milestones/M3.md).
+With qwen2.5-coder:7b (run 2026-12-23, `bench/results/m3-generation-qwen2.5-coder-7b.json`),
+46 of 46 rules pass static validation after repair (1.000 against the bar of 0.85), and
+34 of 46 pass on the first draft. No first draft names an unknown field, and a rule needs
+0.30 repairs on average. The earlier runs are in the [M3 report](milestones/M3.md).
 
 ### Reproducing the M3 numbers
 

@@ -5,15 +5,16 @@ measures whether the LLM got it right. It treats rule generation as an engineeri
 problem with an evaluation harness: static validation, replay against labelled attack
 data, precision and recall on benign data, and an automatic repair loop.
 
-!!! info "Project status: milestone M7 (UI, docs and publication) built"
+!!! info "Project status: version 1.0.0"
     M0 to M2 give the tooling, 46 labelled attack datasets with a SQLite Sigma executor,
     and report-to-TTP extraction (held-out F1 0.632). M3 generates Sigma rules from TTPs
     with a local model, validates them statically and repairs them; M4 tests each rule
     on the dev half of its dataset, repairs it and scores it on the held-out half; M5
     converts rules to SPL, Lucene, ES|QL and KQL and opens a pull request; M6 is the
-    Sigma-Bench ablation grid; M7 adds a local web UI (`forge ui`). The acceptance runs
-    of M3 to M7 are pending. See the [backlog](backlog.md) and the
-    [M7 report](milestones/M7.md).
+    Sigma-Bench ablation grid; M7 adds a local web UI (`forge ui`). The best
+    model writes rules with a mean held-out F1 of 0.635, against 0.919 for the SigmaHQ
+    reference rules. Results: [M6 report](milestones/M6.md); open work:
+    [backlog](backlog.md).
 
 ## Where to start
 

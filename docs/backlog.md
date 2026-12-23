@@ -8,16 +8,17 @@ not code (and anything that would otherwise become a `TODO` in the source) live 
 
 - [x] Record tokens/sec for the 2–3 candidate models on the maintainer's Mac with
       `forge llm check` and add the table to the [M0 report](milestones/M0.md).
-- [ ] Enable GitHub Pages (source: GitHub Actions) and set the repository variable
+- [x] Enable GitHub Pages (source: GitHub Actions) and set the repository variable
       `DEPLOY_DOCS=true` so `.github/workflows/docs.yml` publishes the site.
-- [ ] Enable private vulnerability reporting (Settings > Code security), which `SECURITY.md` points to.
-- [ ] Enable branch protection on `main` (PR + passing CI checks required), per AGENTS.md A.4.
+- [x] Enable private vulnerability reporting (Settings > Code security), which `SECURITY.md` points to.
+- [x] Enable branch protection on `main` (PR + passing CI checks required), per AGENTS.md A.4.
 - [x] KQL conversion for M5: the released `pysigma-backend-kusto` 1.0.1 still needs
       pySigma 1.x, so it runs in the isolated `toolchains/kusto` sidecar
       ([ADR 0020](decisions/0020-kql-sidecar-and-conversion-pipelines.md)). Moving it into
       the main environment waits on a release for pySigma 2.x (see M5 carry-overs).
-- [ ] Make `sigma check` usable offline (it downloads MITRE reference data at run time);
-      needed by the M3 validators and for reproducible CI.
+- [x] Make `sigma check` usable offline (it downloads MITRE reference data at run time);
+      needed by the M3 validators and for reproducible CI
+      ([ADR 0015](decisions/0015-sigma-check-offline.md)).
 - [ ] Confirm the code licence ([ADR 0006](decisions/0006-mit-licence.md)).
 - [ ] Evaluate migrating the docs from MkDocs Material (end of life May 2027) to its successor, Zensical.
 
@@ -169,8 +170,9 @@ the other benchmark work; it moved there.
 - [x] Streamlit app showing pipeline steps, iteration diffs, scores and conversions,
       with download and pull request (`forge ui`, [ADR 0025](decisions/0025-streamlit-web-ui.md)).
 - [x] README quickstart and limitations (results block generated with the M6 runs).
-- [ ] Blog post and CFP: drafts in `docs/publication/`; results and submission after the runs.
-- [ ] Acceptance: v1.0.0 release and a demo GIF recorded from a real run.
+- [ ] Blog post and CFP: written in `docs/publication/`, results included; publishing and
+      submitting are the maintainer's step.
+- [x] Acceptance: v1.0.0 release (2026-12-23) and a demo GIF recorded from a real run.
 
 ### Carried over from M7
 

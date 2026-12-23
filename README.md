@@ -11,11 +11,9 @@
 
 ## Status and quickstart
 
-**Milestones M0 (Foundations), M1 (Datasets and execution engine), M2 (Ingestion and
-TTP extraction), M3 (Rule generation and static validation), M4 (Dynamic testing,
-scoring and repair) and M6 (Sigma-Bench, except the larger gold set) are done; M5
-(Conversion, output and PR workflow) and M7 (UI, docs and publication) are built, with
-their acceptance runs pending.** M0 gives the `uv` project, quality gates in pre-commit and
+**Version 1.0.0. All milestones, M0 to M7, are built and their acceptance runs are made.
+Still open: the larger Sigma-Bench gold set (15 of the planned 30–50 reports, M6) and
+publishing the blog post and talk proposal (M7).** M0 gives the `uv` project, quality gates in pre-commit and
 CI, the documentation site, a typed Ollama client with JSON-schema structured output and
 a verified Sigma toolchain. M1 adds 46 labelled attack datasets, a SQLite event store
 and a pySigma-based Sigma executor: 38 of 46 SigmaHQ reference rules reach recall ≥ 0.9
@@ -496,7 +494,7 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] Emitter: writes `rules/<tactic>/<title_slug>.yml`, `tests/<id>/positive.json`, `negative.json` (sampled from datasets), `reports/<id>.md` (evidence quote, scores, conversions). *(Plus a run summary; fixtures hold only events whose outcome agrees with the rule ([ADR 0021](docs/decisions/0021-output-layout-and-pull-request-workflow.md)).)*
 - [x] ~~`forge run --url <report> --pr`~~ `forge run <report> --pr` creates a branch + opens PR with `gh` CLI; PR body contains score table. *(The report is a positional argument, as in `forge extract`.)*
 
-**Acceptance:** end-to-end: URL in → PR with rule, tests, conversions, score table. *Built and tested end to end with a mocked model, real git and a stand-in `gh`; the run with a local model and a real GitHub repository is pending ([M5 report](docs/milestones/M5.md)).*
+**Acceptance:** end-to-end: URL in → PR with rule, tests, conversions, score table. *Met for the workflow: a live run on 2026-12-22 turned a CISA advisory into [PR #32](https://github.com/pratikjeware/sigma-forge/pull/32) with 38 rules, tests, conversions and the score table. The rules themselves were not fit to merge ([M5 report](docs/milestones/M5.md)).*
 
 ---
 
@@ -510,16 +508,16 @@ Fix the rule. Keep it behaviour-based. Return the full corrected JSON.
 - [x] **promptfoo** suite to catch prompt regressions in CI (small fixed set, runs on local model in CI is heavy — run nightly locally or with a tiny model). *(Ten cases run locally with `scripts/prompt_suite.sh`; a run is recorded as the baseline unless a passing case regressed, and CI checks no prompt changed since that run ([ADR 0023](docs/decisions/0023-promptfoo-prompt-regression-suite.md)).)*
 - [x] Charts (matplotlib) committed to `bench/results/` (`m6-f1-by-stage.svg`, `m6-static-validity.svg`, drawn by `forge bench report`).
 
-**Acceptance:** results table + charts in README showing which design choices matter. *Met (runs 2026-12-21 and 2026-12-22): the prompt's Sigma guidance mattered most, then SigmaHQ examples, then the model (qwen2.5-coder:7b best); the field list removes invented fields without reliably raising F1; repair helps in every cell; median held-out F1 stays 0.000 ([M6 report](docs/milestones/M6.md)).*
+**Acceptance:** results table + charts in README showing which design choices matter. *Met (latest run 2026-12-23): leaving out blocking conditions raised the final mean F1 in every cell; SigmaHQ examples matter next, more than the model (qwen2.5-coder:7b best, held-out F1 median 1.000, mean 0.635); the field list removes invented fields and adds a little F1; repair helps in every cell ([M6 report](docs/milestones/M6.md)).*
 
 ---
 
 ### M7 — UI, Docs, Publication (Week 10)
 - [x] Streamlit app: paste URL → watch pipeline steps live → inspect rule, diffs across iterations, scores, conversions → download / open PR. *(`forge ui`, served on 127.0.0.1 only, plus a browser for every recorded run ([ADR 0025](docs/decisions/0025-streamlit-web-ui.md)).)*
-- [x] README with architecture, quickstart, benchmark results, limitations. *(The results block fills in when the ablation runs are committed.)*
-- [ ] Blog post: "Can local LLMs write detections that actually fire? An evaluation" + CFP submission. *(Drafted in [docs/publication/](docs/publication/blog-post.md); results and submission wait for the runs.)*
+- [x] README with architecture, quickstart, benchmark results, limitations. *(The results block is generated from the committed ablation runs.)*
+- [ ] Blog post: "Can local LLMs write detections that actually fire? An evaluation" + CFP submission. *(Drafted in [docs/publication/](docs/publication/blog-post.md); results section written from the committed runs; publishing and submitting are the maintainer's step.)*
 
-**Acceptance:** v1.0.0 release, demo video/GIF. *Pending the M2–M6 acceptance runs and a demo recorded from a real run; this milestone ships as 0.8.0 ([M7 report](docs/milestones/M7.md)).*
+**Acceptance:** v1.0.0 release, demo video/GIF. *Met: [v1.0.0](https://github.com/pratikjeware/sigma-forge/releases/tag/v1.0.0) (2026-12-23) with a demo GIF recorded from a real run ([M7 report](docs/milestones/M7.md)).*
 
 ---
 
