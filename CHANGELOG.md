@@ -31,6 +31,11 @@ All notable changes to this project are documented here. The format follows
   more attempt. The per-rule report says so
   ([ADR 0031](docs/decisions/0031-prune-blocking-conditions.md)).
 
+- Third M3 and M4 benchmark run (2026-12-23, qwen2.5-coder:7b): mean held-out F1 of
+  generated rules 0.398 → 0.636, rules matching no held-out attack event 26 → 15 of 46,
+  static pass rate 0.978 → 1.000. The held-out half holds later events of the same attack
+  recordings ([M4 report](docs/milestones/M4.md)).
+
 ### Security
 
 - CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
