@@ -4,7 +4,8 @@ Sigma Forge is a security tool, so we take vulnerabilities in it seriously.
 
 ## Supported versions
 
-Only the latest release on `main` receives fixes while the project is pre-1.0.
+Only the latest 1.x release receives fixes. They land on `main` and ship in the next
+release; the 0.x milestones are not maintained.
 
 ## Reporting a vulnerability
 

@@ -2,8 +2,8 @@
 
 !!! note "Draft"
     For a detection-engineering or security-tooling track (for example a BSides,
-    SANS DFIR or SecTor CFP). Replace the result sentence with the measured numbers
-    from `bench/results/` before submitting; submission is the maintainer's step.
+    SANS DFIR or SecTor CFP). The numbers are from `bench/results/` (runs of
+    2026-12-23); submission is the maintainer's step.
 
 **Title:** Can local LLMs write detections that actually fire?
 
@@ -17,8 +17,10 @@ halves, repaired from their own missed and false-positive events, and scored onl
 data the repair loop never saw. Sigma-Bench, the accompanying benchmark, crosses three
 local models with three prompting contexts and three repair stages, and measures field
 hallucination, static validity, held-out precision and recall, zero-hit rate and cost.
-We will show which design choices matter, where small models still fail, and how to
-reuse the harness to test your own rule-writing assistant. Everything is reproducible
+The best model's rules rise from a mean held-out F1 of 0.298 as first drafted to 0.635
+after repair, against 0.919 for human-written SigmaHQ rules, and a third still catch
+nothing. We will show which design choices matter, where small models still fail, and how
+to reuse the harness to test your own rule-writing assistant. Everything is reproducible
 from cached model answers with one command.
 
 **Outline (30 minutes).**

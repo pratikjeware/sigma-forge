@@ -6,8 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-23
+
+First release. All milestones M0 to M7 are built, the acceptance runs were made with
+local models on the maintainer's Mac, and the results are committed in `bench/results/`.
+Known limits are listed in the README; open work is in the
+[backlog](docs/backlog.md), including the growth of the gold set from 15 to 30–50
+reports (M6).
+
 ### Added
 
+- Results section of the blog post draft and the CFP abstract, from the committed
+  Sigma-Bench results.
 - Demo GIF of the web UI (`docs/assets/demo.gif`, embedded in the README), recorded from
   a real `forge ui` run of the archived CISA AA23-136A advisory (M7).
 - Second benchmark run (2026-12-22) after ADR 0025: M3 static pass rate 0.978 with
@@ -15,27 +25,28 @@ All notable changes to this project are documented here. The format follows
   repair (+0.100, met), all nine Sigma-Bench cells re-run, and the prompt-suite baseline
   at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
   replaced; the M3, M4 and M6 reports keep both runs.
-
 - Logic checks on every rule: `logic.contradiction` (one event required to be two
   different events), `logic.event-id` (partial `EventID` match) and, for generated rules,
   `logic.report-text` (a command line searched for a phrase of the report)
   ([ADR 0028](docs/decisions/0028-condition-feedback-and-logic-checks.md)).
-
 - Event catalogues for Windows Security (Microsoft's list) and Okta (every event type):
   the generation prompt shows the events closest to the behaviour, and an Okta event type
   that does not exist is a `fields.event` error
   ([ADR 0029](docs/decisions/0029-event-catalogues.md)).
-
 - Pruning after dynamic repair: when no draft passes its dev test, the conditions that match
   no malicious dev event are left out and the shorter rule is validated and tested as one
   more attempt. The per-rule report says so
   ([ADR 0031](docs/decisions/0031-prune-blocking-conditions.md)).
-
 - Third M3 and M4 benchmark run (2026-12-23, qwen2.5-coder:7b): mean held-out F1 of
   generated rules 0.398 → 0.635, rules matching no held-out attack event 26 → 15 of 46,
   static pass rate 0.978 → 1.000. The final mean F1 rises in all nine Sigma-Bench cells
   ([M6 report](docs/milestones/M6.md)). The held-out half holds later events of the same attack
   recordings ([M4 report](docs/milestones/M4.md)).
+- Benchmark results from the maintainer's Mac (2026-12-21): M3 generation, M4 detection
+  and the nine Sigma-Bench cells in `bench/results/`, the passing rules in
+  `bench/rules/m3` and `bench/rules/m4`, the README results block and charts, and the
+  findings in the M3, M4 and M6 reports. M3 (0.522 against 0.85) and the M4 repair gain
+  are not met; M6's acceptance is.
 
 ### Security
 
@@ -66,6 +77,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- README, docs home page, evaluation page and the M4 and M7 reports state the results of
+  the acceptance runs instead of "pending".
+- The version links below point at commits for 0.1.0 to 0.8.0, which were never tagged.
 - The generation prompts say that `all` goes only with `contains` and two or more values,
   and that conditions name the defined selections (`1 of selection_*` only for that
   prefix); these two mistakes caused 20 of M3's 22 failures
@@ -73,14 +87,6 @@ All notable changes to this project are documented here. The format follows
 - Default models per stage: `FORGE_MODEL` (generation) is now `qwen2.5-coder:7b`, and the
   new `FORGE_EXTRACT_MODEL` (extraction) is `llama3.1:8b`; `forge run` records both and
   `forge doctor` checks both. The prompt suite uses the same models.
-
-### Added
-
-- Benchmark results from the maintainer's Mac (2026-12-21): M3 generation, M4 detection
-  and the nine Sigma-Bench cells in `bench/results/`, the passing rules in
-  `bench/rules/m3` and `bench/rules/m4`, the README results block and charts, and the
-  findings in the M3, M4 and M6 reports. M3 (0.522 against 0.85) and the M4 repair gain
-  are not met; M6's acceptance is.
 
 ## [0.8.0] - 2026-12-20
 
@@ -376,12 +382,13 @@ Milestone M0 (Foundations).
 - README M0 plan: black replaced by `ruff format` (ADR 0002); the Kusto backend is
   deferred until it supports pySigma 2.x (ADR 0004).
 
-[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v0.8.0...HEAD
-[0.8.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/pratikjeware/sigma-forge/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/pratikjeware/sigma-forge/releases/tag/v0.1.0
+[Unreleased]: https://github.com/pratikjeware/sigma-forge/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/pratikjeware/sigma-forge/releases/tag/v1.0.0
+[0.8.0]: https://github.com/pratikjeware/sigma-forge/compare/d7f8491...39072fc
+[0.7.0]: https://github.com/pratikjeware/sigma-forge/compare/313b8db...d7f8491
+[0.6.0]: https://github.com/pratikjeware/sigma-forge/compare/1f0e2b7...313b8db
+[0.5.0]: https://github.com/pratikjeware/sigma-forge/compare/d291113...1f0e2b7
+[0.4.0]: https://github.com/pratikjeware/sigma-forge/compare/1e53c8c...d291113
+[0.3.0]: https://github.com/pratikjeware/sigma-forge/compare/42689e9...1e53c8c
+[0.2.0]: https://github.com/pratikjeware/sigma-forge/compare/de7d945...42689e9
+[0.1.0]: https://github.com/pratikjeware/sigma-forge/commits/de7d945
