@@ -30,15 +30,15 @@
       "mean_f1": {
         "single_shot": 0.0,
         "static": 0.2145,
-        "final": 0.2362
+        "final": 0.258
       },
-      "zero_hit_rate": 0.7174,
+      "zero_hit_rate": 0.6957,
       "mean_noise_per_10k": 7.3729,
-      "mean_gain": 0.2362,
+      "mean_gain": 0.258,
       "median_gain": 0.0,
-      "improved": 13,
+      "improved": 14,
       "worsened": 0,
-      "unchanged": 33,
+      "unchanged": 32,
       "mean_dynamic_repairs": 0.4565
     },
     "static_pass_rate": {
@@ -49,12 +49,12 @@
     "zero_hit_rate": {
       "single_shot": 1.0,
       "static": 0.7391,
-      "final": 0.7174
+      "final": 0.6957
     },
     "field_hallucination_rate": 0.9565,
-    "mean_attempts": 3.8043,
-    "mean_tokens": 890.3696,
-    "mean_generation_s": 55.5976,
+    "mean_attempts": 3.8261,
+    "mean_tokens": 893.1087,
+    "mean_generation_s": 55.9182,
     "failed_calls": 0
   },
   "tasks": [
@@ -113,7 +113,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 530
+        "eval_count": 530,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -175,7 +176,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 433
+        "eval_count": 433,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -237,7 +239,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 474
+        "eval_count": 474,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -299,7 +302,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 2055
+        "eval_count": 2055,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -361,7 +365,8 @@
           "static": 0.4444,
           "final": 0.4444
         },
-        "eval_count": 674
+        "eval_count": 674,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -390,7 +395,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1007
+        "eval_count": 1007,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -452,7 +458,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 457
+        "eval_count": 457,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -469,18 +476,18 @@
         "passed": true,
         "attempts": 5,
         "dynamic_repairs": 2,
-        "final_attempt": 2,
+        "final_attempt": 5,
         "dev": {
           "malicious": 1,
           "benign": 1989,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
+          "tp": 1,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "zero_hit": false,
+          "noise_per_10k": 5.0277
         },
         "held_out": {
           "single_shot": null,
@@ -499,22 +506,23 @@
           "final": {
             "malicious": 2,
             "benign": 2005,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 987
+        "eval_count": 987,
+        "pruned": true
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -576,7 +584,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 457
+        "eval_count": 457,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -638,7 +647,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 506
+        "eval_count": 506,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -700,7 +710,8 @@
           "static": 0.3158,
           "final": 0.3158
         },
-        "eval_count": 596
+        "eval_count": 596,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -762,7 +773,8 @@
           "static": 0.6,
           "final": 0.6
         },
-        "eval_count": 1407
+        "eval_count": 1407,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -791,7 +803,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1398
+        "eval_count": 1398,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -853,7 +866,8 @@
           "static": 0.7059,
           "final": 0.7059
         },
-        "eval_count": 771
+        "eval_count": 771,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": false,
@@ -882,7 +896,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 774
+        "eval_count": 774,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -911,7 +926,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 681
+        "eval_count": 681,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -940,7 +956,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 996
+        "eval_count": 996,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1002,7 +1019,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 554
+        "eval_count": 554,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1031,7 +1049,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 988
+        "eval_count": 988,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1093,7 +1112,8 @@
           "static": 0.8,
           "final": 0.8
         },
-        "eval_count": 1156
+        "eval_count": 1156,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1122,7 +1142,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 898
+        "eval_count": 898,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1151,7 +1172,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1012
+        "eval_count": 1012,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1213,7 +1235,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 495
+        "eval_count": 495,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1242,7 +1265,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1223
+        "eval_count": 1223,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1304,7 +1328,8 @@
           "static": 0.0,
           "final": 1.0
         },
-        "eval_count": 758
+        "eval_count": 758,
+        "pruned": false
       },
       "static_repairs": 2,
       "field_hallucination": true,
@@ -1366,7 +1391,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 428
+        "eval_count": 428,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1428,7 +1454,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 928
+        "eval_count": 928,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1490,7 +1517,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 761
+        "eval_count": 761,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1552,7 +1580,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 631
+        "eval_count": 631,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1614,7 +1643,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1672
+        "eval_count": 1672,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1643,7 +1673,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 768
+        "eval_count": 768,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1672,11 +1703,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1108
+        "eval_count": 988,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 64.706,
+      "generation_s": 59.298,
       "failure": null
     },
     {
@@ -1687,9 +1719,9 @@
         "passed_first": false,
         "passed_static": false,
         "passed": false,
-        "attempts": 3,
+        "attempts": 4,
         "dynamic_repairs": 0,
-        "final_attempt": 2,
+        "final_attempt": 3,
         "dev": null,
         "held_out": {
           "single_shot": null,
@@ -1701,11 +1733,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 789
+        "eval_count": 1042,
+        "pruned": false
       },
-      "static_repairs": 2,
+      "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 46.277,
+      "generation_s": 62.801,
       "failure": null
     },
     {
@@ -1730,7 +1763,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1219
+        "eval_count": 1219,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1759,11 +1793,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1161
+        "eval_count": 1181,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 68.893,
+      "generation_s": 71.31,
       "failure": null
     },
     {
@@ -1788,7 +1823,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 860
+        "eval_count": 860,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1817,11 +1853,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 997
+        "eval_count": 954,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 58.311,
+      "generation_s": 59.573,
       "failure": null
     },
     {
@@ -1846,11 +1883,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1166
+        "eval_count": 1129,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 68.026,
+      "generation_s": 65.624,
       "failure": null
     },
     {
@@ -1908,7 +1946,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1419
+        "eval_count": 1419,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -1970,7 +2009,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 422
+        "eval_count": 422,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": true,
@@ -1999,7 +2039,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 1276
+        "eval_count": 1276,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
@@ -2028,7 +2069,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 504
+        "eval_count": 504,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": false,
@@ -2057,11 +2099,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 891
+        "eval_count": 913,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 52.646,
+      "generation_s": 52.62,
       "failure": null
     },
     {
@@ -2086,11 +2129,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 825
+        "eval_count": 854,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 47.441,
+      "generation_s": 50.896,
       "failure": null
     },
     {
@@ -2115,11 +2159,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 897
+        "eval_count": 874,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 51.62,
+      "generation_s": 49.737,
       "failure": null
     },
     {
@@ -2144,11 +2189,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 948
+        "eval_count": 973,
+        "pruned": false
       },
       "static_repairs": 3,
       "field_hallucination": true,
-      "generation_s": 55.158,
+      "generation_s": 55.966,
       "failure": null
     }
   ]

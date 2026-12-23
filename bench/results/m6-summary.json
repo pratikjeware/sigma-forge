@@ -43,46 +43,46 @@
       "mean_f1": {
         "single_shot": 0.0,
         "static": 0.2145,
-        "final": 0.2362
+        "final": 0.258
       },
-      "zero_hit_rate": 0.7174,
-      "mean_gain": 0.2362,
-      "mean_attempts": 3.8043,
-      "mean_tokens": 890.3696,
-      "mean_generation_s": 55.5976
+      "zero_hit_rate": 0.6957,
+      "mean_gain": 0.258,
+      "mean_attempts": 3.8261,
+      "mean_tokens": 893.1087,
+      "mean_generation_s": 55.9182
     },
     {
       "model": "qwen2.5:7b-instruct",
       "variant": "examples",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.8261,
-        "static": 0.8913,
-        "final": 0.8913
+        "single_shot": 0.6957,
+        "static": 0.8696,
+        "final": 0.8696
       },
       "field_hallucination_rate": 0.0652,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 0.5857
       },
       "mean_f1": {
-        "single_shot": 0.237,
+        "single_shot": 0.2153,
         "static": 0.2588,
-        "final": 0.3705
+        "final": 0.51
       },
-      "zero_hit_rate": 0.587,
-      "mean_gain": 0.1334,
-      "mean_attempts": 2.087,
-      "mean_tokens": 500.2391,
-      "mean_generation_s": 29.6297
+      "zero_hit_rate": 0.4348,
+      "mean_gain": 0.2947,
+      "mean_attempts": 2.2391,
+      "mean_tokens": 544.7609,
+      "mean_generation_s": 32.566
     },
     {
       "model": "qwen2.5:7b-instruct",
       "variant": "examples-fields",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.7391,
+        "single_shot": 0.6304,
         "static": 0.913,
         "final": 0.913
       },
@@ -90,18 +90,18 @@
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
       "mean_f1": {
         "single_shot": 0.1731,
         "static": 0.2601,
-        "final": 0.3398
+        "final": 0.5946
       },
-      "zero_hit_rate": 0.6304,
-      "mean_gain": 0.1667,
-      "mean_attempts": 2.1739,
-      "mean_tokens": 588.1304,
-      "mean_generation_s": 35.7431
+      "zero_hit_rate": 0.3696,
+      "mean_gain": 0.4214,
+      "mean_attempts": 2.2609,
+      "mean_tokens": 605.913,
+      "mean_generation_s": 37.6683
     },
     {
       "model": "llama3.1:8b",
@@ -121,10 +121,10 @@
       "mean_f1": {
         "single_shot": 0.0214,
         "static": 0.0721,
-        "final": 0.1221
+        "final": 0.2063
       },
-      "zero_hit_rate": 0.8478,
-      "mean_gain": 0.1007,
+      "zero_hit_rate": 0.7609,
+      "mean_gain": 0.1849,
       "mean_attempts": 3.7826,
       "mean_tokens": 632.5217,
       "mean_generation_s": 52.932
@@ -134,26 +134,26 @@
       "variant": "examples",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.7826,
-        "static": 0.9348,
-        "final": 0.9348
+        "single_shot": 0.7174,
+        "static": 0.913,
+        "final": 0.913
       },
       "field_hallucination_rate": 0.0217,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 0.4306
       },
       "mean_f1": {
         "single_shot": 0.1747,
-        "static": 0.23,
-        "final": 0.3387
+        "static": 0.2735,
+        "final": 0.4909
       },
-      "zero_hit_rate": 0.6304,
-      "mean_gain": 0.164,
-      "mean_attempts": 2.7826,
-      "mean_tokens": 708.1739,
-      "mean_generation_s": 54.8774
+      "zero_hit_rate": 0.4783,
+      "mean_gain": 0.3162,
+      "mean_attempts": 2.8261,
+      "mean_tokens": 709.6304,
+      "mean_generation_s": 53.8744
     },
     {
       "model": "llama3.1:8b",
@@ -168,96 +168,96 @@
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 0.8944
       },
       "mean_f1": {
-        "single_shot": 0.2357,
-        "static": 0.2792,
-        "final": 0.3138
+        "single_shot": 0.2792,
+        "static": 0.3009,
+        "final": 0.564
       },
-      "zero_hit_rate": 0.6304,
-      "mean_gain": 0.0781,
-      "mean_attempts": 2.4565,
-      "mean_tokens": 494.8913,
-      "mean_generation_s": 35.1267
+      "zero_hit_rate": 0.3696,
+      "mean_gain": 0.2848,
+      "mean_attempts": 2.5217,
+      "mean_tokens": 552.2174,
+      "mean_generation_s": 35.1927
     },
     {
       "model": "qwen2.5-coder:7b",
       "variant": "no-rag",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.1522,
-        "static": 0.8043,
-        "final": 0.8043
+        "single_shot": 0.087,
+        "static": 0.7826,
+        "final": 0.7826
       },
       "field_hallucination_rate": 0.8478,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 0.6636
       },
       "mean_f1": {
         "single_shot": 0.0,
-        "static": 0.265,
-        "final": 0.3432
+        "static": 0.2867,
+        "final": 0.5112
       },
-      "zero_hit_rate": 0.6304,
-      "mean_gain": 0.3432,
-      "mean_attempts": 2.8696,
-      "mean_tokens": 495.2826,
-      "mean_generation_s": 53.6369
+      "zero_hit_rate": 0.4565,
+      "mean_gain": 0.5112,
+      "mean_attempts": 3.0217,
+      "mean_tokens": 514.8043,
+      "mean_generation_s": 54.0035
     },
     {
       "model": "qwen2.5-coder:7b",
       "variant": "examples",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.8696,
-        "static": 1.0,
-        "final": 1.0
+        "single_shot": 0.6522,
+        "static": 0.9565,
+        "final": 0.9565
       },
       "field_hallucination_rate": 0.0217,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 0.9706
       },
       "mean_f1": {
         "single_shot": 0.2848,
-        "static": 0.3631,
-        "final": 0.3824
+        "static": 0.4053,
+        "final": 0.6079
       },
-      "zero_hit_rate": 0.5652,
-      "mean_gain": 0.0976,
-      "mean_attempts": 1.8696,
-      "mean_tokens": 406.9783,
-      "mean_generation_s": 27.9197
+      "zero_hit_rate": 0.3478,
+      "mean_gain": 0.323,
+      "mean_attempts": 2.087,
+      "mean_tokens": 457.3913,
+      "mean_generation_s": 29.9371
     },
     {
       "model": "qwen2.5-coder:7b",
       "variant": "examples-fields",
       "tasks": 46,
       "static_pass_rate": {
-        "single_shot": 0.8913,
-        "static": 0.9783,
-        "final": 0.9783
+        "single_shot": 0.7391,
+        "static": 1.0,
+        "final": 1.0
       },
       "field_hallucination_rate": 0.0,
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
       "mean_f1": {
         "single_shot": 0.2977,
-        "static": 0.3542,
-        "final": 0.3977
+        "static": 0.3964,
+        "final": 0.6355
       },
-      "zero_hit_rate": 0.5652,
-      "mean_gain": 0.1,
-      "mean_attempts": 1.7391,
-      "mean_tokens": 380.4783,
-      "mean_generation_s": 25.0127
+      "zero_hit_rate": 0.3261,
+      "mean_gain": 0.3379,
+      "mean_attempts": 1.9348,
+      "mean_tokens": 401.8261,
+      "mean_generation_s": 24.5391
     }
   ],
   "extraction_f1": {
