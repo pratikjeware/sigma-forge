@@ -3,7 +3,7 @@ id: fb802d12-4ee9-49c0-8734-0013ce3c557d
 status: experimental
 description: The attacker dumped LSASS process memory with createdump.exe, the crash-dump utility that ships with the .NET runtime, to harvest credentials offline.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.credential-access
   - attack.t1003.001
@@ -13,12 +13,7 @@ logsource:
 detection:
   selection_process:
     Image|endswith: \createdump.exe
-  selection_command_line:
-    CommandLine|contains:
-      - -ma
-      - -mm
-      - -mp
-  condition: all of selection_*
+  condition: selection_process
 falsepositives:
   - Legitimate use of createdump.exe for debugging purposes.
 level: high

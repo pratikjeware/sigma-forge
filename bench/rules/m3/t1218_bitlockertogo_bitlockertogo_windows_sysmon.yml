@@ -3,7 +3,7 @@ id: 0c604f4d-21f2-4af9-924e-d0707fdc60ba
 status: experimental
 description: Detects the execution of the BitLockerToGo.exe binary, which is often used for system binary proxy execution.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.stealth
   - attack.t1218

@@ -19,20 +19,20 @@
     "median_f1": {
       "single_shot": 0.0,
       "static": 0.0,
-      "final": 0.0
+      "final": 1.0
     },
     "mean_f1": {
       "single_shot": 0.2977,
-      "static": 0.3542,
-      "final": 0.3977
+      "static": 0.3964,
+      "final": 0.6355
     },
-    "zero_hit_rate": 0.5652,
-    "mean_noise_per_10k": 18.5093,
-    "mean_gain": 0.1,
+    "zero_hit_rate": 0.3261,
+    "mean_noise_per_10k": 18.2153,
+    "mean_gain": 0.3379,
     "median_gain": 0.0,
-    "improved": 5,
+    "improved": 16,
     "worsened": 0,
-    "unchanged": 41,
+    "unchanged": 30,
     "mean_dynamic_repairs": 0.6087
   },
   "tasks": [
@@ -45,17 +45,17 @@
       "passed": true,
       "attempts": 2,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 2,
         "benign": 1989,
-        "tp": 0,
+        "tp": 2,
         "fp": 0,
-        "fn": 2,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -86,22 +86,23 @@
         "final": {
           "malicious": 3,
           "benign": 2005,
-          "tp": 0,
+          "tp": 3,
           "fp": 0,
-          "fn": 3,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 378
+      "eval_count": 378,
+      "pruned": true
     },
     {
       "id": "t1033_whoami_priv_whoami_priv_sysmon",
@@ -168,7 +169,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 256
+      "eval_count": 256,
+      "pruned": false
     },
     {
       "id": "t1046_advanced_ip_port_scanner_advanced_ip_port_scanner",
@@ -235,7 +237,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 326
+      "eval_count": 326,
+      "pruned": false
     },
     {
       "id": "t1055_001_rasautou_windows_sysmon",
@@ -302,74 +305,65 @@
         "static": 0.0,
         "final": 1.0
       },
-      "eval_count": 743
+      "eval_count": 743,
+      "pruned": false
     },
     {
       "id": "t1059_001_soaphound_sysmon_soaphound",
       "technique_id": "T1059.001",
       "logsource": "windows/process_creation",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 2,
+      "attempts": 3,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 1,
       "dev": {
         "malicious": 7,
         "benign": 1989,
-        "tp": 0,
-        "fp": 0,
-        "fn": 7,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
-        "noise_per_10k": 0.0
+        "tp": 7,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.7778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "zero_hit": false,
+        "noise_per_10k": 10.0553
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 8,
-          "benign": 2005,
-          "tp": 0,
-          "fp": 0,
-          "fn": 8,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 8,
           "benign": 2005,
-          "tp": 0,
-          "fp": 0,
-          "fn": 8,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8889,
+          "recall": 1.0,
+          "f1": 0.9412,
+          "zero_hit": false,
+          "noise_per_10k": 4.9875
         },
         "final": {
           "malicious": 8,
           "benign": 2005,
-          "tp": 0,
-          "fp": 0,
-          "fn": 8,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
+          "tp": 8,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.8889,
+          "recall": 1.0,
+          "f1": 0.9412,
+          "zero_hit": false,
+          "noise_per_10k": 4.9875
         }
       },
       "f1": {
         "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
+        "static": 0.9412,
+        "final": 0.9412
       },
-      "eval_count": 378
+      "eval_count": 509,
+      "pruned": false
     },
     {
       "id": "t1059_007_node_execute_js_script_node_execute_js_script",
@@ -380,17 +374,17 @@
       "passed": true,
       "attempts": 3,
       "dynamic_repairs": 1,
-      "final_attempt": 1,
+      "final_attempt": 3,
       "dev": {
         "malicious": 2,
         "benign": 1989,
-        "tp": 0,
+        "tp": 2,
         "fp": 0,
-        "fn": 2,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -410,22 +404,23 @@
         "final": {
           "malicious": 2,
           "benign": 2005,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 636
+      "eval_count": 636,
+      "pruned": true
     },
     {
       "id": "t1068_drivers_sc_kernel",
@@ -436,17 +431,17 @@
       "passed": true,
       "attempts": 2,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 6,
         "benign": 1989,
-        "tp": 0,
+        "tp": 6,
         "fp": 0,
-        "fn": 6,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -477,22 +472,23 @@
         "final": {
           "malicious": 7,
           "benign": 2005,
-          "tp": 0,
+          "tp": 7,
           "fp": 0,
-          "fn": 7,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 436
+      "eval_count": 436,
+      "pruned": true
     },
     {
       "id": "t1069_002_ad_discovery_ldifde_windows_sysmon",
@@ -559,7 +555,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 247
+      "eval_count": 247,
+      "pruned": false
     },
     {
       "id": "t1070_001_windows_pwh_log_cleared_wevtutil_clear_log",
@@ -615,7 +612,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 463
+      "eval_count": 463,
+      "pruned": false
     },
     {
       "id": "t1071_finger_remote_host_finger_remote_host",
@@ -626,17 +624,17 @@
       "passed": true,
       "attempts": 3,
       "dynamic_repairs": 2,
-      "final_attempt": 0,
+      "final_attempt": 3,
       "dev": {
         "malicious": 5,
         "benign": 1989,
-        "tp": 0,
+        "tp": 5,
         "fp": 0,
-        "fn": 5,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -667,22 +665,23 @@
         "final": {
           "malicious": 5,
           "benign": 2005,
-          "tp": 0,
+          "tp": 5,
           "fp": 0,
-          "fn": 5,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 499
+      "eval_count": 499,
+      "pruned": true
     },
     {
       "id": "t1090_003_windows_tor_client_execution_windows_sysmon",
@@ -749,7 +748,8 @@
         "static": 0.3158,
         "final": 0.3158
       },
-      "eval_count": 276
+      "eval_count": 276,
+      "pruned": false
     },
     {
       "id": "t1112_atomic_red_team_safemode_windows_sysmon",
@@ -805,7 +805,8 @@
         "static": 0.6,
         "final": 0.6
       },
-      "eval_count": 584
+      "eval_count": 584,
+      "pruned": false
     },
     {
       "id": "t1140_atomic_red_team_expand_windows_sysmon",
@@ -861,7 +862,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 488
+      "eval_count": 488,
+      "pruned": false
     },
     {
       "id": "t1185_headlessbrowser_headless_mockbin",
@@ -928,7 +930,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 275
+      "eval_count": 275,
+      "pruned": false
     },
     {
       "id": "t1218_013_atomic_red_team_windows_sysmon",
@@ -995,7 +998,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 257
+      "eval_count": 257,
+      "pruned": false
     },
     {
       "id": "t1218_bitlockertogo_bitlockertogo_windows_sysmon",
@@ -1062,7 +1066,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 167
+      "eval_count": 167,
+      "pruned": false
     },
     {
       "id": "t1218_vip_aspnet_process_vip_aspnet_process",
@@ -1073,17 +1078,17 @@
       "passed": true,
       "attempts": 2,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 9,
         "benign": 1989,
-        "tp": 0,
+        "tp": 9,
         "fp": 0,
-        "fn": 9,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -1114,22 +1119,23 @@
         "final": {
           "malicious": 10,
           "benign": 2005,
-          "tp": 0,
+          "tp": 10,
           "fp": 0,
-          "fn": 10,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 442
+      "eval_count": 442,
+      "pruned": true
     },
     {
       "id": "t1490_atomic_red_team_windows_sysmon",
@@ -1196,7 +1202,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 518
+      "eval_count": 518,
+      "pruned": false
     },
     {
       "id": "t1505_001_simulation_sqlservr_windows_sysmon",
@@ -1263,7 +1270,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 344
+      "eval_count": 344,
+      "pruned": false
     },
     {
       "id": "t1546_003_atomic_red_team_mofcomp",
@@ -1330,7 +1338,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 473
+      "eval_count": 473,
+      "pruned": false
     },
     {
       "id": "t1553_003_sip_sip_windows_sysmon",
@@ -1397,7 +1406,8 @@
         "static": 0.9,
         "final": 0.9
       },
-      "eval_count": 212
+      "eval_count": 212,
+      "pruned": false
     },
     {
       "id": "t1556_disable_lsa_protection_new_lsa_reg_deletion_modificati",
@@ -1464,7 +1474,8 @@
         "static": 0.5882,
         "final": 0.5882
       },
-      "eval_count": 385
+      "eval_count": 385,
+      "pruned": false
     },
     {
       "id": "t1558_003_atomic_red_team_windows_sysmon_setspn",
@@ -1531,7 +1542,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 219
+      "eval_count": 219,
+      "pruned": false
     },
     {
       "id": "t1562_001_atomic_red_team_hvci_windows_sysmon",
@@ -1598,7 +1610,8 @@
         "static": 0.0,
         "final": 1.0
       },
-      "eval_count": 395
+      "eval_count": 395,
+      "pruned": false
     },
     {
       "id": "t1562_001_atomic_red_team_windows_sysmon_dism",
@@ -1665,7 +1678,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 247
+      "eval_count": 247,
+      "pruned": false
     },
     {
       "id": "t1562_001_mpcmdrun_remove_mpcmdrun_remove",
@@ -1732,7 +1746,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 225
+      "eval_count": 225,
+      "pruned": false
     },
     {
       "id": "t1562_001_unload_sysmon_windows_sysmon",
@@ -1799,7 +1814,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 316
+      "eval_count": 316,
+      "pruned": false
     },
     {
       "id": "t1562_002_auditpol_tampering_auditpol_tampering_sysmon",
@@ -1866,7 +1882,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 485
+      "eval_count": 485,
+      "pruned": false
     },
     {
       "id": "t1563_002_rdphijack_tscon_windows_sysmon",
@@ -1933,7 +1950,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 484
+      "eval_count": 484,
+      "pruned": false
     },
     {
       "id": "t1566_002_atomic_red_team_windows_sysmon",
@@ -1944,17 +1962,17 @@
       "passed": true,
       "attempts": 2,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 4,
         "benign": 1989,
-        "tp": 0,
+        "tp": 4,
         "fp": 0,
-        "fn": 4,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -1985,22 +2003,23 @@
         "final": {
           "malicious": 4,
           "benign": 2005,
-          "tp": 0,
+          "tp": 4,
           "fp": 0,
-          "fn": 4,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 505
+      "eval_count": 505,
+      "pruned": true
     },
     {
       "id": "t1572_ngrok_windows_sysmon",
@@ -2067,18 +2086,19 @@
         "static": 0.8889,
         "final": 0.8889
       },
-      "eval_count": 244
+      "eval_count": 244,
+      "pruned": false
     },
     {
       "id": "t1003_006_impacket_windows_security_xml",
       "technique_id": "T1003.006",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 1,
+      "attempts": 2,
       "dynamic_repairs": 0,
-      "final_attempt": 0,
+      "final_attempt": 1,
       "dev": {
         "malicious": 1,
         "benign": 2,
@@ -2092,18 +2112,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 2,
-          "benign": 2,
-          "tp": 2,
-          "fp": 0,
-          "fn": 0,
-          "precision": 1.0,
-          "recall": 1.0,
-          "f1": 1.0,
-          "zero_hit": false,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 2,
           "benign": 2,
@@ -2130,47 +2139,37 @@
         }
       },
       "f1": {
-        "single_shot": 1.0,
+        "single_shot": 0.0,
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 409
+      "eval_count": 698,
+      "pruned": false
     },
     {
       "id": "t1071_004_kerberos_coercion_windows_xml",
       "technique_id": "T1071.004",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 2,
+      "attempts": 4,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 3,
       "dev": {
         "malicious": 5,
         "benign": 2,
-        "tp": 0,
+        "tp": 4,
         "fp": 0,
-        "fn": 5,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 5,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 5,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 5,
           "benign": 2,
@@ -2186,33 +2185,34 @@
         "final": {
           "malicious": 5,
           "benign": 2,
-          "tp": 0,
+          "tp": 5,
           "fp": 0,
-          "fn": 5,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 452
+      "eval_count": 683,
+      "pruned": false
     },
     {
       "id": "t1098_dsrm_account_windows_security_xml",
       "technique_id": "T1098",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 2,
+      "attempts": 3,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 1,
       "dev": {
         "malicious": 1,
         "benign": 2,
@@ -2226,18 +2226,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 1,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 1,
           "benign": 2,
@@ -2268,18 +2257,19 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 372
+      "eval_count": 496,
+      "pruned": false
     },
     {
       "id": "t1187_petitpotam_windows_xml_1",
       "technique_id": "T1187",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 1,
+      "attempts": 3,
       "dynamic_repairs": 0,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 0,
         "benign": 2,
@@ -2293,18 +2283,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 1,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 1,
           "benign": 2,
@@ -2335,18 +2314,19 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 379
+      "eval_count": 979,
+      "pruned": false
     },
     {
       "id": "t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind",
       "technique_id": "T1558.003",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 1,
+      "attempts": 2,
       "dynamic_repairs": 0,
-      "final_attempt": 0,
+      "final_attempt": 1,
       "dev": {
         "malicious": 0,
         "benign": 2,
@@ -2360,18 +2340,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 1,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 1,
           "benign": 2,
@@ -2402,18 +2371,19 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 225
+      "eval_count": 382,
+      "pruned": false
     },
     {
       "id": "t1562_001_disable_gpo_windows_security_xml",
       "technique_id": "T1685",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 1,
+      "attempts": 3,
       "dynamic_repairs": 0,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 0,
         "benign": 2,
@@ -2427,18 +2397,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 1,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 1,
           "benign": 2,
@@ -2469,18 +2428,19 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 794
+      "eval_count": 523,
+      "pruned": false
     },
     {
       "id": "t1685_edr_silencer_windows_security_xml",
       "technique_id": "T1685",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed_static": true,
       "passed": true,
-      "attempts": 1,
+      "attempts": 2,
       "dynamic_repairs": 0,
-      "final_attempt": 0,
+      "final_attempt": 1,
       "dev": {
         "malicious": 0,
         "benign": 2,
@@ -2494,18 +2454,7 @@
         "noise_per_10k": 0.0
       },
       "held_out": {
-        "single_shot": {
-          "malicious": 1,
-          "benign": 2,
-          "tp": 0,
-          "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
-        },
+        "single_shot": null,
         "static": {
           "malicious": 1,
           "benign": 2,
@@ -2536,7 +2485,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 172
+      "eval_count": 423,
+      "pruned": false
     },
     {
       "id": "t1078_aws_createaccesskey_aws_cloudtrail_events",
@@ -2547,17 +2497,17 @@
       "passed": true,
       "attempts": 2,
       "dynamic_repairs": 1,
-      "final_attempt": 0,
+      "final_attempt": 2,
       "dev": {
         "malicious": 33,
         "benign": 4,
-        "tp": 0,
+        "tp": 33,
         "fp": 0,
-        "fn": 33,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
@@ -2588,22 +2538,23 @@
         "final": {
           "malicious": 34,
           "benign": 5,
-          "tp": 0,
+          "tp": 34,
           "fp": 0,
-          "fn": 34,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 401
+      "eval_count": 401,
+      "pruned": true
     },
     {
       "id": "t1078_aws_updateloginprofile_aws_cloudtrail_events",
@@ -2670,7 +2621,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 208
+      "eval_count": 208,
+      "pruned": false
     },
     {
       "id": "t1110_002_aws_rds_password_reset_aws_cloudtrail_events",
@@ -2737,7 +2689,8 @@
         "static": 1.0,
         "final": 1.0
       },
-      "eval_count": 273
+      "eval_count": 273,
+      "pruned": false
     },
     {
       "id": "t1537_aws_snapshot_exfil_aws_cloudtrail_events",
@@ -2804,30 +2757,76 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 499
+      "eval_count": 499,
+      "pruned": false
     },
     {
       "id": "t1078_004_okta_threatinsight_threat_detected_okta_threatinsi",
       "technique_id": "T1078.004",
       "logsource": "okta/okta",
-      "passed_first": false,
-      "passed_static": false,
-      "passed": false,
-      "attempts": 3,
-      "dynamic_repairs": 0,
-      "final_attempt": 2,
-      "dev": null,
+      "passed_first": true,
+      "passed_static": true,
+      "passed": true,
+      "attempts": 2,
+      "dynamic_repairs": 1,
+      "final_attempt": 1,
+      "dev": {
+        "malicious": 2,
+        "benign": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
+        "noise_per_10k": 0.0
+      },
       "held_out": {
-        "single_shot": null,
-        "static": null,
-        "final": null
+        "single_shot": {
+          "malicious": 3,
+          "benign": 2,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "zero_hit": true,
+          "noise_per_10k": 0.0
+        },
+        "static": {
+          "malicious": 3,
+          "benign": 2,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "zero_hit": true,
+          "noise_per_10k": 0.0
+        },
+        "final": {
+          "malicious": 3,
+          "benign": 2,
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
+          "noise_per_10k": 0.0
+        }
       },
       "f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
-      "eval_count": 716
+      "eval_count": 335,
+      "pruned": false
     },
     {
       "id": "t1098_001_okta_new_api_token_created_okta_new_api_token_crea",
@@ -2894,7 +2893,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 200
+      "eval_count": 200,
+      "pruned": false
     },
     {
       "id": "t1556_006_okta_mfa_method_disabled_okta_mfa_method_disabled",
@@ -2903,65 +2903,66 @@
       "passed_first": true,
       "passed_static": true,
       "passed": true,
-      "attempts": 2,
-      "dynamic_repairs": 1,
+      "attempts": 1,
+      "dynamic_repairs": 0,
       "final_attempt": 0,
       "dev": {
         "malicious": 1,
         "benign": 2,
-        "tp": 0,
+        "tp": 1,
         "fp": 0,
-        "fn": 1,
-        "precision": null,
-        "recall": 0.0,
-        "f1": 0.0,
-        "zero_hit": true,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "zero_hit": false,
         "noise_per_10k": 0.0
       },
       "held_out": {
         "single_shot": {
           "malicious": 2,
           "benign": 2,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "static": {
           "malicious": 2,
           "benign": 2,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "final": {
           "malicious": 2,
           "benign": 2,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         }
       },
       "f1": {
-        "single_shot": 0.0,
-        "static": 0.0,
-        "final": 0.0
+        "single_shot": 1.0,
+        "static": 1.0,
+        "final": 1.0
       },
-      "eval_count": 337
+      "eval_count": 195,
+      "pruned": false
     },
     {
       "id": "t1556_okta_idp_okta",
@@ -3028,7 +3029,8 @@
         "static": 0.0,
         "final": 0.0
       },
-      "eval_count": 162
+      "eval_count": 155,
+      "pruned": false
     }
   ]
 }

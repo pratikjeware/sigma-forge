@@ -3,7 +3,7 @@ id: 28076181-ea9c-417b-9e94-da32fb8cfc66
 status: experimental
 description: Detects the use of setspn.exe to list service principal names, which is indicative of Kerberoasting.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.credential-access
   - attack.t1558.003

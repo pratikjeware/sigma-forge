@@ -3,7 +3,7 @@ id: 7071b665-9cb3-47fe-9c65-c8a2affed2dc
 status: experimental
 description: Detects the execution of LDIFDE.EXE with the intent to export Active Directory groups and their members.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.discovery
   - attack.t1069.002

@@ -11,21 +11,20 @@
   "think": null,
   "summary": {
     "tasks": 46,
-    "passed_first": 41,
-    "passed": 45,
-    "static_pass_rate_first": 0.8913,
-    "static_pass_rate": 0.9783,
+    "passed_first": 34,
+    "passed": 46,
+    "static_pass_rate_first": 0.7391,
+    "static_pass_rate": 1.0,
     "field_hallucination_rate": 0.0,
-    "mean_repairs": 0.1304,
+    "mean_repairs": 0.3043,
     "failed_calls": 0,
     "first_error_codes": {
-      "draft.structure": 3,
-      "sigma.condition": 1,
+      "draft.structure": 4,
+      "logic.event-id": 6,
+      "logic.report-text": 1,
       "sigma.escaped_wildcard": 1
     },
-    "final_error_codes": {
-      "sigma.condition": 1
-    },
+    "final_error_codes": {},
     "by_logsource": {
       "aws/cloudtrail": 4,
       "okta/okta": 4,
@@ -35,7 +34,7 @@
     },
     "passed_by_logsource": {
       "aws/cloudtrail": 4,
-      "okta/okta": 3,
+      "okta/okta": 4,
       "windows/process_creation": 28,
       "windows/registry_set": 3,
       "windows/security": 7
@@ -122,11 +121,13 @@
       "id": "t1059_001_soaphound_sysmon_soaphound",
       "technique_id": "T1059.001",
       "logsource": "windows/process_creation",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.report-text"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -135,7 +136,7 @@
         "cf0c254b-22f1-4b2b-8221-e137b3c0af94",
         "f376c8a7-a2d0-4ddc-aa0c-16c17236d962"
       ],
-      "eval_count": 233
+      "eval_count": 371
     },
     {
       "id": "t1059_007_node_execute_js_script_node_execute_js_script",
@@ -643,11 +644,13 @@
       "id": "t1003_006_impacket_windows_security_xml",
       "technique_id": "T1003.006",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -656,17 +659,19 @@
         "17d619c1-e020-4347-957e-1d1207455c93",
         "53ad8e36-f573-46bf-97e4-15ba5bf4bb51"
       ],
-      "eval_count": 409
+      "eval_count": 698
     },
     {
       "id": "t1071_004_kerberos_coercion_windows_xml",
       "technique_id": "T1071.004",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -675,17 +680,19 @@
         "5a44727c-3b85-4713-8c44-4401d5499629",
         "17d619c1-e020-4347-957e-1d1207455c93"
       ],
-      "eval_count": 281
+      "eval_count": 445
     },
     {
       "id": "t1098_dsrm_account_windows_security_xml",
       "technique_id": "T1098",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -694,17 +701,19 @@
         "b07e58cf-cacc-4135-8473-ccb2eba63dd2",
         "17d619c1-e020-4347-957e-1d1207455c93"
       ],
-      "eval_count": 229
+      "eval_count": 353
     },
     {
       "id": "t1187_petitpotam_windows_xml_1",
       "technique_id": "T1187",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 2,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -713,17 +722,19 @@
         "1ce8c8a3-2723-48ed-8246-906ac91061a6",
         "611eab06-a145-4dfa-a295-3ccc5c20f59a"
       ],
-      "eval_count": 379
+      "eval_count": 979
     },
     {
       "id": "t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind",
       "technique_id": "T1558.003",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -732,17 +743,19 @@
         "d04ae2b8-ad54-4de0-bd87-4bc1da66aa59",
         "6a53d871-682d-40b6-83e0-b7c1a6c4e3a5"
       ],
-      "eval_count": 225
+      "eval_count": 382
     },
     {
       "id": "t1562_001_disable_gpo_windows_security_xml",
       "technique_id": "T1685",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 2,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "draft.structure"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -751,17 +764,19 @@
         "69aeb277-f15f-4d2d-b32a-55e883609563",
         "611eab06-a145-4dfa-a295-3ccc5c20f59a"
       ],
-      "eval_count": 794
+      "eval_count": 523
     },
     {
       "id": "t1685_edr_silencer_windows_security_xml",
       "technique_id": "T1685",
       "logsource": "windows/security",
-      "passed_first": true,
+      "passed_first": false,
       "passed": true,
-      "repairs": 0,
+      "repairs": 1,
       "field_hallucination": false,
-      "first_errors": [],
+      "first_errors": [
+        "logic.event-id"
+      ],
       "final_errors": [],
       "final_warnings": [],
       "failure": null,
@@ -770,7 +785,7 @@
         "7b14c76a-c602-4ae6-9717-eff868153fc0",
         "7595ba94-cf3b-4471-aa03-4f6baa9e5fad"
       ],
-      "eval_count": 172
+      "eval_count": 423
     },
     {
       "id": "t1078_aws_createaccesskey_aws_cloudtrail_events",
@@ -852,16 +867,12 @@
       "id": "t1078_004_okta_threatinsight_threat_detected_okta_threatinsi",
       "technique_id": "T1078.004",
       "logsource": "okta/okta",
-      "passed_first": false,
-      "passed": false,
-      "repairs": 2,
+      "passed_first": true,
+      "passed": true,
+      "repairs": 0,
       "field_hallucination": false,
-      "first_errors": [
-        "sigma.condition"
-      ],
-      "final_errors": [
-        "sigma.condition"
-      ],
+      "first_errors": [],
+      "final_errors": [],
       "final_warnings": [],
       "failure": null,
       "example_ids": [
@@ -869,7 +880,7 @@
         "6cc2b61b-d97e-42ef-a9dd-8aa8dc951657",
         "ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e"
       ],
-      "eval_count": 716
+      "eval_count": 200
     },
     {
       "id": "t1098_001_okta_new_api_token_created_okta_new_api_token_crea",
@@ -907,7 +918,7 @@
         "91b76b84-8589-47aa-9605-c837583b82a9",
         "14701da0-4b0f-4ee6-9c95-2ffb4e73bb9a"
       ],
-      "eval_count": 205
+      "eval_count": 195
     },
     {
       "id": "t1556_okta_idp_okta",
@@ -926,7 +937,7 @@
         "91b76b84-8589-47aa-9605-c837583b82a9",
         "b6c718dd-8f53-4b9f-98d8-93fdca966969"
       ],
-      "eval_count": 162
+      "eval_count": 155
     }
   ]
 }

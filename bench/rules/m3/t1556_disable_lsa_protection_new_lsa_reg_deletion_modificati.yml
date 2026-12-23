@@ -3,7 +3,7 @@ id: 0ec5fa6a-02fa-497e-950c-bd9ea273800e
 status: experimental
 description: The attacker turned off Credential Guard by setting the LsaCfgFlags registry values under the LSA and DeviceGuard keys to 0.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1556

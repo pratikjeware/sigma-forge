@@ -3,7 +3,7 @@ id: 9d01f6b3-5858-405a-836c-6f5767c587aa
 status: experimental
 description: Detects the use of aspnet_compiler.exe from the .NET Framework directory to compile and execute attacker-supplied code.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.stealth
   - attack.t1218

@@ -3,7 +3,7 @@ id: a364650b-8db7-4ccb-924d-75f296b1ec74
 status: experimental
 description: Detects the use of auditpol.exe to disable or clear the Windows audit policy, which is a technique used to impair defense mechanisms.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685.001

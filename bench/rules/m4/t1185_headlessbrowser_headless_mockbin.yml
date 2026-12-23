@@ -3,7 +3,7 @@ id: 98427d10-5773-4092-812f-9e85dbc69113
 status: experimental
 description: Detects the launch of a Chromium-based browser in headless mode pointing to a mockbin-style request-capture site.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.collection
   - attack.t1185

@@ -3,7 +3,7 @@ id: a0eab0ef-6de0-4ba6-bc69-7bbbd7ac4042
 status: experimental
 description: Detects the creation of a crafted DNS record object in Active Directory to embed marshalled target information for Kerberos authentication coercion.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.command-and-control
   - attack.t1071.004
@@ -11,16 +11,13 @@ logsource:
   product: windows
   service: security
 detection:
-  event_id:
-    EventID|contains: '4662'
-  object_class:
+  selection_eventid:
+    EventID: 5137
+  selection_objectclass:
     ObjectClass|contains: dnsNode
-  object_name:
-    ObjectName|contains:
-      - marshalled
-      - target
-      - info
-  condition: all of event_id and object_class and object_name
+  selection_objectname:
+    ObjectName|contains: _kerberos_coercion_
+  condition: all of selection_*
 falsepositives:
   - Administrative actions to manage DNS records for legitimate purposes.
 level: high

@@ -3,7 +3,7 @@ id: 02f9f2c6-837b-49b6-85d5-3cdfe5bf83b2
 status: experimental
 description: Detects the use of DISM.EXE to uninstall Windows Defender packages, which is a technique used to disable or modify tools as part of T1685 (Disable or Modify Tools).
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685

@@ -3,7 +3,7 @@ id: e6e05073-7a9d-43da-8f43-203175548d87
 status: experimental
 description: Detects the behavior of clearing Windows event logs using wevtutil.exe.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685.005

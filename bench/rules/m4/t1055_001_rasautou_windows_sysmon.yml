@@ -3,7 +3,7 @@ id: 0039a5eb-cf95-4318-b5c3-79cc6d075acb
 status: experimental
 description: Detects the use of rasautou.exe to load and run a malicious DLL inside a signed Windows process, indicative of T1055.001 Dynamic-link Library Injection.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.stealth
   - attack.t1055.001

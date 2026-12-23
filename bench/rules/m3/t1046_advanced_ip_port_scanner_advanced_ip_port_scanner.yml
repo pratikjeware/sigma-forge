@@ -3,7 +3,7 @@ id: d4aac181-392f-4af5-a186-c81d189688a5
 status: experimental
 description: The actors ran Advanced Port Scanner on a compromised host to discover open services on the internal network.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.discovery
   - attack.t1046

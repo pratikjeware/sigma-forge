@@ -1,9 +1,9 @@
-title: Windows Audit Policy Modification for Defense Impairment
+title: Audit Policy Modification for Defense Impairment
 id: efd0b346-8893-435d-97c4-f80cc96f9d97
 status: experimental
 description: Detects when an attacker modifies the audit policy to remove success and failure auditing for important subcategories such as logon and account management.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685
@@ -12,28 +12,16 @@ logsource:
   service: security
 detection:
   audit_policy_change:
-    EventID|contains: '4719'
+    EventID:
+      - 4719
+      - 4715
+      - 4912
     AuditPolicyChanges|contains:
-      - '%%8448'
-      - '%%8450'
-  important_subcategories:
-    SubcategoryGuid|contains:
-      - '{0CCE9210-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9211-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9212-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9215-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9217-69AE-11D9-BED3-505054503030}'
-      - '{0CCE921B-69AE-11D9-BED3-505054503030}'
-      - '{0CCE922B-69AE-11D9-BED3-505054503030}'
-      - '{0CCE922F-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9230-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9235-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9236-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9237-69AE-11D9-BED3-505054503030}'
-      - '{0CCE923F-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9240-69AE-11D9-BED3-505054503030}'
-      - '{0CCE9242-69AE-11D9-BED3-505054503030}'
-  condition: audit_policy_change and not 1 of important_subcategories
+      - success
+      - failure
+      - logon
+      - account management
+  condition: audit_policy_change
 falsepositives:
-  - Administrative changes to audit policy for legitimate purposes.
+  - legitimate administrative changes to audit policy
 level: high

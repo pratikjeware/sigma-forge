@@ -3,7 +3,7 @@ id: 1f95e68c-f931-4cdf-86e0-91e7b2cdaec1
 status: experimental
 description: Detects Kerberos service ticket requests with the weak RC4 encryption type, indicative of Kerberoasting activity.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.credential-access
   - attack.t1558.003
@@ -12,7 +12,9 @@ logsource:
   service: security
 detection:
   kerberos_request:
-    EventID|contains: '4768'
+    EventID:
+      - 4768
+      - 4769
     TicketEncryptionType|contains: '0x17'
     ServiceName|endswith:
       - krbtgt

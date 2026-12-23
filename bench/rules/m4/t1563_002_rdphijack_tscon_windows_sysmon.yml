@@ -3,7 +3,7 @@ id: 60aeff03-659d-4e8e-97fd-97a18feaa68e
 status: experimental
 description: Detects potential RDP session hijacking activity using tscon.exe
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.lateral-movement
   - attack.t1563.002
