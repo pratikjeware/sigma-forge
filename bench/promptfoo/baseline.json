@@ -26,7 +26,7 @@
     "forge/generate/prompts/dynamic_repair_user.md": "424166edbbd4938905503786f08cfc978ab0f183b971e72cda4a6c548231f5d1",
     "forge/generate/prompts/generate_system.md": "a955da9fde7c662cae0abc2dca6b58f1b6259afd7d8e5e3d6e1499ca39f6101b",
     "forge/generate/prompts/generate_system_no_fields.md": "f3026e7bc0477e9bd7b5f4cbf0a30c9af93e1c5daa777b885ee712ea14fa7fac",
-    "forge/generate/prompts/generate_user.md": "01fd8d538cf8b0892de9561b9caa459df63287acc02aecb4df16ac3db357893f",
+    "forge/generate/prompts/generate_user.md": "6f1eadf88d16ec34a44f07259fa987bf90fc7c0062fb03d2f6e47d519b3c7ccb",
     "forge/generate/prompts/generate_user_no_fields.md": "517b0e80e13037e4eb9bcc95e30e081def2278c103b31ebd73c0e570e2ea497d",
     "forge/generate/prompts/repair_user.md": "8c6e6eed6f976829bb7dca3a15aec7af79d0b864e969128a7c2e36bde30d50db",
     "bench/promptfoo/promptfooconfig.yaml": "f511341cdbdf1f7021a5584a2838765f16c219231090c0a99ecc62bb8d66d6b7"
