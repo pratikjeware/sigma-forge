@@ -46,6 +46,14 @@ def _section(d: FieldDictionary) -> str:
             f"**Known values of `{field}`** (a value outside the list is a warning): "
             + ", ".join(f"`{v}`" for v in values),
         ]
+    if d.events is not None:
+        rule = "any other value is an error" if d.events.complete else "not the full list"
+        titles = "; ".join(f"[{s.title}]({s.url})" for s in d.events.sources)
+        lines += [
+            "",
+            f"**Event catalogue:** {len(d.events.events)} values of `{d.events.field}` ({rule}) "
+            f"in `field_dictionaries/events/{d.name}.yaml`, from {titles}.",
+        ]
     return "\n".join(lines)
 
 

@@ -432,6 +432,9 @@ repaired as in `forge bench generation`, then tested on the **dev** half of its
 dataset and sent back with up to five missed and five falsely matched dev events while
 dev recall is below `FORGE_MIN_RECALL` or it matches more than
 `FORGE_MAX_FALSE_POSITIVES` benign events, at most `FORGE_MAX_DYNAMIC_REPAIRS` times.
+If no attempt met the bar, conditions that match no malicious dev event are left out and
+the shorter rule is tested as one more attempt
+([ADR 0031](decisions/0031-prune-blocking-conditions.md)).
 The final rule is the valid attempt with the best dev F1. The single-shot rule, the
 static-repair rule and the final rule are then scored on the **held-out** half, which
 the loop never sees. Every attempt is recorded in `FORGE_RUNS_DB`.
@@ -574,7 +577,7 @@ The whole pipeline for one report (M5): extract the TTPs (as `forge extract`), g
 one rule per TTP whose suggested log source maps to a field dictionary (as `forge generate`;
 exactly, with the platform as product, through an alias such as `process` →
 `process_creation`, or as the product's only dictionary, [ADR 0027](decisions/0027-map-suggested-log-sources.md)), and,
-when a labelled dataset exists for the TTP's technique in that log source's table,
+when a labelled dataset in that log source's table records the behaviour the TTP names,
 repair it on the dev split and score it on the held-out split (as
 `forge bench detection`). Each valid rule is then converted (as `forge convert`) and
 written with its test events and report

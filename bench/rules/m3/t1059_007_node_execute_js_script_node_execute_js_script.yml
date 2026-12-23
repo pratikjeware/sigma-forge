@@ -3,7 +3,7 @@ id: 498b2e76-74ad-41c8-8129-cd2afbc90070
 status: experimental
 description: Detects the execution of a malicious JavaScript file using a portable Node.js runtime.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.execution
   - attack.t1059.007

@@ -3,7 +3,7 @@ id: df84fdd3-25d4-44ad-a16d-d9527b83d201
 status: experimental
 description: Detects the execution of commands that disable Windows recovery and ignore boot failures, which is a common tactic used by ransomware to prevent system recovery.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.impact
   - attack.t1490

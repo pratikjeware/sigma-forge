@@ -172,7 +172,7 @@ def cell_outcome(
     task_id: str, result: GenerationResult, held_out: Mapping[Stage, Score | None]
 ) -> CellOutcome:
     """Summarise one task's generation and held-out scores."""
-    first, last = result.attempts[0], result.attempts[-1]
+    first, last = result.attempts[0], result.answers[-1]
     return CellOutcome(
         detection=detection_outcome(task_id, result, held_out),
         static_repairs=sum(a.kind is AttemptKind.STATIC for a in result.attempts),

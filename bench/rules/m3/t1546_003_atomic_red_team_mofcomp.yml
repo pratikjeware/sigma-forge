@@ -3,7 +3,7 @@ id: de3f2de2-adf4-4cea-91b5-7c1c293abd36
 status: experimental
 description: The actor compiled a malicious MOF file with mofcomp.exe to register a WMI event subscription that runs their payload.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.persistence
   - attack.t1546.003

@@ -3,7 +3,7 @@ id: 72fd0ef7-1437-4d3a-a886-5941c98429a0
 status: experimental
 description: The attacker disabled Hypervisor-Enforced Code Integrity (HVCI) by setting its Enabled registry value under the DeviceGuard scenarios key to 0.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685

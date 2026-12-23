@@ -7,8 +7,9 @@ For each TTP the stages of M3 and M4 run as in the benchmarks, then M5's:
    an alias such as ``process`` → ``process_creation``, or the product's only
    dictionary; ADR 0027), else it is not emitted;
 2. the labelled dataset for the TTP is the first manifest entry whose techniques include
-   the TTP's technique (exact ID) and whose table is the one the log source's rules run
-   on (:func:`find_dataset`); without one the rule is generated with static repair only;
+   the TTP's technique (exact ID), whose table is the one the log source's rules run on
+   and whose activity the TTP names (:func:`find_dataset`, ADR 0030); without one
+   the rule is generated with static repair only;
 3. the generator drafts, validates and repairs the rule; with a dataset it also tests it
    on the **dev** split and repairs it dynamically (M4);
 4. after the loop, the final rule is scored on the **held-out** split, converted to every
@@ -56,23 +57,31 @@ class Generator(Protocol):
 
 
 def find_dataset(
-    manifest: Manifest, loaded: Mapping[str, str], technique_id: str, table: str | None
+    manifest: Manifest, loaded: Mapping[str, str], ttp: TTP, table: str | None
 ) -> str | None:
-    """The first loaded dataset of ``technique_id`` in ``table``, if any.
+    """The first loaded dataset in ``table`` that records the TTP's behaviour, if any.
+
+    The technique must match exactly (sub-technique included) and the TTP must name the
+    dataset's activity: one technique covers many behaviours, and a rule tested, and
+    repaired, on another one would be judged wrongly and pulled away from its report
+    (ADR 0030).
 
     Args:
         manifest: The dataset catalogue.
         loaded: ``{dataset id: table}`` of the event store.
-        technique_id: The TTP's technique (matched exactly, sub-technique included).
+        ttp: The TTP the rule is for.
         table: The table the rule's log source runs on.
     """
     if table is None:
         return None
+    text = "\n".join([ttp.description, ttp.evidence_quote, *(o.value for o in ttp.observables)])
     return next(
         (
             entry.id
             for entry in manifest.datasets
-            if technique_id in entry.technique_ids and loaded.get(entry.id) == table
+            if ttp.technique_id in entry.technique_ids
+            and loaded.get(entry.id) == table
+            and entry.describes(text)
         ),
         None,
     )
@@ -143,7 +152,7 @@ class DetectionPipeline:
             return TTPOutcome(ttp, None, None, NotEmitted(**_ids(ttp), reason=reason))
         dictionary = resolved.dictionary
         table = logsource_table(dictionary.logsource.as_sigma())
-        dataset = find_dataset(self._manifest, self._store.loaded(), ttp.technique_id, table)
+        dataset = find_dataset(self._manifest, self._store.loaded(), ttp, table)
         dev = None
         if dataset is not None:
             dev = self._scorers.scorer(dataset, Split.DEV, dictionary.allows)
@@ -169,9 +178,10 @@ class DetectionPipeline:
             dataset_id=dataset,
             dev=final.test.score if final.test is not None else None,
             held_out=held_out,
-            attempts=len(result.attempts),
+            attempts=len(result.answers),
             static_repairs=sum(a.kind is AttemptKind.STATIC for a in result.attempts),
             dynamic_repairs=result.dynamic_repairs,
+            pruned=final.kind is AttemptKind.PRUNED,
             warnings=_warnings(final.findings),
             conversions=self._converter.convert(rule),
             positive=tests.positive,

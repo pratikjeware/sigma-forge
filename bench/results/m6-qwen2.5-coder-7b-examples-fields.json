@@ -25,36 +25,36 @@
       "median_f1": {
         "single_shot": 0.0,
         "static": 0.0,
-        "final": 0.0
+        "final": 1.0
       },
       "mean_f1": {
         "single_shot": 0.2977,
-        "static": 0.3542,
-        "final": 0.3977
+        "static": 0.3964,
+        "final": 0.6355
       },
-      "zero_hit_rate": 0.5652,
-      "mean_noise_per_10k": 18.5093,
-      "mean_gain": 0.1,
+      "zero_hit_rate": 0.3261,
+      "mean_noise_per_10k": 18.2153,
+      "mean_gain": 0.3379,
       "median_gain": 0.0,
-      "improved": 5,
+      "improved": 16,
       "worsened": 0,
-      "unchanged": 41,
+      "unchanged": 30,
       "mean_dynamic_repairs": 0.6087
     },
     "static_pass_rate": {
-      "single_shot": 0.8913,
-      "static": 0.9783,
-      "final": 0.9783
+      "single_shot": 0.7391,
+      "static": 1.0,
+      "final": 1.0
     },
     "zero_hit_rate": {
       "single_shot": 0.6739,
-      "static": 0.6087,
-      "final": 0.5652
+      "static": 0.5652,
+      "final": 0.3261
     },
     "field_hallucination_rate": 0.0,
-    "mean_attempts": 1.7391,
-    "mean_tokens": 380.4783,
-    "mean_generation_s": 25.0127,
+    "mean_attempts": 1.9348,
+    "mean_tokens": 401.8261,
+    "mean_generation_s": 24.5391,
     "failed_calls": 0
   },
   "tasks": [
@@ -68,17 +68,17 @@
         "passed": true,
         "attempts": 2,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 2,
           "benign": 1989,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -109,22 +109,23 @@
           "final": {
             "malicious": 3,
             "benign": 2005,
-            "tp": 0,
+            "tp": 3,
             "fp": 0,
-            "fn": 3,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 378
+        "eval_count": 378,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -197,7 +198,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 256
+        "eval_count": 256,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -270,7 +272,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 326
+        "eval_count": 326,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -343,7 +346,8 @@
           "static": 0.0,
           "final": 1.0
         },
-        "eval_count": 743
+        "eval_count": 743,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -355,72 +359,62 @@
         "id": "t1059_001_soaphound_sysmon_soaphound",
         "technique_id": "T1059.001",
         "logsource": "windows/process_creation",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 2,
+        "attempts": 3,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 1,
         "dev": {
           "malicious": 7,
           "benign": 1989,
-          "tp": 0,
-          "fp": 0,
-          "fn": 7,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
-          "noise_per_10k": 0.0
+          "tp": 7,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.7778,
+          "recall": 1.0,
+          "f1": 0.875,
+          "zero_hit": false,
+          "noise_per_10k": 10.0553
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 8,
-            "benign": 2005,
-            "tp": 0,
-            "fp": 0,
-            "fn": 8,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 8,
             "benign": 2005,
-            "tp": 0,
-            "fp": 0,
-            "fn": 8,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
+            "tp": 8,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8889,
+            "recall": 1.0,
+            "f1": 0.9412,
+            "zero_hit": false,
+            "noise_per_10k": 4.9875
           },
           "final": {
             "malicious": 8,
             "benign": 2005,
-            "tp": 0,
-            "fp": 0,
-            "fn": 8,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
+            "tp": 8,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.8889,
+            "recall": 1.0,
+            "f1": 0.9412,
+            "zero_hit": false,
+            "noise_per_10k": 4.9875
           }
         },
         "f1": {
           "single_shot": 0.0,
-          "static": 0.0,
-          "final": 0.0
+          "static": 0.9412,
+          "final": 0.9412
         },
-        "eval_count": 378
+        "eval_count": 509,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 1,
       "field_hallucination": false,
-      "generation_s": 24.952,
+      "generation_s": 20.337,
       "failure": null
     },
     {
@@ -433,17 +427,17 @@
         "passed": true,
         "attempts": 3,
         "dynamic_repairs": 1,
-        "final_attempt": 1,
+        "final_attempt": 3,
         "dev": {
           "malicious": 2,
           "benign": 1989,
-          "tp": 0,
+          "tp": 2,
           "fp": 0,
-          "fn": 2,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -463,22 +457,23 @@
           "final": {
             "malicious": 2,
             "benign": 2005,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 636
+        "eval_count": 636,
+        "pruned": true
       },
       "static_repairs": 1,
       "field_hallucination": false,
@@ -495,17 +490,17 @@
         "passed": true,
         "attempts": 2,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 6,
           "benign": 1989,
-          "tp": 0,
+          "tp": 6,
           "fp": 0,
-          "fn": 6,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -536,22 +531,23 @@
           "final": {
             "malicious": 7,
             "benign": 2005,
-            "tp": 0,
+            "tp": 7,
             "fp": 0,
-            "fn": 7,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 436
+        "eval_count": 436,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -624,7 +620,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 247
+        "eval_count": 247,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -686,7 +683,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 463
+        "eval_count": 463,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": false,
@@ -703,17 +701,17 @@
         "passed": true,
         "attempts": 3,
         "dynamic_repairs": 2,
-        "final_attempt": 0,
+        "final_attempt": 3,
         "dev": {
           "malicious": 5,
           "benign": 1989,
-          "tp": 0,
+          "tp": 5,
           "fp": 0,
-          "fn": 5,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -744,22 +742,23 @@
           "final": {
             "malicious": 5,
             "benign": 2005,
-            "tp": 0,
+            "tp": 5,
             "fp": 0,
-            "fn": 5,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 499
+        "eval_count": 499,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -832,7 +831,8 @@
           "static": 0.3158,
           "final": 0.3158
         },
-        "eval_count": 276
+        "eval_count": 276,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -894,7 +894,8 @@
           "static": 0.6,
           "final": 0.6
         },
-        "eval_count": 584
+        "eval_count": 584,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": false,
@@ -956,7 +957,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 488
+        "eval_count": 488,
+        "pruned": false
       },
       "static_repairs": 1,
       "field_hallucination": false,
@@ -1029,7 +1031,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 275
+        "eval_count": 275,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1102,7 +1105,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 257
+        "eval_count": 257,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1175,7 +1179,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 167
+        "eval_count": 167,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1192,17 +1197,17 @@
         "passed": true,
         "attempts": 2,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 9,
           "benign": 1989,
-          "tp": 0,
+          "tp": 9,
           "fp": 0,
-          "fn": 9,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -1233,22 +1238,23 @@
           "final": {
             "malicious": 10,
             "benign": 2005,
-            "tp": 0,
+            "tp": 10,
             "fp": 0,
-            "fn": 10,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 442
+        "eval_count": 442,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1321,7 +1327,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 518
+        "eval_count": 518,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1394,7 +1401,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 344
+        "eval_count": 344,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1467,7 +1475,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 473
+        "eval_count": 473,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1540,7 +1549,8 @@
           "static": 0.9,
           "final": 0.9
         },
-        "eval_count": 212
+        "eval_count": 212,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1613,7 +1623,8 @@
           "static": 0.5882,
           "final": 0.5882
         },
-        "eval_count": 385
+        "eval_count": 385,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1686,7 +1697,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 219
+        "eval_count": 219,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1759,7 +1771,8 @@
           "static": 0.0,
           "final": 1.0
         },
-        "eval_count": 395
+        "eval_count": 395,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1832,7 +1845,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 247
+        "eval_count": 247,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1905,7 +1919,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 225
+        "eval_count": 225,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -1978,7 +1993,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 316
+        "eval_count": 316,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2051,7 +2067,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 485
+        "eval_count": 485,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2124,7 +2141,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 484
+        "eval_count": 484,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2141,17 +2159,17 @@
         "passed": true,
         "attempts": 2,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 4,
           "benign": 1989,
-          "tp": 0,
+          "tp": 4,
           "fp": 0,
-          "fn": 4,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -2182,22 +2200,23 @@
           "final": {
             "malicious": 4,
             "benign": 2005,
-            "tp": 0,
+            "tp": 4,
             "fp": 0,
-            "fn": 4,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 505
+        "eval_count": 505,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2270,7 +2289,8 @@
           "static": 0.8889,
           "final": 0.8889
         },
-        "eval_count": 244
+        "eval_count": 244,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2282,12 +2302,12 @@
         "id": "t1003_006_impacket_windows_security_xml",
         "technique_id": "T1003.006",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 1,
+        "attempts": 2,
         "dynamic_repairs": 0,
-        "final_attempt": 0,
+        "final_attempt": 1,
         "dev": {
           "malicious": 1,
           "benign": 2,
@@ -2301,18 +2321,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 2,
-            "benign": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0,
-            "precision": 1.0,
-            "recall": 1.0,
-            "f1": 1.0,
-            "zero_hit": false,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 2,
             "benign": 2,
@@ -2339,15 +2348,16 @@
           }
         },
         "f1": {
-          "single_shot": 1.0,
+          "single_shot": 0.0,
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 409
+        "eval_count": 698,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 1,
       "field_hallucination": false,
-      "generation_s": 26.804,
+      "generation_s": 40.407,
       "failure": null
     },
     {
@@ -2355,37 +2365,26 @@
         "id": "t1071_004_kerberos_coercion_windows_xml",
         "technique_id": "T1071.004",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 2,
+        "attempts": 4,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 3,
         "dev": {
           "malicious": 5,
           "benign": 2,
-          "tp": 0,
+          "tp": 4,
           "fp": 0,
-          "fn": 5,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.8889,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 5,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 5,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 5,
             "benign": 2,
@@ -2401,26 +2400,27 @@
           "final": {
             "malicious": 5,
             "benign": 2,
-            "tp": 0,
+            "tp": 5,
             "fp": 0,
-            "fn": 5,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 452
+        "eval_count": 683,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 2,
       "field_hallucination": false,
-      "generation_s": 31.3,
+      "generation_s": 34.872,
       "failure": null
     },
     {
@@ -2428,12 +2428,12 @@
         "id": "t1098_dsrm_account_windows_security_xml",
         "technique_id": "T1098",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 2,
+        "attempts": 3,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 1,
         "dev": {
           "malicious": 1,
           "benign": 2,
@@ -2447,18 +2447,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 1,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 1,
             "benign": 2,
@@ -2489,11 +2478,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 372
+        "eval_count": 496,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 1,
       "field_hallucination": false,
-      "generation_s": 28.875,
+      "generation_s": 26.086,
       "failure": null
     },
     {
@@ -2501,12 +2491,12 @@
         "id": "t1187_petitpotam_windows_xml_1",
         "technique_id": "T1187",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 1,
+        "attempts": 3,
         "dynamic_repairs": 0,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 0,
           "benign": 2,
@@ -2520,18 +2510,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 1,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 1,
             "benign": 2,
@@ -2562,11 +2541,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 379
+        "eval_count": 979,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 2,
       "field_hallucination": false,
-      "generation_s": 24.466,
+      "generation_s": 57.131,
       "failure": null
     },
     {
@@ -2574,12 +2554,12 @@
         "id": "t1558_003_kerberoasting_spn_request_with_rc4_encryption_wind",
         "technique_id": "T1558.003",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 1,
+        "attempts": 2,
         "dynamic_repairs": 0,
-        "final_attempt": 0,
+        "final_attempt": 1,
         "dev": {
           "malicious": 0,
           "benign": 2,
@@ -2593,18 +2573,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 1,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 1,
             "benign": 2,
@@ -2635,11 +2604,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 225
+        "eval_count": 382,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 1,
       "field_hallucination": false,
-      "generation_s": 15.547,
+      "generation_s": 22.001,
       "failure": null
     },
     {
@@ -2647,12 +2617,12 @@
         "id": "t1562_001_disable_gpo_windows_security_xml",
         "technique_id": "T1685",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 1,
+        "attempts": 3,
         "dynamic_repairs": 0,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 0,
           "benign": 2,
@@ -2666,18 +2636,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 1,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 1,
             "benign": 2,
@@ -2708,11 +2667,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 794
+        "eval_count": 523,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 2,
       "field_hallucination": false,
-      "generation_s": 58.458,
+      "generation_s": 30.562,
       "failure": null
     },
     {
@@ -2720,12 +2680,12 @@
         "id": "t1685_edr_silencer_windows_security_xml",
         "technique_id": "T1685",
         "logsource": "windows/security",
-        "passed_first": true,
+        "passed_first": false,
         "passed_static": true,
         "passed": true,
-        "attempts": 1,
+        "attempts": 2,
         "dynamic_repairs": 0,
-        "final_attempt": 0,
+        "final_attempt": 1,
         "dev": {
           "malicious": 0,
           "benign": 2,
@@ -2739,18 +2699,7 @@
           "noise_per_10k": 0.0
         },
         "held_out": {
-          "single_shot": {
-            "malicious": 1,
-            "benign": 2,
-            "tp": 0,
-            "fp": 0,
-            "fn": 1,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
-            "noise_per_10k": 0.0
-          },
+          "single_shot": null,
           "static": {
             "malicious": 1,
             "benign": 2,
@@ -2781,11 +2730,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 172
+        "eval_count": 423,
+        "pruned": false
       },
-      "static_repairs": 0,
+      "static_repairs": 1,
       "field_hallucination": false,
-      "generation_s": 13.06,
+      "generation_s": 25.061,
       "failure": null
     },
     {
@@ -2798,17 +2748,17 @@
         "passed": true,
         "attempts": 2,
         "dynamic_repairs": 1,
-        "final_attempt": 0,
+        "final_attempt": 2,
         "dev": {
           "malicious": 33,
           "benign": 4,
-          "tp": 0,
+          "tp": 33,
           "fp": 0,
-          "fn": 33,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
@@ -2839,22 +2789,23 @@
           "final": {
             "malicious": 34,
             "benign": 5,
-            "tp": 0,
+            "tp": 34,
             "fp": 0,
-            "fn": 34,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 401
+        "eval_count": 401,
+        "pruned": true
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -2927,7 +2878,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 208
+        "eval_count": 208,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -3000,7 +2952,8 @@
           "static": 1.0,
           "final": 1.0
         },
-        "eval_count": 273
+        "eval_count": 273,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -3073,7 +3026,8 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 499
+        "eval_count": 499,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
@@ -3085,28 +3039,73 @@
         "id": "t1078_004_okta_threatinsight_threat_detected_okta_threatinsi",
         "technique_id": "T1078.004",
         "logsource": "okta/okta",
-        "passed_first": false,
-        "passed_static": false,
-        "passed": false,
-        "attempts": 3,
-        "dynamic_repairs": 0,
-        "final_attempt": 2,
-        "dev": null,
+        "passed_first": true,
+        "passed_static": true,
+        "passed": true,
+        "attempts": 2,
+        "dynamic_repairs": 1,
+        "final_attempt": 1,
+        "dev": {
+          "malicious": 2,
+          "benign": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
+          "noise_per_10k": 0.0
+        },
         "held_out": {
-          "single_shot": null,
-          "static": null,
-          "final": null
+          "single_shot": {
+            "malicious": 3,
+            "benign": 2,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "zero_hit": true,
+            "noise_per_10k": 0.0
+          },
+          "static": {
+            "malicious": 3,
+            "benign": 2,
+            "tp": 0,
+            "fp": 0,
+            "fn": 3,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "zero_hit": true,
+            "noise_per_10k": 0.0
+          },
+          "final": {
+            "malicious": 3,
+            "benign": 2,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
+            "noise_per_10k": 0.0
+          }
         },
         "f1": {
           "single_shot": 0.0,
           "static": 0.0,
-          "final": 0.0
+          "final": 1.0
         },
-        "eval_count": 716
+        "eval_count": 335,
+        "pruned": false
       },
-      "static_repairs": 2,
+      "static_repairs": 0,
       "field_hallucination": false,
-      "generation_s": 51.249,
+      "generation_s": 16.766,
       "failure": null
     },
     {
@@ -3175,11 +3174,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 200
+        "eval_count": 200,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
-      "generation_s": 14.294,
+      "generation_s": 11.532,
       "failure": null
     },
     {
@@ -3190,69 +3190,70 @@
         "passed_first": true,
         "passed_static": true,
         "passed": true,
-        "attempts": 2,
-        "dynamic_repairs": 1,
+        "attempts": 1,
+        "dynamic_repairs": 0,
         "final_attempt": 0,
         "dev": {
           "malicious": 1,
           "benign": 2,
-          "tp": 0,
+          "tp": 1,
           "fp": 0,
-          "fn": 1,
-          "precision": null,
-          "recall": 0.0,
-          "f1": 0.0,
-          "zero_hit": true,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "zero_hit": false,
           "noise_per_10k": 0.0
         },
         "held_out": {
           "single_shot": {
             "malicious": 2,
             "benign": 2,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           },
           "static": {
             "malicious": 2,
             "benign": 2,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           },
           "final": {
             "malicious": 2,
             "benign": 2,
-            "tp": 0,
+            "tp": 2,
             "fp": 0,
-            "fn": 2,
-            "precision": null,
-            "recall": 0.0,
-            "f1": 0.0,
-            "zero_hit": true,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "zero_hit": false,
             "noise_per_10k": 0.0
           }
         },
         "f1": {
-          "single_shot": 0.0,
-          "static": 0.0,
-          "final": 0.0
+          "single_shot": 1.0,
+          "static": 1.0,
+          "final": 1.0
         },
-        "eval_count": 337
+        "eval_count": 195,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
-      "generation_s": 26.405,
+      "generation_s": 11.195,
       "failure": null
     },
     {
@@ -3321,11 +3322,12 @@
           "static": 0.0,
           "final": 0.0
         },
-        "eval_count": 162
+        "eval_count": 155,
+        "pruned": false
       },
       "static_repairs": 0,
       "field_hallucination": false,
-      "generation_s": 11.219,
+      "generation_s": 8.896,
       "failure": null
     }
   ]

@@ -3,7 +3,7 @@ id: 67f4ff04-9f34-49e8-a100-6f254c07e2c3
 status: experimental
 description: Detection of SOAPHound, a .NET tool that queries Active Directory Web Services to collect BloodHound data, executed from the command line.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.execution
   - attack.t1059.001
@@ -14,9 +14,7 @@ detection:
   selection_img:
     Image|endswith: \SOAPHound.exe
   selection_cli:
-    CommandLine|contains:
-      - Active Directory Web Services
-      - collect BloodHound data
+    CommandLine|contains: SOAPHound
   condition: all of selection_*
 falsepositives:
   - Legitimate use of SOAPHound for legitimate purposes.

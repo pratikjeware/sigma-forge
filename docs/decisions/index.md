@@ -34,3 +34,7 @@ editing it.
 | [0025](0025-streamlit-web-ui.md) | A local Streamlit UI over the `forge run` flow, bound to loopback | Accepted |
 | [0026](0026-pip-audit-ignore-for-unfixed-pillow-advisory.md) | Ignore one unfixed Pillow advisory in pip-audit until a fix ships | Accepted |
 | [0027](0027-map-suggested-log-sources.md) | Map loosely suggested log sources to field dictionaries | Accepted |
+| [0028](0028-condition-feedback-and-logic-checks.md) | Logic checks, and why telling the model what blocks its rule was dropped | Accepted |
+| [0029](0029-event-catalogues.md) | Event catalogues: show and check the vendor's real event IDs and names | Accepted |
+| [0030](0030-match-datasets-by-behaviour.md) | `forge run` tests a rule only on data of the same behaviour | Accepted |
+| [0031](0031-prune-blocking-conditions.md) | Leave out the conditions that dev tests show block a rule | Accepted |

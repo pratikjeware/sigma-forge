@@ -1,0 +1,20 @@
+title: Okta Password-Spraying Attempt Detected
+id: fec803ed-ea32-44d5-a108-b9665b3b4ea9
+status: experimental
+description: This rule detects password-spraying attempts against Okta accounts flagged by Okta ThreatInsight.
+author: Sigma Forge
+date: 2026-12-23
+tags:
+  - attack.initial-access
+  - attack.t1078.004
+logsource:
+  product: okta
+  service: okta
+detection:
+  password_spraying_attempt:
+    outcome.reason|contains: Password spray detected
+    eventType|contains: security.threat.detected
+  condition: password_spraying_attempt
+falsepositives:
+  - Legitimate password reset attempts may be flagged as password spray attempts by Okta ThreatInsight.
+level: high

@@ -3,7 +3,7 @@ id: de4e7f41-0bc8-42d4-a4f9-65b4ea53d0f9
 status: experimental
 description: Detection of the execution of the Tor client to route command-and-control traffic.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.command-and-control
   - attack.t1090.003

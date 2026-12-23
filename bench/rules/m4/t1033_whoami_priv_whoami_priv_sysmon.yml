@@ -3,7 +3,7 @@ id: 4e121517-a6d6-4042-8ad0-c0d5bb408c4a
 status: experimental
 description: Detects the execution of 'whoami /priv' command to discover user privileges.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.discovery
   - attack.t1033

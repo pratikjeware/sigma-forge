@@ -129,6 +129,15 @@ def test_dynamic_repair_sends_dev_samples_and_never_held_out_events(
     assert CANARY not in all_text(chat.calls)
 
 
+def test_report_sentence_in_command_line_gets_static_repair(chain: RuleValidator) -> None:
+    copied = draft(selections=selection(("CommandLine", "contains", "The actor ran whoami")))
+    generator, chat = make(chain, [copied, GOOD])
+    result = generator.generate(ttp(), PROCESS)
+    assert [f.code for f in result.attempts[0].findings] == ["logic.report-text"]
+    assert "is a phrase of the report" in chat.calls[1][-1].content
+    assert result.passed
+
+
 def test_worse_repair_is_not_kept(chain: RuleValidator, store: EventStore) -> None:
     generator, _ = make(chain, [NARROW, ZERO_HIT, ZERO_HIT])
     result = generator.generate(ttp(), PROCESS, tester=dev_scorer(store))

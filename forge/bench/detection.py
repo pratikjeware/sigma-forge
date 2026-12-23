@@ -6,7 +6,7 @@ events. After the loop, three rules per task are scored on the **held-out** spli
 
 * ``single_shot``: the first draft, if it passed static validation;
 * ``static``: where static repair alone ended (the M3 rule);
-* ``final``: the attempt selected after dynamic repair (best dev F1).
+* ``final``: the attempt selected after dynamic repair and pruning (best dev F1).
 
 A stage without a valid rule, or whose rule cannot run, scores F1 0 and counts as
 zero-hit. Metrics (README section 10): median and mean held-out F1 per stage, the
@@ -25,7 +25,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from forge.generate.generator import GenerationResult
+from forge.generate.generator import AttemptKind, GenerationResult
 from forge.score import Score
 
 Stage = Literal["single_shot", "static", "final"]
@@ -71,6 +71,7 @@ class DetectionOutcome(BaseModel):
     held_out: dict[Stage, Score | None]
     f1: dict[Stage, float]
     eval_count: int
+    pruned: bool = False
 
 
 def detection_outcome(
@@ -85,8 +86,9 @@ def detection_outcome(
         passed_first=result.passed_first,
         passed_static=result.static_final.passed,
         passed=result.passed,
-        attempts=len(result.attempts),
+        attempts=len(result.answers),
         dynamic_repairs=result.dynamic_repairs,
+        pruned=final.kind is AttemptKind.PRUNED,
         final_attempt=result.selected % len(result.attempts),
         dev=final.test.score if final.test is not None else None,
         held_out=dict(held_out),

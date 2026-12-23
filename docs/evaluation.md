@@ -246,11 +246,14 @@ the model.
    prompts, so the same cache keys).
 2. Run each statically valid rule on the dev half. If it cannot run, its recall is
    below `FORGE_MIN_RECALL` (0.8), or it matches more than `FORGE_MAX_FALSE_POSITIVES`
-   (0) benign events, send the counts and up to five missed and five falsely matched
-   dev events back, at most `FORGE_MAX_DYNAMIC_REPAIRS` (3) times. A repaired rule is
+   (0) benign events, send the counts and up to five missed and five falsely
+   matched dev events back, at most `FORGE_MAX_DYNAMIC_REPAIRS` (3) times. A repaired rule is
    validated again and can use the remaining static repairs.
-3. The final rule is the valid attempt with the best dev F1 (the earliest on ties).
-4. Score three rules per task on the held-out half: the first draft
+3. If no attempt met that bar, leave out the conditions that match no malicious dev event,
+   validate and test the result on dev, and keep it as one more attempt if at least half of
+   its matches are malicious ([ADR 0031](decisions/0031-prune-blocking-conditions.md)).
+4. The final rule is the valid attempt with the best dev F1 (the earliest on ties).
+5. Score three rules per task on the held-out half: the first draft
    (**single-shot**), the rule static repair ended with (**static**, the M3 rule) and
    the **final** rule. A stage without a valid rule scores F1 0.
 
@@ -317,7 +320,7 @@ temperature, seed, `num_ctx`, `think`) are recorded in the result file.
 | Table | Rows |
 |---|---|
 | `runs` | `id`, `started_at` (UTC ISO 8601), `command`, `config` (the settings, JSON) |
-| `attempts` | per task and attempt: `idx`, `kind` (`first`, `static-repair`, `dynamic-repair`), `selected` (1 for the final rule), `cached`, `eval_count`, `failure`, `draft` (the model's JSON), `rule_yaml`, `findings` (JSON), `dev_score` (JSON `Score`), `dev_error` |
+| `attempts` | per task and attempt: `idx`, `kind` (`first`, `static-repair`, `dynamic-repair`, `pruned`), `selected` (1 for the final rule), `cached`, `eval_count`, `failure`, `draft` (the model's JSON), `rule_yaml`, `findings` (JSON), `dev_score` (JSON `Score`), `dev_error` |
 | `held_out_scores` | per task and stage (`single_shot`, `static`, `final`): `score` (JSON `Score`, NULL without a rule) |
 
 For example, the mean dev F1 by attempt kind:

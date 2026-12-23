@@ -3,7 +3,7 @@ id: a3ef26eb-b52e-437f-bbfd-daf28c962d35
 status: experimental
 description: Detects the use of expand.exe to extract a payload from a cabinet (.cab) archive into a writable directory, indicative of T1140 Deobfuscate/Decode Files or Information.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.stealth
   - attack.t1140

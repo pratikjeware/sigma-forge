@@ -16,6 +16,27 @@ All notable changes to this project are documented here. The format follows
   at 8 of 10 cases. The first run's qwen2.5:7b-instruct M3 and M4 result files are
   replaced; the M3, M4 and M6 reports keep both runs.
 
+- Logic checks on every rule: `logic.contradiction` (one event required to be two
+  different events), `logic.event-id` (partial `EventID` match) and, for generated rules,
+  `logic.report-text` (a command line searched for a phrase of the report)
+  ([ADR 0028](docs/decisions/0028-condition-feedback-and-logic-checks.md)).
+
+- Event catalogues for Windows Security (Microsoft's list) and Okta (every event type):
+  the generation prompt shows the events closest to the behaviour, and an Okta event type
+  that does not exist is a `fields.event` error
+  ([ADR 0029](docs/decisions/0029-event-catalogues.md)).
+
+- Pruning after dynamic repair: when no draft passes its dev test, the conditions that match
+  no malicious dev event are left out and the shorter rule is validated and tested as one
+  more attempt. The per-rule report says so
+  ([ADR 0031](docs/decisions/0031-prune-blocking-conditions.md)).
+
+- Third M3 and M4 benchmark run (2026-12-23, qwen2.5-coder:7b): mean held-out F1 of
+  generated rules 0.398 → 0.635, rules matching no held-out attack event 26 → 15 of 46,
+  static pass rate 0.978 → 1.000. The final mean F1 rises in all nine Sigma-Bench cells
+  ([M6 report](docs/milestones/M6.md)). The held-out half holds later events of the same attack
+  recordings ([M4 report](docs/milestones/M4.md)).
+
 ### Security
 
 - CI's `pip-audit` ignores CVE-2026-137940 (pillow 13.0.0 ImageMath). No fixed release
@@ -25,6 +46,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `forge run` tests and repairs a rule only on a dataset of the behaviour its TTP
+  names, not on any dataset of the same technique ID. The five held-out scores of 0.000 in
+  the first live run came from datasets of other behaviours. Seven datasets with revoked
+  technique IDs can now be picked
+  ([ADR 0030](docs/decisions/0030-match-datasets-by-behaviour.md)).
 - `forge run` and `forge generate` map a TTP's loosely suggested log source to a field
   dictionary: a missing product comes from the TTP's platform, and a reviewed alias
   table maps names such as `process`, `registry` and `security`. The per-rule report

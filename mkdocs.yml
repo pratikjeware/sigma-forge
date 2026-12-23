@@ -92,6 +92,10 @@ nav:
       - decisions/0025-streamlit-web-ui.md
       - decisions/0026-pip-audit-ignore-for-unfixed-pillow-advisory.md
       - decisions/0027-map-suggested-log-sources.md
+      - decisions/0028-condition-feedback-and-logic-checks.md
+      - decisions/0029-event-catalogues.md
+      - decisions/0030-match-datasets-by-behaviour.md
+      - decisions/0031-prune-blocking-conditions.md
   - Reference:
       - reference/field-dictionaries.md
       - reference/validators.md

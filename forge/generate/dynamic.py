@@ -10,7 +10,9 @@ dataset (:class:`~forge.score.DatasetScorer`). The rule is sent back for repair 
 * it matches more than ``max_false_positives`` benign dev events.
 
 The repair turn lists the problems with the counts and up to five missed and five
-falsely matched events each, rendered as compact JSON of the dictionary fields.
+falsely matched events each, rendered as compact JSON of the dictionary fields. What each
+condition matches on its own is not shown: telling the model did not help, so
+:mod:`forge.generate.prune` acts on it instead (ADR 0031).
 """
 
 from collections.abc import Sequence

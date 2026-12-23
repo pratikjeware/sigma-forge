@@ -3,7 +3,7 @@ id: 06fa64f6-224f-4db0-88d9-34c449b44f6c
 status: experimental
 description: The attacker unloaded the Sysmon minifilter driver with fltmc.exe unload to blind endpoint logging.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685

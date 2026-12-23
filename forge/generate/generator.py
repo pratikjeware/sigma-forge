@@ -16,7 +16,10 @@ For one TTP and target log source:
    (:class:`~forge.generate.dynamic.DynamicCriteria`) and fewer than
    ``max_dynamic_repairs`` dynamic repairs were made, send the results and samples back.
    A dynamic repair that breaks static validation goes through static repair again,
-   from the same static budget.
+   from the same static budget;
+6. if no tested draft met the bar, leave out the conditions that match no malicious dev
+   event (:mod:`~forge.generate.prune`), then validate and test what remains. This is
+   done in code, without a model call.
 
 Every attempt is kept with its findings and dev test, so evaluation can report the
 single-shot pass rate, the field-hallucination rate of first drafts and the repair
@@ -42,6 +45,7 @@ from forge.extract.extractor import StructuredChat, fill
 from forge.fields.dictionary import FieldDictionary
 from forge.generate.draft import DraftError, RuleDraft, RuleMetadata, render_rule
 from forge.generate.dynamic import DynamicCriteria, RuleTester, dynamic_repair_messages
+from forge.generate.prune import prune, worth_keeping
 from forge.llm.client import (
     ChatMessage,
     GenerationOptions,
@@ -54,10 +58,12 @@ from forge.score import RuleTest
 from forge.validate.attack_tags import ExpectedAttack
 from forge.validate.chain import RuleValidator
 from forge.validate.findings import Finding, error
+from forge.validate.logic import ReportText
 
 logger = logging.getLogger(__name__)
 
 _PROMPTS: Final = resources.files("forge.generate") / "prompts"
+EVENTS_SHOWN: Final = 15
 NO_EXAMPLES: Final = "(none for this log source)"
 FAILURE_SCHEMA: Final = "model answer does not match the RuleDraft schema"
 FAILURE_ABORTED: Final = "model generation aborted (repetition)"
@@ -110,6 +116,7 @@ class AttemptKind(StrEnum):
     FIRST = "first"
     STATIC = "static-repair"
     DYNAMIC = "dynamic-repair"
+    PRUNED = "pruned"
 
 
 @dataclass(slots=True)
@@ -119,20 +126,30 @@ class _Budget:
 
 
 @dataclass(frozen=True, slots=True)
+class _Target:
+    """What every attempt for one TTP is rendered for and validated against."""
+
+    dictionary: FieldDictionary
+    expected: ExpectedAttack
+    report: ReportText
+
+
+@dataclass(frozen=True, slots=True)
 class Attempt:
-    """One model answer and what validation said about it.
+    """One draft (a model answer, or one pruned in code) and what validation said about it.
 
     Attributes:
-        draft: The model's answer, or ``None`` if the call failed.
+        draft: The model's answer (for ``pruned``, with conditions left out), or ``None``
+            if the call failed.
         rule_yaml: The rendered rule, or ``None`` if the draft could not be rendered.
         findings: Validation findings (a ``draft.structure`` error if rendering failed).
         failure: Why the model call failed, if it did.
         eval_count: Tokens generated, as the server reported them (cached with the
-            answer; 0 for a failed call).
+            answer; 0 for a failed call or a pruned draft).
         eval_duration_ns: Generation time the server reported, in nanoseconds (cached
             with the answer, so reproducible; 0 for a failed call).
         cached: Whether the answer came from the response cache.
-        kind: First draft, static repair or dynamic repair.
+        kind: First draft, static repair, dynamic repair or pruned draft.
         test: The dev-split test of a statically valid rule (M4), if a tester was given.
     """
 
@@ -160,7 +177,7 @@ class GenerationResult:
         ttp: The input TTP.
         logsource: The target log source label, e.g. ``windows/process_creation``.
         example_ids: SigmaHQ rule IDs shown as examples.
-        attempts: The first draft followed by each repair, in order.
+        attempts: The first draft followed by each repair, in order, then pruned drafts.
         selected: Index of the final attempt (see the module docstring); ``-1`` is the last.
     """
 
@@ -169,6 +186,11 @@ class GenerationResult:
     example_ids: tuple[str, ...]
     attempts: tuple[Attempt, ...]
     selected: int = -1
+
+    @property
+    def answers(self) -> tuple[Attempt, ...]:
+        """The attempts the model was called for (all but the pruned drafts)."""
+        return tuple(a for a in self.attempts if a.kind is not AttemptKind.PRUNED)
 
     @property
     def final(self) -> Attempt:
@@ -196,7 +218,7 @@ class GenerationResult:
     @property
     def repairs(self) -> int:
         """Repair rounds used."""
-        return max(len(self.attempts) - 1, 0)
+        return max(len(self.answers) - 1, 0)
 
     @property
     def dynamic_repairs(self) -> int:
@@ -272,6 +294,14 @@ def ttp_text(ttp: TTP) -> str:
     return "\n".join(lines)
 
 
+def report_text(ttp: TTP) -> ReportText:
+    """The TTP's prose and literal observables, for the validator's report-text check."""
+    return ReportText(
+        prose=f"{ttp.description}\n{ttp.evidence_quote}",
+        observables=tuple(o.value for o in ttp.observables),
+    )
+
+
 def generation_messages(
     ttp: TTP,
     dictionary: FieldDictionary,
@@ -294,6 +324,7 @@ def generation_messages(
         _prompt(f"generate_user{suffix}.md"),
         logsource=_flow(dictionary.logsource.as_sigma()),
         fields=", ".join(dictionary.fields),
+        events=_events(ttp, dictionary),
         examples=shown,
         ttp=ttp_text(ttp),
         tags=", ".join(ExpectedAttack(ttp.technique_id, ttp.tactic).tags),
@@ -302,6 +333,20 @@ def generation_messages(
         ChatMessage(role="system", content=_prompt(f"generate_system{suffix}.md")),
         ChatMessage(role="user", content=user),
     ]
+
+
+def _events(ttp: TTP, dictionary: FieldDictionary) -> str:
+    """The documented events closest to the behaviour, or nothing without a catalogue."""
+    if dictionary.events is None:
+        return ""
+    found = dictionary.events.search(ttp_text(ttp), EVENTS_SHOWN)
+    if not found:
+        return ""
+    listed = "\n".join(f"- {event}" for event in found)
+    return (
+        f"\n\nReal {dictionary.events.field} values of this log source that may fit. Use the one "
+        f"the behaviour causes; if none fits, use one you are sure exists:\n{listed}"
+    )
 
 
 def repair_messages(
@@ -370,7 +415,7 @@ class RuleGenerator:
         """
         examples = self._retrieve(ttp, dictionary, exclude_ids)
         first = generation_messages(ttp, dictionary, examples, show_fields=self._config.show_fields)
-        expected = ExpectedAttack(ttp.technique_id, ttp.tactic)
+        target = _Target(dictionary, ExpectedAttack(ttp.technique_id, ttp.tactic), report_text(ttp))
         budget = _Budget(
             static=self._config.max_repairs,
             dynamic=self._config.max_dynamic_repairs if tester is not None else 0,
@@ -378,14 +423,14 @@ class RuleGenerator:
         attempts: list[Attempt] = []
         step: tuple[list[ChatMessage], AttemptKind] | None = (first, AttemptKind.FIRST)
         while step is not None:
-            attempt = self._attempt(step[0], dictionary, expected, step[1])
-            if attempt.passed and attempt.rule_yaml is not None and tester is not None:
-                attempt = replace(attempt, test=tester.test(attempt.rule_yaml))
+            attempt = _tested(self._attempt(step[0], target, step[1]), tester)
             repeated = bool(attempts) and attempt.draft == attempts[-1].draft
             attempts.append(attempt)
             # A repair that returns the draft it was asked to fix would be asked the
             # same question again, which gets the same (cached) answer: stop instead.
             step = None if repeated else self._next_step(first, attempt, budget)
+        if tester is not None:
+            attempts.extend(self._pruned(attempts, target, tester))
         return GenerationResult(
             ttp=ttp,
             logsource=dictionary.logsource.label,
@@ -393,6 +438,23 @@ class RuleGenerator:
             attempts=tuple(attempts),
             selected=select_final(attempts),
         )
+
+    def _pruned(
+        self, attempts: Sequence[Attempt], target: _Target, tester: RuleTester
+    ) -> list[Attempt]:
+        """Pruned versions of the tested drafts, if none of the drafts met the bar."""
+        tested = [(a.draft, a.test) for a in attempts if a.draft is not None and a.test is not None]
+        if any(not self._config.criteria.problems(test) for _, test in tested):
+            return []
+        found: list[Attempt] = []
+        for draft, test in tested:
+            pruned = prune(draft, test.conditions)
+            if pruned is None or any(a.draft == pruned for a in (*attempts, *found)):
+                continue
+            attempt = _tested(self._check(pruned, target, AttemptKind.PRUNED), tester)
+            if attempt.test is not None and worth_keeping(attempt.test.score):
+                found.append(attempt)
+        return found
 
     def _next_step(
         self, first: list[ChatMessage], attempt: Attempt, budget: _Budget
@@ -427,8 +489,7 @@ class RuleGenerator:
     def _attempt(
         self,
         messages: list[ChatMessage],
-        dictionary: FieldDictionary,
-        expected: ExpectedAttack,
+        target: _Target,
         kind: AttemptKind,
     ) -> Attempt:
         try:
@@ -441,26 +502,26 @@ class RuleGenerator:
             )
             logger.warning("unusable rule draft", extra={"reason": failure, "error": str(exc)})
             return Attempt(draft=None, rule_yaml=None, findings=(), failure=failure, kind=kind)
-        draft = answer.value
-        try:
-            rule_yaml = render_rule(draft, dictionary.logsource.as_sigma(), self._stamp())
-        except DraftError as exc:
-            return Attempt(
-                draft=draft,
-                rule_yaml=None,
-                findings=(error("draft.structure", str(exc)),),
-                eval_count=answer.eval_count,
-                eval_duration_ns=answer.eval_duration_ns,
-                cached=answer.cached,
-                kind=kind,
-            )
-        report = self._validator.validate(rule_yaml, expected)
-        return Attempt(
-            draft=draft,
-            rule_yaml=rule_yaml,
-            findings=report.findings,
+        return replace(
+            self._check(answer.value, target, kind),
             eval_count=answer.eval_count,
             eval_duration_ns=answer.eval_duration_ns,
             cached=answer.cached,
-            kind=kind,
         )
+
+    def _check(self, draft: RuleDraft, target: _Target, kind: AttemptKind) -> Attempt:
+        """Render a draft and run the static checks on the rule."""
+        try:
+            rule_yaml = render_rule(draft, target.dictionary.logsource.as_sigma(), self._stamp())
+        except DraftError as exc:
+            findings = (error("draft.structure", str(exc)),)
+            return Attempt(draft=draft, rule_yaml=None, findings=findings, kind=kind)
+        report = self._validator.validate(rule_yaml, target.expected, target.report)
+        return Attempt(draft=draft, rule_yaml=rule_yaml, findings=report.findings, kind=kind)
+
+
+def _tested(attempt: Attempt, tester: RuleTester | None) -> Attempt:
+    """The attempt with its dev test, if it is valid and there is a tester."""
+    if tester is None or not attempt.passed or attempt.rule_yaml is None:
+        return attempt
+    return replace(attempt, test=tester.test(attempt.rule_yaml))

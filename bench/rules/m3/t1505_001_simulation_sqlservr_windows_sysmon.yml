@@ -3,7 +3,7 @@ id: 1238966f-dbcb-4321-9534-411af06bfd04
 status: experimental
 description: Detects the execution of malicious SQL stored procedures that spawn command shells and other tools.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.persistence
   - attack.t1505.001

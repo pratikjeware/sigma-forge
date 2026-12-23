@@ -3,7 +3,7 @@ id: 9530c6a3-1954-4ba9-95e7-692fbce092b1
 status: experimental
 description: The actors installed ngrok and ran it to tunnel RDP and other internal services out to the internet.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.command-and-control
   - attack.t1572

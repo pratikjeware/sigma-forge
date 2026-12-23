@@ -3,7 +3,7 @@ id: ad6a6606-6c9a-4262-9fb7-73b677a1cb32
 status: experimental
 description: Detects the execution of MpCmdRun.exe with the command line argument '-RemoveDefinitions -All' to disable or modify Microsoft Defender's signature definitions.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1685

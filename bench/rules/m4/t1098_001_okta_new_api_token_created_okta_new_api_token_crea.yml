@@ -3,7 +3,7 @@ id: 898bb207-4648-4caf-bcb9-38c05e67067e
 status: experimental
 description: Detects the creation of a new Okta API token by an administrator, indicative of T1098.001 - Additional Cloud Credentials.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.persistence
   - attack.t1098.001
@@ -12,8 +12,8 @@ logsource:
   service: okta
 detection:
   api_token_creation:
-    eventType|contains: system.api.token.create
-    actor.type|contains: User
+    eventType|contains: system.api_token.create
+    actor.type|contains: admin
   condition: api_token_creation
 falsepositives:
   - Administrators creating API tokens for legitimate purposes.

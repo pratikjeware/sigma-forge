@@ -3,7 +3,7 @@ id: 46ad8767-bd50-4616-9937-da75db6b39fd
 status: experimental
 description: Detects ransomware behavior of using reg.exe to add entries under the SafeBoot registry key.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.defense-impairment
   - attack.t1112

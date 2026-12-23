@@ -50,9 +50,9 @@ forge/                 package (see Architecture for the module map)
                        example corpus and retriever
   extract/             two-step TTP extractor and its prompt templates (prompts/*.md)
   fields/              field dictionary model, loader, curation helpers, reference page
-  validate/            static validator chain: sigma check, fields, ATT&CK tags, IOC lint
+  validate/            static validator chain: sigma check, fields, logic, ATT&CK tags, IOC lint
   generate/            RuleDraft schema and YAML rendering, generator with the static and
-                       dynamic repair loop, dynamic criteria, prompt templates (prompts/*.md)
+                       dynamic repair loop, dynamic criteria, pruning, prompt templates (prompts/*.md)
   bench/               gold sets, snapshot fetching, metrics, extraction, generation and
                        detection benchmarks, the Sigma-Bench ablation grid, summary and
                        charts, and the promptfoo prompt suite (M6)
@@ -159,7 +159,8 @@ the page in a browser, run `uv run forge ui` and open `http://127.0.0.1:8501`.
 2. Take `sha256` and `size_bytes` from the file's Git LFS pointer (the pointer, not the
    media file, is what the Git tree stores).
 3. Add an entry to `datasets/manifest.yaml`: a slug `id`, a short `description`, the
-   `logsource`, `technique_ids` (verify them against ATT&CK) and, if SigmaHQ has a rule
+   `logsource`, `technique_ids` (verify them against ATT&CK), `behaviour_terms` (how a report names
+   what was run, [ADR 0030](decisions/0030-match-datasets-by-behaviour.md)) and, if SigmaHQ has a rule
    for the behaviour, its path as `reference_rule`.
 4. Download and load it (`forge datasets download --only <id>` then `load --only <id>`)
    and read its events. Write the `malicious_filter` from what the events show, never

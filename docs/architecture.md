@@ -40,8 +40,8 @@ flowchart LR
 | `forge.bench` | Gold sets, snapshot fetching, metrics, the extraction benchmark (M2), the generation benchmark (`generation`, M3) the held-out detection benchmark and reference baseline (`detection`, M4), the Sigma-Bench grid (`ablation`), summary (`report`), charts (`charts`) and the promptfoo suite hooks (`prompt_suite`, M6) | M2 ✔, M3 ✔, M4 ✔, M6 ✔ |
 | `forge.models` | Pydantic models: `TTP`, `Observable`, `LogSource` and the raw LLM answer shapes (M2); the README's `TestResults` is `forge.score.Score` (M4); the README's `RuleArtifact` is `forge.output.record.RuleRecord` (M5) | M2 ✔, M5 ✔ |
 | `forge.fields` | Field dictionaries (`dictionary`), curation helpers (`suggest`) and the generated reference page (`reference`) | M3 ✔ |
-| `forge.validate` | Validator chain (`chain`): `sigma check` in process and offline (`schema`), field dictionary (`fields`), ATT&CK tags (`attack_tags`), IOC-only lint (`ioc`) | M3 ✔ |
-| `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator with its static and dynamic repair loop and final-rule selection (`generator`), the dynamic repair criteria and prompt (`dynamic`) and the prompt templates | M3 ✔, M4 ✔ |
+| `forge.validate` | Validator chain (`chain`): `sigma check` in process and offline (`schema`), field dictionary (`fields`), rules that can never match (`logic`), ATT&CK tags (`attack_tags`), IOC-only lint (`ioc`) | M3 ✔ |
+| `forge.generate` | `RuleDraft` schema and YAML rendering (`draft`), the generator with its static and dynamic repair loop and final-rule selection (`generator`), the dynamic repair criteria and prompt (`dynamic`), leaving out blocking conditions (`prune`) and the prompt templates | M3 ✔, M4 ✔ |
 | `forge.execute.parse` | Bounded parsers: Windows XML events (defusedxml), JSON lines, JSON record files; flattening to Sigma field names | M1 ✔ |
 | `forge.execute.loader` | SQLite event store: one table per log source, labels, idempotent loads | M1 ✔ |
 | `forge.execute.sqlite_exec` | pySigma SQLite backend with Sysmon and table-routing pipelines; returns matched row ids | M1 ✔ |
@@ -264,7 +264,9 @@ flowchart LR
     DEV -.-> DT
     DT -- recall < 0.8 or FP > 0<br/>≤ 3 rounds --> DR[Dynamic repair turn<br/>counts + ≤ 5 FN + ≤ 5 FP dev events]
     DR --> G
-    DT -- passes, or budget spent --> SEL[select the valid attempt<br/>with the best dev F1]
+    DT -- budget spent --> PR[leave out conditions that match<br/>no malicious dev event, test again]
+    PR --> SEL
+    DT -- passes --> SEL[select the valid attempt<br/>with the best dev F1]
     SEL --> HS[DatasetScorer, held-out<br/>built after the loop]
     HO -.-> HS
     HS --> R[single-shot · static · final<br/>held-out scores]

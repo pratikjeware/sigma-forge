@@ -3,7 +3,7 @@ id: 8344ade8-839c-4edd-a2d3-2ec17d93d398
 status: experimental
 description: Detects the use of the legacy finger.exe client to contact a remote host and download next-stage commands over the finger protocol.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.command-and-control
   - attack.t1071

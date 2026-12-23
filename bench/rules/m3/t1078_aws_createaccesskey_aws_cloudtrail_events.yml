@@ -3,7 +3,7 @@ id: 6d40e9f5-cb50-40aa-a2ad-d7b31a44f0c8
 status: experimental
 description: Detects the creation of a new IAM access key using stolen credentials, indicative of persistence via T1078.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.persistence
   - attack.t1078

@@ -3,7 +3,7 @@ id: 81d08cd2-6c42-4ae8-b3d9-73517d66331b
 status: experimental
 description: Detects the execution of mavinject.exe with the intent to inject a malicious DLL into a running process, indicative of T1218.013 (Stealthy Process Injection) technique.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.stealth
   - attack.t1218.013

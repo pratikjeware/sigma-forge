@@ -5,7 +5,8 @@ log source does not have (``CommandLine`` in CloudTrail). Each message names the
 the log source and the closest real fields, so it can be fed back to the model as is.
 Keyword (full-text) items are rejected: they cannot be checked against a dictionary and
 the event store cannot run them. Values outside a dictionary's ``known_values`` are only
-warnings, since those lists are not exhaustive.
+warnings, since those lists are not exhaustive; an event outside a *complete* event
+catalogue (Okta's event types) is an error, because the rule can never match (ADR 0029).
 """
 
 from sigma.rule import SigmaRule
@@ -25,7 +26,8 @@ def check_fields(rule: SigmaRule, dictionaries: FieldDictionaries) -> list[Findi
     Returns:
         ``fields.logsource`` if no dictionary covers the log source (nothing else is
         checked then), ``fields.keyword`` per keyword item, ``fields.unknown`` per
-        unknown field and ``fields.value`` warnings for unknown values.
+        unknown field, ``fields.event`` per event that does not exist and
+        ``fields.value`` warnings for unknown values.
     """
     logsource = {
         "product": rule.logsource.product,
@@ -46,9 +48,12 @@ def check_fields(rule: SigmaRule, dictionaries: FieldDictionaries) -> list[Findi
         if item.field is None:
             msg = "Keyword (full-text) searches are not allowed; match a named field instead."
             findings.append(error("fields.keyword", msg))
-        elif not dictionary.allows(item.field):
+            continue
+        if not dictionary.allows(item.field):
             unknown.add(item.field)
-        elif not item.modifiers:
+            continue
+        findings.extend(_unknown_events(dictionary, item.field, [str(v) for v in item.value]))
+        if not item.modifiers:
             findings.extend(_value_warnings(dictionary, item.field, [str(v) for v in item.value]))
     findings.extend(_unknown_field(dictionary, name) for name in sorted(unknown))
     return list(dict.fromkeys(findings))
@@ -62,6 +67,24 @@ def _unknown_field(dictionary: FieldDictionary, name: str) -> Finding:
         "Use only fields from the allowed field list."
     )
     return error("fields.unknown", msg)
+
+
+def _unknown_events(
+    dictionary: FieldDictionary, field: str | None, values: list[str]
+) -> list[Finding]:
+    catalog = dictionary.events
+    if catalog is None or field != catalog.field:
+        return []
+    return [
+        error(
+            "fields.event",
+            f"`{field}` {value.strip('*')!r} is not a {dictionary.logsource.label} event, so the "
+            f"rule cannot match. Real events with a similar name: "
+            f"{', '.join(catalog.closest(value)) or 'none; use one from the event list'}.",
+        )
+        for value in values
+        if catalog.unknown(value)
+    ]
 
 
 def _value_warnings(dictionary: FieldDictionary, field: str, values: list[str]) -> list[Finding]:

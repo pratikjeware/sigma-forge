@@ -3,7 +3,7 @@ id: d1019acf-a5aa-47ab-8584-95cdfb12e550
 status: experimental
 description: Victims opened a document from a phishing link; the Microsoft Office application then started command interpreters and scripting hosts to run the attacker's payload.
 author: Sigma Forge
-date: 2026-12-22
+date: 2026-12-23
 tags:
   - attack.initial-access
   - attack.t1566.002
