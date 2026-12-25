@@ -553,7 +553,8 @@ The processing pipeline follows each rule's log source
 log sources keep their own field names for SPL, Lucene and ES|QL and have no KQL
 pipeline (reported as `unsupported`). KQL runs in the isolated `toolchains/kusto`
 environment; set it up once with `uv sync --project toolchains/kusto --locked`, or
-leave KQL out with `--target`. Exits 1 if any conversion failed (the backend rejected
+leave KQL out with `--target`. ES|QL string matches compare lower-cased
+values, because Sigma matches are case-insensitive; a `|cased` match is exact. Exits 1 if any conversion failed (the backend rejected
 the rule or the language lacks a feature it uses).
 
 | Argument / option | Effect |

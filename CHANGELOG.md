@@ -6,6 +6,27 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Converted queries follow the updated pySigma backends, compared on all 3,807 rules of the
+  pinned SigmaHQ checkout (no rule gained or lost a conversion, the SQLite queries used for
+  scoring are identical, and `sigma check` findings are unchanged):
+  - ES|QL string matches are case-insensitive, as Sigma defines them. Queries converted
+    before missed events whose case differed from the rule, so convert them again.
+  - Lucene and ES|QL for Windows match Sysmon hashes in the ECS hash fields (for example
+    `process.pe.imphash`) and registry DWORD values as decimal strings.
+  - SPL matches the `?` wildcard with a regular expression instead of `*`.
+- Dependencies: pySigma 2.4.0 → 2.5.0, pySigma-backend-splunk 3.0.1 → 3.3.0,
+  pySigma-backend-elasticsearch 2.2.0 → 2.3.0, PyYAML 6.0.4 → 6.0.5, and
+  `actions/upload-pages-artifact` 5.0.0 → 5.0.1 in the docs workflow.
+
+### Security
+
+- The backend updates fix rule values and field names that could change the structure of a
+  converted query, including GHSA-22qm-6xm7-ghg8 and GHSA-rvxw-fc54-x7qr (Splunk),
+  GHSA-qhh7-7wpq-g242 (Elasticsearch). PyYAML 6.0.5 bounds base-60 integer parsing
+  (CVE-2026-142207).
+
 ## [1.0.0] - 2026-12-23
 
 First release. All milestones M0 to M7 are built, the acceptance runs were made with

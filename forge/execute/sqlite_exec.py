@@ -16,7 +16,7 @@ supported log sources. Columns a rule reads but no loaded event has are added as
 all-NULL columns, so "field absent" behaves as Sigma defines it rather than as an SQL
 error.
 
-Versions checked: pySigma 2.4.0, pySigma-backend-sqlite 2.3.0, pySigma-pipeline-sysmon 3.0.0.
+Versions checked: pySigma 2.5.0, pySigma-backend-sqlite 2.3.0, pySigma-pipeline-sysmon 3.0.0.
 """
 
 import json

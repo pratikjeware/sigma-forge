@@ -13,7 +13,7 @@ code in the source is missing from this page.
 
 ## Parsing and `sigma check`
 
-[ADR 0015](../decisions/0015-sigma-check-offline.md): pySigma 2.4.0 parsing and
+[ADR 0015](../decisions/0015-sigma-check-offline.md): pySigma 2.5.0 parsing and
 validators, run in process and offline against the pinned ATT&CK release.
 
 | Code | Severity | Meaning | How to fix |
@@ -42,7 +42,7 @@ Every issue a pySigma validator reports is an error, as with SigmaHQ's
 `them_condition_with_single_detection`, `tlpv2_tag`, `wildcards_instead_of_modifiers`.
 
 Each one is documented by its class docstring in pySigma's `sigma/validators/core/`
-package (pySigma 2.4.0); the finding message carries the validator's own description.
+package (pySigma 2.5.0); the finding message carries the validator's own description.
 
 ## Field dictionary
 

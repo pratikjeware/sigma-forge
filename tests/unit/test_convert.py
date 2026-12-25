@@ -82,6 +82,38 @@ def test_pysigma_targets_map_windows_fields() -> None:
     assert security[0].queries == ('source="WinEventLog:Security" EventCode=4688',)
 
 
+def test_esql_matches_strings_case_insensitively_unless_cased() -> None:
+    detection = "    selection:\n        {}: WhoAmI\n    condition: selection\n"
+    converter = RuleConverter([Target.ESQL])
+    (plain,) = converter.convert(rule_yaml(detection=detection.format("CommandLine")))
+    (cased,) = converter.convert(rule_yaml(detection=detection.format("CommandLine|cased")))
+    assert 'to_lower(`process.command_line`)=="whoami"' in plain.queries[0]
+    assert '"WhoAmI"' in cased.queries[0]
+    assert "to_lower" not in cased.queries[0]
+
+
+def test_lucene_maps_sysmon_hashes_and_dwords_to_ecs() -> None:
+    imphash = "a75d7669db6b2e107a44c4057ff7f7d6"
+    converter = RuleConverter([Target.LUCENE])
+    (hashes,) = converter.convert(
+        rule_yaml(
+            detection="    selection:\n"
+            f"        Hashes|contains: IMPHASH={imphash.upper()}\n"
+            "    condition: selection\n"
+        )
+    )
+    assert hashes.queries == (f"process.pe.imphash:{imphash}",)
+    (dword,) = converter.convert(
+        rule_yaml(
+            logsource="    product: windows\n    category: registry_set\n",
+            detection="    selection:\n"
+            "        Details: DWORD (0x00000d3d)\n"
+            "    condition: selection\n",
+        )
+    )
+    assert dword.queries == ("registry.data.strings:3389",)
+
+
 def test_non_windows_rules_keep_native_fields_and_kql_is_unsupported(tmp_path: Path) -> None:
     runner = FakeRunner()
     converter = RuleConverter(list(Target), KustoSidecar.locate(sidecar_dir(tmp_path), runner))
