@@ -15,7 +15,7 @@ Two deliberate differences, recorded in ADR 0015:
   and generated rules may only carry ATT&CK tags (:mod:`forge.validate.attack_tags`),
   so it could never report anything.
 
-Versions checked: pySigma 2.4.0 and sigma-cli 4.1.2 (``sigma/cli/check.py``).
+Versions checked: pySigma 2.5.0 and sigma-cli 4.1.2 (``sigma/cli/check.py``).
 """
 
 import dataclasses

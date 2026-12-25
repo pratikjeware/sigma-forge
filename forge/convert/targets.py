@@ -20,8 +20,8 @@ the backend rejects, or that uses a feature the target language lacks (field
 references in SPL, keyword search in ES|QL), is ``failed`` with the backend's message;
 nothing is dropped silently (ADR 0020).
 
-Versions checked: pySigma 2.4.0, pySigma-backend-splunk 3.0.1,
-pySigma-backend-elasticsearch 2.2.0, pySigma-backend-kusto 1.0.1 (sidecar, pySigma 1.5.1).
+Versions checked: pySigma 2.5.0, pySigma-backend-splunk 3.3.0,
+pySigma-backend-elasticsearch 2.3.0, pySigma-backend-kusto 1.0.1 (sidecar, pySigma 1.5.1).
 """
 
 from collections.abc import Callable, Iterable
